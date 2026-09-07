@@ -110,6 +110,7 @@ extern const struct dwt_driver_s dw3720_driver;
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPC5_UWB_PORT_CONFIG
 #define BOARD_NAME            "M5Stamp C5"
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPC5_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPC5_STATUS_LED_KIND
 #else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
@@ -893,7 +894,13 @@ extern "C" void app_main(void)
 #ifdef BOARD_STATUS_LED_GPIO
     /* probe has no TAG/ANCHOR role, so it keeps the amber heartbeat.
      * probe は役割を持たないので琥珀色のまま。 */
+#ifdef BOARD_STATUS_LED_KIND
+    /* single-colour LED board (M5Stamp C5): blink pattern instead of colour
+     * 単色 LED のボード (M5Stamp C5): 色の代わりに点滅パターン */
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND, UWB_STATUS_LED_ROLE_NONE);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, UWB_STATUS_LED_ROLE_NONE);
+#endif
 #endif
 
     uwb_port_config_t port_cfg = BOARD_UWB_PORT_CONFIG;
