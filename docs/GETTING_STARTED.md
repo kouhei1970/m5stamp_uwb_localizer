@@ -176,7 +176,9 @@ idf.py build
 ### 2.5 M5Stamp C5 でビルド・書き込みする（実験的）
 
 **M5Stamp C5（ESP32-C5）向けのビルドは `tools/build.sh` 経由でできます。
-2026-09-07 時点、実機では未検証です。** M5StampS3A 側の手順・既定値は一切変わりません。
+2026-09-07 時点、Stamp-C5 実機 1 台 + M5StampS3A 1 台で受入検査・1 対 1 測距までは
+確認済みですが、電源投入以外のリセットに問題があります（下記の注意を参照）。**
+M5StampS3A 側の手順・既定値は一切変わりません。
 
 ```sh
 tools/build.sh probe stampc5 build
@@ -190,6 +192,24 @@ tools/build.sh probe stampc5 -p /dev/cu.usbmodemXXXX flash monitor
 `sdkconfig.defaults.esp32c5` に分けてあります（`stamps3` は素の `idf.py` と完全に同一の挙動です）。
 配線は [`WIRING.md` 経路D](WIRING.md#route)（Stamp-C5 背面の FPC（フレキシブル基板ケーブル）
 コネクタに UWB モジュールを直結）を参照してください。
+
+> **注意（2026-09-07 実機で確認した問題）**: 電源投入以外のリセット（USB を抜き差ししない
+> リセット。esptool によるリセット、`idf.py monitor` のリセット、`esp_restart()` など）を
+> すると、Stamp-C5 は ROM のダウンロード待ちのまま戻らなくなり、USB シリアルに何も出力されず
+> `idf.py flash`（`tools/build.sh ... flash` も同じ）が失敗します（原因は
+> `docs/PLAN_STAMPC5.md` §5.1、`WIRING.md` §4.5.5 を参照）。書き込みが通らない・書き込み後に
+> 起動しないときは、JTAG（Joint Test Action Group。チップ内蔵のデバッグ用インタフェース）
+> 経由で書き込む `tools/flash_jtag.sh` を使ってください。
+>
+> ```sh
+> tools/flash_jtag.sh probe                              # 既定ビルドディレクトリ build_stampc5
+> tools/flash_jtag.sh twr build_c5anc 3C:DC:75:8D:E6:60   # S3A も同時接続なら C5 の USB シリアル番号を指定
+> ```
+>
+> **書き込み後はアプリが自動で起動しないため、USB を抜き差しして（電源投入で）起動してください。**
+> シリアルログを取るときは、C5 では `tools/serial/capture.py ... noreset` のように `noreset`
+> を指定し、DTR/RTS（USB シリアル変換 IC の制御線を使ったリセットの仕組み）によるリセット
+> パルスを使わないようにします（使うと上記と同じ症状になります）。
 
 **Stamp-C5 を手にして最初にやること**は、ビルドではなく **FPC ケーブルの向きの確認**です
 （`WIRING.md` §4.5.2。テスターで 3V3 の 2 本だけが短絡していることを確かめてから通電）。
