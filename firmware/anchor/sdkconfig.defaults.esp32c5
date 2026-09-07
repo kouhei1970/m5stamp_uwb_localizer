@@ -1,0 +1,7 @@
+# ESP32-C5 (M5Stamp C5) 専用。IDF_TARGET=esp32c5 のとき ESP-IDF が sdkconfig.defaults の後に自動で追加読込する。
+# ESP32-C5 (M5Stamp C5) only. Auto-appended after sdkconfig.defaults when IDF_TARGET=esp32c5.
+CONFIG_UWB_ANCHOR_BOARD_STAMPC5=y
+# Stamp-C5 の内蔵フラッシュは 4 MB / on-package flash is 4 MB (S3A: 8 MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# 単一コアではダッシュボード配信を 100 ms に間引いて測距に CPU を残す / thin the dashboard push to 100 ms on the single core
+CONFIG_UWB_NET_HIGHRATE_MIN_INTERVAL_MS=100

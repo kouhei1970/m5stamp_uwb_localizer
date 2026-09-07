@@ -1,0 +1,6 @@
+# ESP32-C5 (M5Stamp C5) 専用。IDF_TARGET=esp32c5 のとき ESP-IDF が sdkconfig.defaults の後に自動で追加読込する。
+# ESP32-C5 (M5Stamp C5) only. Auto-appended after sdkconfig.defaults when IDF_TARGET=esp32c5.
+CONFIG_UWB_TWR_BOARD_STAMPC5=y
+# Stamp-C5 では UART0 TXD が G11 = UWB の CS なので UART コンソールは使えない
+# On Stamp-C5 UART0 TXD is G11 = the UWB CS line, so the console must not use UART0.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

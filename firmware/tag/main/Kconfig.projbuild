@@ -19,6 +19,16 @@ menu "UWB Tag Configuration"
                 から取るので降圧回路は要らない。
                 旧 GROVE 4線構成は廃案 (2026-08-22)。
 
+        config UWB_TAG_BOARD_STAMPC5
+            bool "M5Stamp C5 (FPC 直結, 実験的)"
+            help
+                UWB モジュールの FPC ケーブルを Stamp-C5 背面 JP3 へ直結する
+                構成 (boards/stampc5.h, docs/PLAN_STAMPC5.md 参照)。単一コア
+                (ESP32-C5) のため電波タスクの実時間性はまだ実機未検証。
+                FPC direct connection to Stamp-C5's rear JP3, single-core
+                ESP32-C5. See docs/PLAN_STAMPC5.md; not yet verified on
+                hardware.
+
     endchoice
 
     choice UWB_TAG_METHOD
@@ -132,22 +142,33 @@ menu "UWB Tag Configuration"
     config UWB_TAG_SERVICE_TASK_CORE
         int "uwb_ranging_svc タスク（測距・測位を回す唯一のタスク）を割り当てるコア"
         range 0 1
+        default 0 if FREERTOS_UNICORE
         default 1
         help
             uwb::RangingService::start() が xTaskCreatePinnedToCore() へ渡す
             コア番号（docs/ARCHITECTURE_V2.md §3.1/§3.2）。電波（UWBチップ）を
-            触るのはこのタスクだけ。既定は 1（コア0はコンソール REPL と
-            uwb_log タスクに譲る）。
+            触るのはこのタスクだけ。実際に xTaskCreatePinnedToCore() へ渡す
+            前に uwb_port_task_core() がこの値を丸めるため、単一コア
+            (ESP32-C5, CONFIG_FREERTOS_UNICORE=y) では設定値によらず常に 0
+            になる。2コア(ESP32-S3)では既定 1（コア0はコンソール REPL と
+            uwb_log タスクに譲る）。単一コアでは他にコアが無いため既定 0。
 
     config UWB_TAG_SERVICE_TASK_PRIO
         int "uwb_ranging_svc タスクの優先度"
         range 1 24
+        default 24 if FREERTOS_UNICORE
         default 18
         help
             uwb::RangingService::start() が xTaskCreatePinnedToCore() へ渡す
             優先度。無線の応答待ち（W4R/RXタイムアウト等）に遅れが出ないよう、
             他の常駐タスク（コンソール REPL・uwb_log。後者は既定 prio=10 固定、
-            main.cpp の kLogTaskPrio）より高く設定してあること。
+            main.cpp の kLogTaskPrio）より高く設定してあること。単一コア
+            (ESP32-C5) では Wi-Fi ドライバのタスク（優先度23）より上にしない
+            と DS-TWR の遅延送信締切が Wi-Fi・ダッシュボード処理に押し出され
+            るため、既定 24 (= configMAX_PRIORITIES-1) にする。On a
+            single-core chip the radio task must outrank the Wi-Fi driver
+            task (priority 23) so DS-TWR deadlines are not pushed out by
+            Wi-Fi/dashboard work; default 24 there.
 
     config UWB_TAG_SERVICE_TASK_STACK
         int "uwb_ranging_svc タスクのスタックサイズ [bytes]"

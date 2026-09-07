@@ -84,12 +84,21 @@
 // #include と下の呼び出しは常に有効にしてよい（uwb_net.hpp 冒頭コメント）。
 #include "uwb_net.hpp"
 
-// この本番アンカーファームが対応するホストボードは M5StampS3A のみ
-// (firmware/anchor/main/Kconfig.projbuild の UWB_ANCHOR_BOARD choice)。
+// この本番アンカーファームが対応するホストボードは M5StampS3A と
+// M5Stamp C5 (実験的) の2つ (firmware/anchor/main/Kconfig.projbuild の
+// UWB_ANCHOR_BOARD choice)。
+#if CONFIG_UWB_ANCHOR_BOARD_STAMPC5
+#include "boards/stampc5.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPC5_UWB_PORT_CONFIG
+#define BOARD_NAME            "M5Stamp C5"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPC5_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPC5_STATUS_LED_KIND
+#else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
 #define BOARD_NAME            "M5StampS3A"
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPS3_STATUS_LED_GPIO
+#endif
 
 #if CONFIG_UWB_ANCHOR_METHOD_DS
 #define METHOD_NAME "DS-TWR"
@@ -503,12 +512,19 @@ extern "C" void app_main(void)
 #ifdef BOARD_STATUS_LED_GPIO
 /* Heartbeat colour tells the role apart once the boards are placed and no
  * serial monitor is attached: TAG = green, ANCHOR = red (components/
- * uwb_status_led). This firmware only supports the M5StampS3A, which
- * carries a WS2812 on a known GPIO, so the heartbeat always compiles in.
+ * uwb_status_led). M5StampS3A carries a WS2812 on a known GPIO. A board
+ * with a single-colour LED (M5Stamp C5) defines BOARD_STATUS_LED_KIND and
+ * uses the blink pattern instead (anchor: 100 ms on / 900 ms off).
  * 設置後にシリアルを繋がない状態でも役割が分かるよう、ハートビートの色で
- * タグ(緑)とアンカー(赤)を見分ける。本ファームが対応するのは M5StampS3A
- * のみで、フルカラー LED を持つため、ハートビートは常にコンパイルされる。 */
+ * タグ(緑)とアンカー(赤)を見分ける。M5StampS3A はフルカラー LED を持つ。
+ * 単色 LED のボード (M5Stamp C5) は BOARD_STATUS_LED_KIND を定義し、色の
+ * 代わりに点滅パターン (アンカー: 100 ms 点灯/900 ms 消灯) で見分ける。 */
+#ifdef BOARD_STATUS_LED_KIND
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND,
+                                                 UWB_STATUS_LED_ROLE_ANCHOR);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, UWB_STATUS_LED_ROLE_ANCHOR);
+#endif
 #endif
     /* --- NVS からショートアドレスを読む（無ければKconfig既定値） ---
      * ConfigStore::init() が失敗しても loadAnchorAddr() は必ず既定値を返すので、
@@ -719,7 +735,8 @@ extern "C" void app_main(void)
 
     const BaseType_t radioTaskOk = xTaskCreatePinnedToCore(
         radioTask, "uwb_radio", CONFIG_UWB_ANCHOR_RADIO_TASK_STACK, &g_radioTaskArgs,
-        CONFIG_UWB_ANCHOR_RADIO_TASK_PRIO, &g_radioTaskHandle, CONFIG_UWB_ANCHOR_RADIO_TASK_CORE);
+        CONFIG_UWB_ANCHOR_RADIO_TASK_PRIO, &g_radioTaskHandle,
+        uwb_port_task_core(CONFIG_UWB_ANCHOR_RADIO_TASK_CORE));
     if (radioTaskOk != pdPASS) {
         ESP_LOGE(TAG, "xTaskCreatePinnedToCore(uwb_radio) failed");
         return;

@@ -64,34 +64,45 @@ jobs:
           # --- 実験1: SPI 疎通確認（遅延プリセットは無関係） ---
           - name: probe-stamps3
             app: probe
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_PROBE_BOARD_STAMPS3=y
+          - name: probe-stampc5
+            app: probe
+            target: esp32c5
+            kconfig: |
+              CONFIG_UWB_PROBE_BOARD_STAMPC5=y
           - name: probe-stampfly
             app: probe
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_PROBE_BOARD_STAMPFLY=y
 
           # --- 実験2/3: 1対1の測距 ---
           - name: twr-tag-ss
             app: twr
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TWR_BOARD_STAMPS3=y
               CONFIG_UWB_TWR_ROLE_TAG=y
               CONFIG_UWB_TWR_METHOD_SS=y
           - name: twr-anchor-ss
             app: twr
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TWR_BOARD_STAMPS3=y
               CONFIG_UWB_TWR_ROLE_ANCHOR=y
               CONFIG_UWB_TWR_METHOD_SS=y
           - name: twr-tag-ds
             app: twr
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TWR_BOARD_STAMPS3=y
               CONFIG_UWB_TWR_ROLE_TAG=y
               CONFIG_UWB_TWR_METHOD_DS=y
           - name: twr-anchor-ds
             app: twr
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TWR_BOARD_STAMPS3=y
               CONFIG_UWB_TWR_ROLE_ANCHOR=y
@@ -101,16 +112,31 @@ jobs:
           #     **5台とも同じバイナリでよい** ---
           - name: anchor-stamps3-ds
             app: anchor
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_ANCHOR_BOARD_STAMPS3=y
               CONFIG_UWB_ANCHOR_METHOD_DS=y
+          - name: anchor-stampc5-ds
+            app: anchor
+            target: esp32c5
+            kconfig: |
+              CONFIG_UWB_ANCHOR_BOARD_STAMPC5=y
+              CONFIG_UWB_ANCHOR_METHOD_DS=y
           - name: tag-stamps3-ds
             app: tag
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TAG_BOARD_STAMPS3=y
               CONFIG_UWB_TAG_METHOD_DS=y
+          - name: tag-stampc5-ds
+            app: tag
+            target: esp32c5
+            kconfig: |
+              CONFIG_UWB_TAG_BOARD_STAMPC5=y
+              CONFIG_UWB_TAG_METHOD_DS=y
           - name: tag-stampfly-ds
             app: tag
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TAG_BOARD_STAMPFLY=y
               CONFIG_UWB_TAG_METHOD_DS=y
@@ -122,6 +148,7 @@ jobs:
           #     anchor-stamps3-ds-polling と組んで使う ---
           - name: anchor-stamps3-ds-polling
             app: anchor
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_ANCHOR_BOARD_STAMPS3=y
               CONFIG_UWB_ANCHOR_METHOD_DS=y
@@ -129,6 +156,7 @@ jobs:
               CONFIG_UWB_TIMING_PROFILE_POLLING_BOTH=y
           - name: tag-stamps3-ds-polling
             app: tag
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TAG_BOARD_STAMPS3=y
               CONFIG_UWB_TAG_METHOD_DS=y
@@ -136,6 +164,7 @@ jobs:
               CONFIG_UWB_TIMING_PROFILE_POLLING_BOTH=y
           - name: tag-stampfly-ds-polling
             app: tag
+            target: esp32s3
             kconfig: |
               CONFIG_UWB_TAG_BOARD_STAMPFLY=y
               CONFIG_UWB_TAG_METHOD_DS=y
@@ -162,7 +191,7 @@ jobs:
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: ${{ env.IDF_VERSION }}
-          target: esp32s3
+          target: ${{ matrix.target }}
           path: firmware/${{ matrix.app }}
           command: >-
             idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;ci.defaults" build
@@ -207,7 +236,7 @@ jobs:
             echo
             echo '```sh'
             echo 'pip install esptool'
-            echo 'esptool.py --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x0 merged-firmware.bin'
+            echo 'esptool.py --chip ${{ matrix.target }} -p /dev/cu.usbmodemXXXX write_flash 0x0 merged-firmware.bin'
             echo '```'
             echo
             echo '書き込み後は 115200bps のシリアルターミナルでログとコンソールを見られる'
@@ -220,7 +249,7 @@ jobs:
             echo '個別に書き込みたい場合は同梱の flasher_args.json が使える:'
             echo
             echo '```sh'
-            echo 'esptool.py --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash @flasher_args.json'
+            echo 'esptool.py --chip ${{ matrix.target }} -p /dev/cu.usbmodemXXXX write_flash @flasher_args.json'
             echo '```'
             echo
             echo '## 適用した設定'

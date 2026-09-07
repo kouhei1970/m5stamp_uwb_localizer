@@ -23,6 +23,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "sdkconfig.h"
+
 #include "driver/spi_master.h"
 #include "esp_err.h"
 
@@ -37,6 +39,29 @@ struct dwt_spi_s;
 
 /** -1 (unused) is allowed for pin_rst, pin_irq, pin_wakeup, pin_gp7. */
 #define UWB_PORT_PIN_UNUSED (-1)
+
+/* Number of the core a radio task may be pinned to on this SoC.
+ * 2-core chips (ESP32-S3): 1 keeps the radio away from Wi-Fi on core 0.
+ * 1-core chips (ESP32-C5): only core 0 exists.
+ * このSoCで電波タスクを固定してよいコア番号（2コアなら1、1コアなら0） */
+#if defined(CONFIG_FREERTOS_UNICORE) && CONFIG_FREERTOS_UNICORE
+#define UWB_PORT_RADIO_CORE_DEFAULT 0
+#else
+#define UWB_PORT_RADIO_CORE_DEFAULT 1
+#endif
+
+/* Clamp a wanted core id to the cores this SoC has, so a Kconfig/sdkconfig value
+ * written for a 2-core chip does not make xTaskCreatePinnedToCore() fail on a 1-core chip.
+ * 要求されたコア番号をこのSoCにあるコア数の範囲に丸める（1コアでは常に0） */
+static inline int uwb_port_task_core(int wanted)
+{
+#if defined(CONFIG_FREERTOS_UNICORE) && CONFIG_FREERTOS_UNICORE
+    (void)wanted;
+    return 0;
+#else
+    return wanted;
+#endif
+}
 
 typedef struct {
     spi_host_device_t spi_host; /**< default SPI2_HOST */

@@ -67,7 +67,8 @@ bool RangingService::start(Qm33120& radio, AnchorTable& table, const ServiceConf
 
     running_ = true;
     const BaseType_t ok = xTaskCreatePinnedToCore(&RangingService::taskTrampoline, "uwb_ranging_svc",
-                                                   cfg_.stack, this, cfg_.prio, &taskHandle_, cfg_.core);
+                                                   cfg_.stack, this, cfg_.prio, &taskHandle_,
+                                                   uwb_port_task_core(cfg_.core));
     if (ok != pdPASS) {
         ESP_LOGE(kLogTag, "xTaskCreatePinnedToCore() failed");
         running_    = false;

@@ -1,3 +1,7 @@
+# これが既定ターゲット。素の `idf.py build` は ESP32-S3 を選ぶ。
+# `idf.py -D IDF_TARGET=esp32c5 build` を渡すとこの行は上書きされる。
+# Default target: a plain `idf.py build` picks ESP32-S3. Passing
+# `-D IDF_TARGET=esp32c5` overrides this line.
 CONFIG_IDF_TARGET="esp32s3"
 
 # --- メインタスクのスタック（重要）---
@@ -43,11 +47,6 @@ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 # --- uwb_net（Wi-Fi + ブラウザダッシュボード + 無線コンソール）---
 # scratchpad/NET_SPEC.md §7。
 
-# M5StampS3A は 8MB フラッシュ（esptool flash_id で実測確認済み）。factory
-# パーティションを 1M -> 3M に広げる（partitions.csv）ためフラッシュ側の
-# 上限も合わせて広げる。
-CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-
 # ブラウザダッシュボードの WebSocket ("/ws") に必須。
 CONFIG_HTTPD_WS_SUPPORT=y
 # esp_http_server が受け付けるリクエストヘッダの上限。既定値のままだと
@@ -58,11 +57,6 @@ CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
 # lwIP の同時ソケット数上限。HTTPサーバ(最大6接続)+UDP(1)+TCPコンソール
 # (listen1+accept1)+mDNS が同時に開く分の余裕を見て既定の10から増やす。
 CONFIG_LWIP_MAX_SOCKETS=16
-# lwIP の TCP/IPタスクをコア0に固定する（uwb_net の各タスクと同じコア。
-# UWBの電波を扱うタスク（コア1）に持ち込まないため）。
-CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
-# Wi-Fiドライバの内部タスクもコア0に固定する（同上の理由）。
-CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
 
 # 測距1本ごとの逐次EKF更新 (Lv3) を既定で有効にする / enable sequential EKF by default
 CONFIG_UWB_TAG_ENABLE_EKF=y

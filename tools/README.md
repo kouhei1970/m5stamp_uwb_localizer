@@ -6,6 +6,35 @@
 
 | ディレクトリ | 内容 |
 |---|---|
+| [`build.sh`](build.sh) | M5StampS3A / M5Stamp C5 のどちらでも同じ書式で build/flash する共通ラッパー（下記） |
 | [`bench_loc/`](bench_loc/) | 測位ソルバ（`components/uwb_loc`）のマイクロベンチマーク（`make bench`） |
 | [`serial/`](serial/) | 実機のシリアルログ採取・集計スクリプト（`capture.py` / `capture_reenum.py` / `twr_stats.py`） |
 | [`ekf_sweep.py`](ekf_sweep.py) | タグの EKF（`components/uwb_loc/src/uwb_ekf.c`）を PC 上で再現し、記録済みの WebSocket キャプチャに対して Q（`sigma_a`）・R（`sigma_r`）・棄却ゲートを掃引する。`python3 tools/ekf_sweep.py <raw> --sigma-a 0.2,0.5 --sigma-r 0.05,0.1 --gate 3,4`、`--validate` で実機の lv3 出力と突き合わせ |
+
+## `build.sh`: ボードを跨いだ build/flash
+
+`firmware/<app>/` へ `cd` して素の `idf.py` を叩く既存の手順（M5StampS3A 向け）は
+そのまま使えます。`build.sh` はそこに M5Stamp C5 向けのビルドを重ねるための
+薄いラッパーで、S3 側の挙動は一切変えません。
+
+```
+tools/build.sh <app> <board> [idf.py の引数...]
+  app   : anchor | tag | twr | probe | devtest
+  board : stamps3 | stampc5
+
+例:
+  tools/build.sh tag stampc5 build
+  tools/build.sh tag stampc5 -p /dev/cu.usbmodem1101 flash monitor
+  tools/build.sh anchor stamps3 build        # cd firmware/anchor && idf.py build と同じ
+```
+
+- `stamps3` は `cd firmware/<app> && idf.py "$@"` と完全に同一（既存の `build/` と
+  `sdkconfig` をそのまま使う）。
+- `stampc5` は別ビルドディレクトリ `build_stampc5/` と別 sdkconfig を使い、
+  `-D IDF_TARGET=esp32c5` を渡す。ESP-IDF が `sdkconfig.defaults` の後に
+  `sdkconfig.defaults.esp32c5`（存在すれば）を自動で読み込む。引数を省略すると
+  `build` が既定になる。
+- `idf.py` が PATH に無ければ `${IDF_PATH:-$HOME/esp/esp-idf}/export.sh` を
+  静かに読み込もうとし、それでも無ければエラーで案内する。
+- C5 のビルドをやり直したいときは `idf.py fullclean` するか、`build_stampc5/` を
+  削除する（`firmware/*/build_*/` は既に `.gitignore` 済み）。

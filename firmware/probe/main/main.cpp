@@ -105,6 +105,11 @@ extern const struct dwt_driver_s dw3720_driver;
 #include "boards/stampfly.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPFLY_UWB_PORT_CONFIG
 #define BOARD_NAME            "StampFly"
+#elif CONFIG_UWB_PROBE_BOARD_STAMPC5
+#include "boards/stampc5.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPC5_UWB_PORT_CONFIG
+#define BOARD_NAME            "M5Stamp C5"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPC5_STATUS_LED_GPIO
 #else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG

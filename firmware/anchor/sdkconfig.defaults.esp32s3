@@ -1,0 +1,13 @@
+# ESP32-S3 (M5StampS3A) 専用。ESP-IDF が IDF_TARGET=esp32s3 のとき自動で追加読込する
+# S3-only lines, auto-appended by ESP-IDF when IDF_TARGET=esp32s3
+
+# M5StampS3A は 8MB フラッシュ（esptool flash_id で実測確認済み）。factory
+# パーティションを 1M -> 3M に広げる（partitions.csv）ためフラッシュ側の
+# 上限も合わせて広げる。
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
+# lwIP の TCP/IPタスクをコア0に固定する（uwb_net の各タスクと同じコア。
+# UWBの電波を扱うタスク（コア1、uwb_radio）に持ち込まないため）。
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
+# Wi-Fiドライバの内部タスクもコア0に固定する（同上の理由）。
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y

@@ -84,6 +84,12 @@
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPFLY_UWB_PORT_CONFIG
 #define BOARD_NAME            "StampFly"
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPFLY_STATUS_LED_GPIO
+#elif CONFIG_UWB_TAG_BOARD_STAMPC5
+#include "boards/stampc5.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPC5_UWB_PORT_CONFIG
+#define BOARD_NAME            "M5Stamp C5"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPC5_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPC5_STATUS_LED_KIND
 #else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
@@ -934,14 +940,23 @@ extern "C" void app_main(void)
 #ifdef BOARD_STATUS_LED_GPIO
 /* Heartbeat colour tells the role apart once the boards are placed and no
  * serial monitor is attached: TAG = green, ANCHOR = red (components/
- * uwb_status_led). Both boards this firmware supports (M5StampS3A,
- * StampFly) define BOARD_STATUS_LED_GPIO, so the heartbeat always compiles
- * in.
+ * uwb_status_led). Every board this firmware supports (M5StampS3A,
+ * StampFly, M5Stamp C5) defines BOARD_STATUS_LED_GPIO, so the heartbeat
+ * always compiles in. A board with a single-colour LED (M5Stamp C5) also
+ * defines BOARD_STATUS_LED_KIND and uses the blink pattern instead
+ * (tag: 250 ms on / 250 ms off).
  * 設置後にシリアルを繋がない状態でも役割が分かるよう、ハートビートの色で
- * タグ(緑)とアンカー(赤)を見分ける。本ファームが対応する両ボード
- * (M5StampS3A・StampFly)とも BOARD_STATUS_LED_GPIO を定義しているため、
- * ハートビートは常にコンパイルされる。 */
+ * タグ(緑)とアンカー(赤)を見分ける。本ファームが対応する全ボード
+ * (M5StampS3A・StampFly・M5Stamp C5) が BOARD_STATUS_LED_GPIO を定義して
+ * いるため、ハートビートは常にコンパイルされる。単色 LED のボード
+ * (M5Stamp C5) は BOARD_STATUS_LED_KIND も定義し、色の代わりに点滅パターン
+ * (タグ: 250 ms 点灯/250 ms 消灯) で見分ける。 */
+#ifdef BOARD_STATUS_LED_KIND
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND,
+                                                 UWB_STATUS_LED_ROLE_TAG);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, UWB_STATUS_LED_ROLE_TAG);
+#endif
 #endif
     /* --- NVS からアンカー登録テーブルを読む（無ければ kAnchors[] 既定値） ---
      * ConfigStore::init() が失敗しても loadAnchorTable() は必ず既定値を返すので、

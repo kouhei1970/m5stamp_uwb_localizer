@@ -125,6 +125,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
+#include "uwb_port.h" // UWB_PORT_RADIO_CORE_DEFAULT
 #include "uwb_qm33120.hpp"
 #include "uwb_ranging_anchor_table.hpp"
 #include "uwb_ranging_pipeline.hpp"
@@ -234,7 +235,7 @@ struct ServiceConfig {
      */
     uint32_t cycleIntervalMs = 0;
 
-    int core        = 1;    //!< xTaskCreatePinnedToCore() のコア番号
+    int core        = UWB_PORT_RADIO_CORE_DEFAULT; //!< xTaskCreatePinnedToCore() のコア番号（2コアなら1、1コアなら0）
     int prio         = 18;   //!< タスク優先度
     uint32_t stack   = 8192; //!< タスクスタックサイズ [bytes]
 };

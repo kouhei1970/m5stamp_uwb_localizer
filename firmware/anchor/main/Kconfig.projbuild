@@ -14,6 +14,16 @@ menu "UWB Anchor Configuration"
         config UWB_ANCHOR_BOARD_STAMPS3
             bool "M5StampS3A (+ StampS3 BreakOut)"
 
+        config UWB_ANCHOR_BOARD_STAMPC5
+            bool "M5Stamp C5 (FPC 直結, 実験的)"
+            help
+                UWB モジュールの FPC ケーブルを Stamp-C5 背面 JP3 へ直結する
+                構成 (boards/stampc5.h, docs/PLAN_STAMPC5.md 参照)。単一コア
+                (ESP32-C5) のため電波タスクの実時間性はまだ実機未検証。
+                FPC direct connection to Stamp-C5's rear JP3, single-core
+                ESP32-C5. See docs/PLAN_STAMPC5.md; not yet verified on
+                hardware.
+
     endchoice
 
     choice UWB_ANCHOR_METHOD
@@ -141,22 +151,36 @@ menu "UWB Anchor Configuration"
     config UWB_ANCHOR_RADIO_TASK_CORE
         int "Core the uwb_radio task (Responder::service() loop) is pinned to"
         range 0 1
+        default 0 if FREERTOS_UNICORE
         default 1
         help
             docs/ARCHITECTURE_V2.md §2.1: uwb_radio is the only task that
             ever touches the radio chip (owns it exclusively). Passed to
-            xTaskCreatePinnedToCore(). Default 1 so the main task (stats
+            xTaskCreatePinnedToCore() via uwb_port_task_core(), which clamps
+            this value to 0 on a single-core chip (ESP32-C5,
+            CONFIG_FREERTOS_UNICORE=y) regardless of what is configured here.
+            Default 1 on 2-core chips (ESP32-S3) so the main task (stats
             line, console, LED - core 0) never shares a core with the
-            radio's tight service() loop.
+            radio's tight service() loop; default 0 on single-core chips,
+            where there is no core 1 to pin to.
 
     config UWB_ANCHOR_RADIO_TASK_PRIO
         int "Priority of the uwb_radio task"
         range 1 24
+        default 24 if FREERTOS_UNICORE
         default 20
         help
             docs/ARCHITECTURE_V2.md §2.1. Kept high (above the console REPL
             and the main task) so RX handling and delayed-TX arming are
-            never delayed by other duties sharing the same core.
+            never delayed by other duties sharing the same core. On a
+            single-core chip (ESP32-C5) the radio task must additionally
+            outrank the Wi-Fi driver task (priority 23), or DS-TWR's
+            delayed-TX deadlines get pushed out by Wi-Fi/dashboard work
+            sharing the same core; default 24 there (=
+            configMAX_PRIORITIES-1). 単一コアでは電波タスクを Wi-Fi
+            ドライバのタスク（優先度23）より上にしないと、DS-TWR の遅延送信
+            締切が Wi-Fi・ダッシュボード処理に押し出される。既定 24
+            (= configMAX_PRIORITIES-1)。
 
     config UWB_ANCHOR_RADIO_TASK_STACK
         int "Stack size of the uwb_radio task [bytes]"

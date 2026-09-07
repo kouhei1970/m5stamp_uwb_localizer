@@ -1,3 +1,7 @@
+# これが既定ターゲット。素の `idf.py build` は ESP32-S3 を選ぶ。
+# `idf.py -D IDF_TARGET=esp32c5 build` を渡すとこの行は上書きされる。
+# Default target: a plain `idf.py build` picks ESP32-S3. Passing
+# `-D IDF_TARGET=esp32c5` overrides this line.
 CONFIG_IDF_TARGET="esp32s3"
 
 # --- FreeRTOS tick = 1000Hz（重要）---

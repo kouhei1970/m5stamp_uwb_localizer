@@ -20,6 +20,16 @@ menu "UWB Probe Configuration"
                 から取るので降圧回路は要らない。
                 旧 GROVE 4線構成は廃案 (2026-08-22)。
 
+        config UWB_PROBE_BOARD_STAMPC5
+            bool "M5Stamp C5 (FPC 直結, 実験的)"
+            help
+                UWB モジュールの FPC ケーブルを Stamp-C5 背面 JP3 へ直結する
+                構成 (boards/stampc5.h, docs/PLAN_STAMPC5.md 参照)。単一コア
+                (ESP32-C5) のため電波タスクの実時間性はまだ実機未検証。
+                FPC direct connection to Stamp-C5's rear JP3, single-core
+                ESP32-C5. See docs/PLAN_STAMPC5.md; not yet verified on
+                hardware.
+
     endchoice
 
     config UWB_SPI_FAST_HZ
