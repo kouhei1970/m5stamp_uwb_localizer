@@ -173,6 +173,39 @@ idf.py build
 
 警告 0・エラー 0 で `uwb_probe.bin` ができれば環境構築は完了です。
 
+### 2.5 M5Stamp C5 でビルド・書き込みする（実験的）
+
+**M5Stamp C5（ESP32-C5）向けのビルドは `tools/build.sh` 経由でできます。
+2026-09-07 時点、実機では未検証です。** M5StampS3A 側の手順・既定値は一切変わりません。
+
+```sh
+tools/build.sh probe stampc5 build
+tools/build.sh probe stampc5 -p /dev/cu.usbmodemXXXX flash monitor
+```
+
+書式は `tools/build.sh <app> <stamps3|stampc5> [idf.py の引数...]`。`stampc5` は別ビルド
+ディレクトリ（`firmware/<app>/build_stampc5/`）と `-D IDF_TARGET=esp32c5` を使います。ESP-IDF の
+ビルドシステムには「`sdkconfig.defaults.<ターゲット名>` があれば `sdkconfig.defaults` の直後に
+追加で読み込む」規則があるので、C5 固有の設定（ボード選択・4 MB フラッシュ・USB コンソール）は
+`sdkconfig.defaults.esp32c5` に分けてあります（`stamps3` は素の `idf.py` と完全に同一の挙動です）。
+配線は [`WIRING.md` 経路D](WIRING.md#route)（Stamp-C5 背面の FPC（フレキシブル基板ケーブル）
+コネクタに UWB モジュールを直結）を参照してください。
+
+**Stamp-C5 を手にして最初にやること**は、ビルドではなく **FPC ケーブルの向きの確認**です
+（`WIRING.md` §4.5.2。テスターで 3V3 の 2 本だけが短絡していることを確かめてから通電）。
+その後に上の probe（疎通確認、§4 と同じ受入検査 L1〜L11）→ 1 対 1 測距 → 本番アンカー、の順で
+進めます。順番と各段階の合格条件は [`docs/PLAN_STAMPC5.md`](PLAN_STAMPC5.md) §4 にまとめて
+あります。
+
+> **`twr`（1 対 1 測距）だけは注意**: 役割（タグ役／アンカー役）をビルド時に決めるため、
+> `tools/build.sh twr stampc5 build` は既定の**タグ役**になります。C5 をアンカー役にする
+> ビルドは `PLAN_STAMPC5.md` §4.1 ②の手順（§5.2 の S3A 手順と同じ形で `role.defaults` を渡す）を使います。
+
+**想定する運用構成は「タグは引き続き M5StampS3A、アンカーに Stamp-C5 を混ぜる」構成**です
+（無線プロトコル・タイミングプリセットは両チップで同一なので、混在は設計上サポートされます）。
+Stamp-C5 単体での受入手順（`tools/build.sh` の具体コマンド込み）は
+[`docs/PLAN_STAMPC5.md`](PLAN_STAMPC5.md) §4 を参照してください。
+
 ---
 
 <a id="wiring"></a>

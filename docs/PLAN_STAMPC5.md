@@ -6,8 +6,8 @@ StampFly は本計画の対象外。
 
 - 作成: 2026-09-05。根拠は Stamp-C5 回路図 V0.2（2026-02-07）・公式ピン図・ESP32-C5
   データシート・ESP-IDF v5.5.2（§7 出典）
-- 状態: **机上検討と試しビルドまで**。実機は未入手・未検証
-- 関連: [`PLAN.md`](PLAN.md)（全体計画）、[`WIRING.md`](WIRING.md)（配線）、
+- 状態: **フェーズ A（机上・ビルド）実装済み**（2026-09-07、コミット `5535963`）。**実機未検証**
+- 関連: [`PLAN.md`](PLAN.md)（全体計画）、[`WIRING.md`](WIRING.md)（配線。経路D が Stamp-C5）、
   [`ARCHITECTURE_V2.md`](ARCHITECTURE_V2.md)（2 コア前提のタスク設計）
 
 ## 0. 結論（先に要点）
@@ -15,10 +15,10 @@ StampFly は本計画の対象外。
 | 項目 | 結論 |
 |---|---|
 | 配線 | **UWB モジュールと Stamp-C5 を 0.5 mm 12P の FPC ケーブル 1 本で直結できる見込み**。電源・GND の位置が両者で完全に一致し、信号も 1 対 1 で対応する（§2）。BreakOut も手配線も不要 |
-| ビルド | 現行ソースのまま `idf.py set-target esp32c5` で**タグ・アンカーともビルドは通る**（2026-09-05 確認、アンカー 1.24 MB・タグ 1.34 MB）。ただしピン定義とコア固定が S3 用のままなので、そのままでは動かない |
-| 最大の技術リスク | ESP32-C5 は**シングルコア**。現行設計は「電波を扱うタスクをコア 1 に隔離し、Wi-Fi・ダッシュボードをコア 0 に置く」前提（§3.3） |
+| ビルド | `tools/build.sh <app> stampc5 build` で**全 5 アプリのビルドが通る**（2026-09-07 確認、アンカー 1.29 MB・タグ 1.39 MB）。ピン定義（`boards/stampc5.h`）とコア固定（`uwb_port_task_core()`）は実装済み。**実機での動作は未検証** |
+| 最大の技術リスク | ESP32-C5 は**シングルコア**。電波タスクの優先度を Wi-Fi ドライバより上（既定 24）にする対策までは実装済み（§3.3）だが、**実時間性が実機で確保できるかは未検証**（§4 Step 3・5） |
 | 利点 | 電池入力（3.7 V、充電回路内蔵）でアンカーの電池駆動が無理なくできる。5 GHz Wi-Fi が使える。配線ゼロ |
-| 見積もり | 机上・ビルド 1〜2 日、実機 probe/twr 1 日、anchor/tag 実運用 1〜2 日、文書 半日（§6） |
+| 見積もり | 机上・ビルド 1〜2 日 → **完了**（2026-09-07）。フェーズ B〜D（実機 probe/twr 1 日、anchor/tag 実運用 1〜2 日、文書 半日。§6）はいずれも未着手 |
 
 ## 1. Stamp-C5 の要点
 
@@ -87,6 +87,11 @@ FPC→DIP 変換基板から手配線する。現行の経路 A（WIRING.md §2�
 ヘッダの冒頭コメントには、現行 `boards/stamps3.h` と同じ体裁で「実機での確認状況」欄を
 設け、最初は全項目「未確認」と書く。
 
+> **実装結果（2026-09-07、コミット `5535963`）**: 上記のとおり `boards/stampc5.h`（125 行）を
+> 新規作成した。値はこの節の検討どおり。ステータス LED も G28・単色（`BOARD_STAMPC5_STATUS_LED_GPIO`・
+> `BOARD_STAMPC5_STATUS_LED_KIND`）で定義済み（詳細は §3.5）。冒頭コメントの「実機での確認状況」欄は
+> 予定どおり全項目「未確認」。**実機（Device ID 読み出し・16MHz 連続通信等）はまだ確認していない。**
+
 ### 3.2 ボード選択の配線（Kconfig と main.cpp）
 
 | 場所 | 変更 |
@@ -96,6 +101,14 @@ FPC→DIP 変換基板から手配線する。現行の経路 A（WIRING.md §2�
 | `firmware/anchor/main/main.cpp:89-92` | `boards/stamps3.h` を無条件 include している。`#if` 分岐にする |
 | `firmware/{tag,twr,probe,devtest}/main/main.cpp` の `#if CONFIG_UWB_*_BOARD_STAMPFLY / #else` | STAMPC5 の分岐を追加（`BOARD_UWB_PORT_CONFIG` / `BOARD_NAME` / `BOARD_STATUS_LED_GPIO`） |
 | `tools/docs_check/verify_docs.py:42,84,121` | ボードヘッダの一覧が 3 か所にハードコード。`boards/stampc5.h` を追加しないと文書検査から気づかれずに外れる |
+
+> **実装結果（2026-09-07）**: 上記どおり、`firmware/{anchor,tag,twr,probe,devtest}/main/Kconfig.projbuild`
+> に `UWB_<APP>_BOARD_STAMPC5` choice を追加し、各 `main.cpp` に `#elif CONFIG_UWB_<APP>_BOARD_STAMPC5`
+> 分岐（`boards/stampc5.h` を include）を追加した。**S3 側の分岐はバイト単位で変更なし。**
+> `tools/docs_check/verify_docs.py` は「2) 削除済み文書への言及」「4) boards/*.h のピン値」の
+> 検査対象一覧に `boards/stampc5.h` を追加済み（コミット `5535963` の時点）。さらに本コミットの
+> 文書更新で「7) 配線表 vs boards/*.h」も拡張し、`WIRING.md` 経路D の表と `boards/stampc5.h` の
+> 突き合わせを追加した（GETTING_STARTED.md と `boards/stamps3.h` の既存の照合はそのまま）。
 
 ### 3.3 シングルコア対応（最大の変更点）
 
@@ -139,6 +152,18 @@ static inline int uwb_task_core(int wanted) {
 3. ダッシュボード配信（WebSocket 50 ms 周期）の負荷を下げる、または送信をまとめる
 4. 効果は §4 の Step 3・5 で「Wi-Fi なし／あり」の周期成功率を比べて判断する
 
+> **実装結果（2026-09-07）**: 案のとおり `components/uwb_port/include/uwb_port.h` に
+> `UWB_PORT_RADIO_CORE_DEFAULT`（`CONFIG_FREERTOS_UNICORE` なら 0、それ以外は 1）と、
+> ヘルパ関数 `uwb_port_task_core(int wanted)`（単一コアでは要求値を無視して常に 0 を返す）を追加した。
+> `components/uwb_ranging/include/uwb_ranging_service.hpp` の `ServiceConfig::core` 既定値を
+> `UWB_PORT_RADIO_CORE_DEFAULT` に、`uwb_ranging_service.cpp` の `xTaskCreatePinnedToCore()` 呼び出しを
+> `uwb_port_task_core(cfg_.core)` 経由にした。`firmware/{anchor,tag}/main/Kconfig.projbuild` の
+> `UWB_ANCHOR_RADIO_TASK_CORE` / `UWB_TAG_SERVICE_TASK_CORE` は `default 0 if FREERTOS_UNICORE`
+> （2 コアでは既定 1 のまま）、`UWB_ANCHOR_RADIO_TASK_PRIO` / `UWB_TAG_SERVICE_TASK_PRIO` は
+> `default 24 if FREERTOS_UNICORE`（上記候補 1 を採用。Wi-Fi ドライバタスクの優先度 23 より上）
+> に変更した。**候補 1 のみ実装。候補 2・3 は不要（現行既定のポーリング/IRQ 構成のまま）。
+> 効果測定（§4 Step 3・5 の周期成功率比較）は実機未実施。**
+
 ### 3.4 ターゲット別の sdkconfig とフラッシュ 4 MB
 
 ESP-IDF は `sdkconfig.defaults` に加えて **`sdkconfig.defaults.<target>`** を自動で読む。
@@ -157,6 +182,19 @@ S3 専用・C5 専用の設定をそれぞれのファイルへ分ける。
   は上記の分離をせずに通ったが、生成された sdkconfig は 8 MB のままなので**このバイナリを
   書き込んではいけない**。
 
+> **実装結果（2026-09-07）**: 案のとおり各アプリの `sdkconfig.defaults` から S3 専用行
+> （`CONFIG_ESPTOOLPY_FLASHSIZE_8MB` / `CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0` /
+> `CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0`）を新規 `sdkconfig.defaults.esp32s3` へ切り出し、
+> 新規 `sdkconfig.defaults.esp32c5`（`CONFIG_ESPTOOLPY_FLASHSIZE_4MB`、対応する
+> `CONFIG_UWB_<APP>_BOARD_STAMPC5=y`、anchor/tag は `CONFIG_UWB_NET_HIGHRATE_MIN_INTERVAL_MS=100`
+> でダッシュボード配信を 100 ms に間引き、probe/twr/devtest は
+> `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y` を明記）を作成した。`sdkconfig.defaults`（共通）本体は
+> `CONFIG_IDF_TARGET="esp32s3"` を残したまま（素の `idf.py build` は引き続き ESP32-S3 を選ぶ）で、
+> コメントで「`-D IDF_TARGET=esp32c5` を渡すと上書きされる」と明記した。ビルドは
+> `tools/build.sh <app> stampc5 [idf.py args]`（使い方は `tools/README.md`）でラップしている。
+> フラッシュ 4 MB でパーティションが収まることは 2026-09-07 のビルド確認で裏付け済み
+> （アンカー実サイズ 1.29 MB・タグ 1.39 MB）。
+
 ### 3.5 ステータス LED
 
 `components/uwb_status_led` は WS2812（RMT 送信）専用。Stamp-C5 の青 LED は G28 に
@@ -165,6 +203,16 @@ S3 専用・C5 専用の設定をそれぞれのファイルへ分ける。
 
 - 変更: `uwb_status_led` に「単色 GPIO」バックエンド（Kconfig で WS2812 / 単色 / なし を選択）を追加する
 - 最小案: C5 ではハートビートを無効化して先に進み、LED は後回し
+
+> **実装結果（2026-09-07）**: 最小案（ハートビート無効化）ではなく、単色 GPIO バックエンドを
+> 実装した。`components/uwb_status_led` に種別 enum
+> （`UWB_STATUS_LED_KIND_WS2812` / `_GPIO_ACTIVE_LOW` / `_GPIO_ACTIVE_HIGH`）と
+> `uwb_status_led_init_ex()` / `uwb_status_led_start_role_heartbeat_ex()` を追加し、
+> 既存の WS2812 専用 API（`uwb_status_led_init()` 等）はそのまま残して内部で `_ex` 系へ委譲した
+> （既存呼び出し元 = M5StampS3A 側は無変更・無影響）。単色 LED には色が無いため、
+> ロールは点滅パターンで区別する: **アンカー 100 ms 点灯／900 ms 消灯（1 Hz の短い点滅）、
+> タグ 250 ms／250 ms（2 Hz、WS2812 のハートビートと同じリズム）、ロールなし 50 ms／950 ms**。
+> `components/uwb_status_led/CMakeLists.txt` に `esp_driver_gpio` を追加。
 
 ### 3.6 その他の見直し箇所
 
@@ -176,14 +224,28 @@ S3 専用・C5 専用の設定をそれぞれのファイルへ分ける。
 | ブートローダ/ROM の UART0 出力 | G11（= CS）に起動ログが出る。SCK が止まっていれば UWB 側は無視するはずだが、`CONFIG_BOOTLOADER_LOG_LEVEL_NONE` にする選択肢を残す |
 | `uwb_math`・`uwb_survey` の「単精度 FPU のみ」前提 | ESP32-C5 も単精度 FPU のみなので設計は変えない。コメントの表記を「ESP32-S3 / C5」に直す |
 
+> **実装結果（2026-09-07）**: この節の項目はいずれも**未着手**。フェーズ A（机上・ビルド）の
+> スコープには含めず、実機入手後のフェーズ B・C（§4・§6）に持ち越す。
+
 ### 3.7 CI と配布物
+
+**行番号は 2026-09-05 時点のもの（`5535963` の実装で行数がずれたため以下は超過・参考値。
+実際の変更内容は下の「実装結果」を正とする）。**
 
 | 場所 | 変更 |
 |---|---|
-| `.github/workflows/build.yml:150-151` | `target: esp32s3` が全変種共通。matrix に `target` 軸を足し `${{ matrix.target }}` にする |
-| 同 `:97-129` の変種名 | `probe-stampc5`、`anchor-stampc5-ds`、`tag-stampc5-ds` を追加（`<app>-<board>[-<variant>]` の規則どおり） |
-| 同 `:190,199,265,268` | `esptool.py --chip esp32s3` が固定。matrix の値へ |
+| `.github/workflows/build.yml:150-151`（superseded） | `target: esp32s3` が全変種共通。matrix に `target` 軸を足し `${{ matrix.target }}` にする |
+| 同 `:97-129`（superseded）の変種名 | `probe-stampc5`、`anchor-stampc5-ds`、`tag-stampc5-ds` を追加（`<app>-<board>[-<variant>]` の規則どおり） |
+| 同 `:190,199,265,268`（superseded） | `esptool.py --chip esp32s3` が固定。matrix の値へ |
 | `docs/PREBUILT_BINARIES.md` | `*-stampc5` の行と `--chip esp32c5` の書き込み例 |
+
+> **実装結果（2026-09-07）**: CI の matrix に `target` 軸を追加し、`esp_idf_version` の
+> ビルドターゲットと `esptool.py --chip` の呼び出しを `${{ matrix.target }}` へ置き換えた
+> （案どおり）。変種は `probe-stampc5` / `anchor-stampc5-ds` / `tag-stampc5-ds` の 3 つを追加
+> （こちらも案どおり）。**ただしこれらは compile coverage（ビルドが通ることの確認）専用**で、
+> **StampFly の変種と同じ方針により Releases の配布 zip には含めない**。
+> `docs/PREBUILT_BINARIES.md` と README.md の Releases 節には C5 の行を追加していない
+> （§7 決定事項も参照）。
 
 ### 3.8 Wi-Fi の 5 GHz
 
@@ -193,20 +255,84 @@ C5 では ESP-IDF の既定（2.4/5 GHz を SSID で自動選択）で動く。�
 5 GHz の明示選択（`wifi band 5g` 等）は Step 7 の任意項目。ESP-IDF v5.5.2 の
 ESP32-C5 対応は「初期対応」で、5 GHz のチャネル・国コード設定はまだ整備途中の項目が残る（§7）。
 
+> **実装結果（2026-09-07）**: 未着手。初期スコープ外のまま変更なし（§7 決定事項でも確認）。
+
 ## 4. 実機での確認手順（受入検査の順番）
+
+**運用構成の決定（§7）により、タグは引き続き M5StampS3A、Stamp-C5 は「アンカー」として
+既存の S3A ベンチへ混ぜる。** 以下の Step もこの順序（C5 単体で疎通 → C5 アンカー×S3A タグの
+1 対 1 → C5 アンカーを混在 → 任意で C5 をタグにも展開）で書く。ビルド・書き込みは
+[`tools/build.sh`](../tools/build.sh)（`tools/README.md` に使い方）を使う。
 
 | Step | 内容 | 合格条件 |
 |---:|---|---|
 | 0 | 入手: Stamp-C5 ×2 以上（無印でよい）、UWB モジュール付属の 0.5 mm 12P FPC ケーブル、付属 Wi-Fi アンテナ。`esptool.py --chip esp32c5 chip_id` でチップリビジョンを記録 | ESP-IDF v5.5.2 が対応するリビジョンであること |
-| 1 | FPC の向き確認（§2 の 3V3 短絡法）→ 通電 → 消費電流 | UWB モジュールの 3.3 V が出ている。過電流なし |
-| 2 | `firmware/probe` を Stamp-C5 用にビルド・書き込み、受入検査 L1〜L11 | Device ID 0xDECA0314、L4（RSTn）・L5（IRQ）PASS、L6（16 MHz SPI 1,000 回）不一致 0 |
-| 3 | `firmware/twr` で 1 対 1 測距。組み合わせ: C5 アンカー × S3A タグ、C5 × C5。Wi-Fi なし／あり | 周期成功率 ≥ 99%（現行 S3A: 99.5〜99.6%）。`elapsed_ms` が S3A と同等 |
-| 4 | `firmware/anchor`（C5）を既存の S3A アンカー 4 台構成に混ぜて 3D 測位 | 無線プロトコルは同じなので混在可。C5 の成功率が S3A と同等 |
-| 5 | `firmware/tag`（C5）で測位 + ダッシュボード同時運用 | `cycle_ms`・成功率・残差が S3A タグと同等。ダッシュボード停止なし（1 コアの実時間性を見る本番項目） |
-| 6 | VBAT に電池を繋いで長時間運転 | 電池のみで 3D 測位が数時間続く |
+| 1 | FPC の向き確認（§2 の 3V3 短絡法。手順は `WIRING.md` §2.2 と同じ）→ 通電 → 消費電流 | UWB モジュールの 3.3 V が出ている。過電流なし |
+| 2 | `tools/build.sh probe stampc5 build` → `tools/build.sh probe stampc5 -p /dev/cu.usbmodemXXXX flash monitor` で受入検査 L1〜L11（項目の定義と期待出力は GETTING_STARTED.md §4.2。§4.1 コマンド①） | Device ID 0xDECA0314、L4（RSTn）・L5（IRQ）PASS、L6（16 MHz SPI 1,000 回）不一致 0 |
+| 3 | `firmware/twr` を C5 向け・アンカー役でビルドし（§4.1 コマンド②の `idf.py` 手順）、C5 を**アンカー役**にし、既存の S3A タグ（`idf.py`、`GETTING_STARTED.md` §5.2）と**1 対 1 測距**（§4.1 コマンド②）。Wi-Fi なし／あり両方。C5×C5 は任意で後日 | 周期成功率 ≥ 99%（現行 S3A どうし: 99.5〜99.6%）。`elapsed_ms` が S3A どうしと同等 |
+| 4 | `tools/build.sh anchor stampc5 build` → 書き込み → コンソールで未使用アドレスを設定し、**既存の S3A アンカー構成（`docs/HANDOFF.md` §1 の 4 台構成）へ混ぜる**（§4.1 コマンド③）。無線プロトコル・タイミングプリセットは S3/C5 で同一のため、設計上は混在をサポートする | C5 アンカーの成功率が S3A アンカーと同等。既存 S3A アンカーの成功率が悪化しない |
+| 5 | （**任意・フェーズ C 以降**）`tools/build.sh tag stampc5 build` で C5 を**タグ**にして測位 + ダッシュボード同時運用（§4.1 コマンド④） | `cycle_ms`・成功率・残差が S3A タグと同等。ダッシュボード停止なし（1 コアの実時間性を見る本番項目） |
+| 6 | VBAT に電池を繋いで長時間運転（アンカー役） | 電池のみで 3D 測位が数時間続く |
 | 7 | （任意）5 GHz Wi-Fi | 2.4 GHz と成功率が変わらない |
 
 各 Step の結果は HANDOFF.md §1（検証状況の正本）へ日付付きで追記する。
+
+### 4.1 Step 2〜5 の具体コマンド（`tools/build.sh` ベース。実機未検証・案）
+
+**① Step 2: probe（疎通確認）**
+
+```sh
+tools/build.sh probe stampc5 build
+tools/build.sh probe stampc5 -p /dev/cu.usbmodemXXXX flash monitor
+```
+
+**② Step 3: twr（C5 をアンカー役。まず SS-TWR（片側二方向測距）から。DS-TWR（両側二方向測距）も同様に `METHOD_SS` を `METHOD_DS` に）**
+
+twr は役割（タグ／アンカー）をビルド時に決めるので、`tools/build.sh` の既定ディレクトリ
+（`build_stampc5/`、タグ役）とは別のビルドディレクトリを切り、GETTING_STARTED.md §5.2 の
+S3A 手順と同じ形で `role.defaults`（役割と方式の 2 行だけを書いた Kconfig の断片。
+`-D SDKCONFIG_DEFAULTS="..."` で既定値ファイルの後ろに重ねる）を渡す。`-D IDF_TARGET=esp32c5` を
+付けると、ESP-IDF のビルドシステムの規則で `sdkconfig.defaults` の直後に
+`sdkconfig.defaults.esp32c5`（C5 ボード選択と USB コンソール）も読み込まれるので、
+`role.defaults` には役割と方式だけ書けばよい
+（この形でビルドが通り、生成 sdkconfig に ROLE_ANCHOR・METHOD_SS・BOARD_STAMPC5・
+USB コンソールが揃うことを 2026-09-07 に確認済み。動作は実機未検証）。
+
+```sh
+# C5 側: アンカー役（firmware/twr/build_c5anc/ は .gitignore 済み）
+cd firmware/twr
+mkdir -p build_c5anc
+cat > build_c5anc/role.defaults <<'EOF'
+CONFIG_UWB_TWR_ROLE_ANCHOR=y
+CONFIG_UWB_TWR_METHOD_SS=y
+EOF
+idf.py -B build_c5anc -D SDKCONFIG=build_c5anc/sdkconfig -D IDF_TARGET=esp32c5 \
+       -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;build_c5anc/role.defaults" build
+idf.py -B build_c5anc -p /dev/cu.usbmodemXXXX flash monitor
+
+# S3A 側: タグ役（既存手順のまま。GETTING_STARTED.md §5.2 と同一）
+mkdir -p build/tag_ss
+idf.py -B build/tag_ss -D SDKCONFIG=build/tag_ss/sdkconfig build
+idf.py -B build/tag_ss -p /dev/cu.usbmodemYYYY flash monitor
+```
+
+**③ Step 4: anchor（C5 を既存 S3A アンカー構成へ混ぜる）**
+
+```sh
+tools/build.sh anchor stampc5 build
+tools/build.sh anchor stampc5 -p /dev/cu.usbmodemXXXX flash monitor
+# 書き込み後、USB-Serial/JTAG のコンソール（`idf.py monitor` 経由）で
+# 未使用のショートアドレス（例 0x0006）を割り当てる:
+#   addr set 0x0006
+#   save
+```
+
+**④ Step 5（任意・フェーズ C 以降）: tag（C5 をタグにする場合）**
+
+```sh
+tools/build.sh tag stampc5 build
+tools/build.sh tag stampc5 -p /dev/cu.usbmodemXXXX flash monitor
+```
 
 ## 5. リスクと未確認事項
 
@@ -227,22 +353,29 @@ ESP32-C5 対応は「初期対応」で、5 GHz のチャネル・国コード�
 
 | フェーズ | 内容 | 目安 |
 |---|---|---|
-| A. 机上・ビルド | `boards/stampc5.h`、Kconfig・main.cpp の分岐、`sdkconfig.defaults.<target>` の分離、コア番号ヘルパ、LED の扱い、CI matrix、`verify_docs.py` | 1〜2 日 |
-| B. 実機 probe / twr | §4 Step 0〜3 | 1 日 |
-| C. anchor / tag 実運用、電池 | §4 Step 4〜6 | 1〜2 日 |
-| D. 文書 | WIRING.md に「経路 D: Stamp-C5 FPC 直結」、GETTING_STARTED.md §1.1・§2.1・§3・§4.1（`set-target esp32c5`）、PLAN.md「対応ホストボード」、README「必要なもの」「ディレクトリ構成」、PREBUILT_BINARIES.md、HANDOFF.md §1 | 半日 |
+| A. 机上・ビルド | `boards/stampc5.h`、Kconfig・main.cpp の分岐、`sdkconfig.defaults.<target>` の分離、コア番号ヘルパ、LED の扱い、CI matrix、`verify_docs.py` | 1〜2 日 → **完了**（2026-09-07、コミット `5535963`） |
+| B. 実機 probe / twr | §4 Step 0〜3 | 1 日（未着手） |
+| C. anchor / tag 実運用、電池 | §4 Step 4〜6 | 1〜2 日（未着手） |
+| D. 文書 | WIRING.md に「経路 D: Stamp-C5 FPC 直結」、GETTING_STARTED.md §1.1・§2.1・§3・§4.1（`set-target esp32c5`）、PLAN.md「対応ホストボード」、README「必要なもの」「ディレクトリ構成」、PREBUILT_BINARIES.md、HANDOFF.md §1 | 半日 → 本コミットの文書更新で対応（PREBUILT_BINARIES.md は方針により変更なし。§3.7 参照） |
 
-フェーズ A は実機が無くても進められる。B 以降は Stamp-C5 の入手待ち。
+フェーズ A は実機が無くても進められる（**完了**）。B 以降は Stamp-C5 の実機検証待ち
+（実機自体は入手済み。§7 決定事項）。
 
-## 7. 決めてもらうこと（提案付き）
+## 7. 決定事項（2026-09-07）
 
-| 論点 | 提案 |
+前節までの提案は以下のとおり確定した。
+
+| 論点 | 決定 |
 |---|---|
-| 先にやる役割 | **アンカー先行**。電波タスクと Wi-Fi の競合が軽く（アンカーは応答側）、電池駆動の利点が大きい。タグはフェーズ C で |
+| Stamp-C5 対応そのもの | **確定。** フェーズ A（机上・ビルド）を実装済み（コミット `5535963`）。**実機ではまだ未検証** |
+| 実機の入手状況 | **Stamp-C5 実機を入手済み。** ただし通電・受入検査（§4 Step 1 以降）はまだ実施していない |
+| 先にやる役割 | **アンカー先行**（提案どおり）。電波タスクと Wi-Fi の競合が軽く（アンカーは応答側）、電池駆動の利点が大きい。タグはフェーズ C 以降の任意項目 |
+| 運用構成 | **混在構成に決定**: タグは引き続き **M5StampS3A**、アンカーに **Stamp-C5 を追加**して既存の S3A ベンチへ混ぜる。無線プロトコル・タイミングプリセットは両チップで同一のため、設計上サポートされる（§4） |
+| M5StampS3A の扱い | 既定ホストのまま両対応。CI も両方ビルド（§3.7） |
+| LED | 単色 GPIO バックエンドを実装（初期案の「ハートビート無効化」は不採用）。点滅パターンでロールを区別: **アンカー 100 ms／900 ms、タグ 250 ms／250 ms、ロールなし 50 ms／950 ms**（§3.5） |
+| 配布物（Releases） | **実機検証が済むまで、C5 バイナリは Releases の配布 zip・`PREBUILT_BINARIES.md` に含めない。** CI の compile coverage（`probe-stampc5` 等）のみに留める。StampFly（別のホスト基板。対応が未完のため配布物に載せていない）と同じ方針（§3.7） |
 | 購入品 | Stamp-C5 無印 ×2〜（FPC 直結なら DIP 版もヘッダも不要）。保険として Stamp-C5 DIP ×1 |
-| M5StampS3A の扱い | 既定ホストのまま両対応。CI も両方ビルド |
-| 5 GHz | 初期スコープ外。Step 7 の任意項目 |
-| LED | 初期はハートビート無効で可 |
+| 5 GHz | 初期スコープ外のまま変更なし。Step 7 の任意項目 |
 
 ## 8. 出典
 

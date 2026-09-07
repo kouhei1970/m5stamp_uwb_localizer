@@ -128,6 +128,11 @@ idf.py set-target esp32s3
 idf.py build
 ```
 
+> **M5Stamp C5（実験的、実機未検証）でビルドする場合**は、`cd firmware/probe` の代わりに
+> リポジトリ直下で `tools/build.sh probe stampc5 build` を使います。詳細は
+> [`docs/GETTING_STARTED.md` §2.5](docs/GETTING_STARTED.md#setup) と
+> [`docs/PLAN_STAMPC5.md`](docs/PLAN_STAMPC5.md)。
+
 **実機がある場合**は、配線を済ませてから（**必ず
 [§3.1 向きの確定](docs/GETTING_STARTED.md#orientation) を先に**）:
 
@@ -174,6 +179,10 @@ I (xxx) uwb_probe: === PROBE SUMMARY L1=PASS L2=PASS L3=PASS L4=PASS(RSTn ok) L5
 （`S017-F` の FPC コネクタ → 変換基板 → BreakOut の 2.54mm ヘッダ）。
 無印 `S017` しか無い場合や変換基板が手元に無い場合は、1.27mm ピッチの
 キャステレーションホールへ直付けする代替経路もあります → [`docs/WIRING.md`](docs/WIRING.md) §0.1。
+
+> **実験的: M5Stamp C5**（ESP32-C5、FPC 直結、`tools/build.sh` でビルド）にも対応していますが、
+> **実機ではまだ未検証**です（2026-09-07 時点）。既定ホストは引き続き M5StampS3A です。
+> → [`docs/PLAN_STAMPC5.md`](docs/PLAN_STAMPC5.md)
 
 ### 工具・材料
 
@@ -234,7 +243,8 @@ m5stamp_uwb_localizer/
 │
 ├── boards/                  ホストボードのピン定義（※ 暫定値。実配線で要検証）
 │   ├── stamps3.h            M5StampS3A（アンカー・タグ単体構成に共通）
-│   └── stampfly.h           StampFly 搭載時のタグ（M5StampS3A 背面の 12P FPC 経由）
+│   ├── stampfly.h           StampFly 搭載時のタグ（M5StampS3A 背面の 12P FPC 経由）
+│   └── stampc5.h            M5Stamp C5（実験的、FPC 直結。全項目実機未検証）
 │
 ├── components/
 │   ├── qm33120w_sdk/        Qorvo 提供の QM33120W チップドライバ SDK（ファイル名には旧称 DW3720 が残る）

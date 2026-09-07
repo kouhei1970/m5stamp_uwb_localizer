@@ -127,7 +127,7 @@ PLAN.md  →  各仕様書  →  archive/REIMPL_PLAN.md / archive/CRITICAL_REVIE
 | 文書 | 内容 |
 |---|---|
 | [PLAN.md](PLAN.md) | 全体設計・フェーズ計画・**リポジトリの方針** |
-| [PLAN_STAMPC5.md](PLAN_STAMPC5.md) | M5Stamp C5（ESP32-C5）をホストボードとして追加する計画。FPC 直結の配線案、シングルコア化などファーム側の変更点、実機検証の順番（2026-09-05、机上検討まで） |
+| [PLAN_STAMPC5.md](PLAN_STAMPC5.md) | M5Stamp C5（ESP32-C5）をホストボードとして追加する計画と実装。FPC 直結の配線案、シングルコア化などファーム側の変更点、実機受入手順。**フェーズA（机上・ビルド）は実装済み（2026-09-07、コミット `5535963`）。実機は未検証** |
 | [IRQ_POLICY.md](IRQ_POLICY.md) | IRQ の使用方針（確定版） |
 | [TIMING_PRESETS.md](TIMING_PRESETS.md) | 遅延プリセットの導出と版不一致検出 |
 | [SURVEY_SPEC.md](SURVEY_SPEC.md) | アンカー座標の自動測量の仕様（外れ値 leave-one-out・キラリティ入力） |

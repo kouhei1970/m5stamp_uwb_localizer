@@ -115,21 +115,48 @@ for p in ['docs/PREBUILT_BINARIES.md']:
         if m not in names:
             print(f"  {p}: 存在しない variant {m}"); fail.append(f"存在しない variant {m}")
 
-# 7) GETTING_STARTED の FPC->GPIO 表が boards/stamps3.h と一致するか
-print("== 7) 配線表 vs boards/stamps3.h ==")
+# 7) 配線表（FPC->GPIO）が boards/*.h と一致するか
+# GETTING_STARTED.md（S3、経路A）に加え、WIRING.md の経路D（Stamp-C5）も同じやり方で照合する。
+print("== 7) 配線表 vs boards/*.h ==")
 import re as _re
-hdr=open('boards/stamps3.h',encoding='utf-8').read()
-bp=dict(_re.findall(r'\.(pin_\w+)\s*=\s*(\d+)',hdr))
-want={'12':bp.get('pin_sck'),'9':bp.get('pin_mosi'),'8':bp.get('pin_miso'),
-      '10':bp.get('pin_cs'),'6':bp.get('pin_rst'),'4':bp.get('pin_irq'),'5':bp.get('pin_wakeup')}
+
+def fpc_pin_map(board_path):
+    """boards/*.h の struct 初期化子から FPC 番号 -> ホスト GPIO 番号の期待値を作る。"""
+    hdr=open(board_path,encoding='utf-8').read()
+    bp=dict(_re.findall(r'\.(pin_\w+)\s*=\s*(\d+)',hdr))
+    return {'12':bp.get('pin_sck'),'9':bp.get('pin_mosi'),'8':bp.get('pin_miso'),
+            '10':bp.get('pin_cs'),'6':bp.get('pin_rst'),'4':bp.get('pin_irq'),'5':bp.get('pin_wakeup')}
+
+def doc_fpc_gpio(text):
+    """`| <FPC番号> | ... | **G<番号>...` という行から FPC 番号 -> GPIO 番号を拾う。
+    3列目は `**G12**`（GETTING_STARTED）・`**G12 = UART0 RXD**`（WIRING.md 経路D）の
+    どちらの書式でも拾えるよう、閉じ `**` を要求しない。"""
+    got={}
+    for m in _re.finditer(r'^\|\s*(\d+)(?:,\s*\d+)?\s*\|[^|]*\|\s*\*\*G(\d+)', text, _re.M):
+        got[m.group(1)]=m.group(2)
+    return got
+
+def report(label, want, got):
+    mis=[(k,v,got.get(k)) for k,v in want.items() if v and got.get(k)!=v]
+    for k,v,g in mis: print(f"  不一致 {label} FPC{k}: boards=G{v} 文書=G{g}")
+    print(f"  {label}: 照合 {len(want)} 本 / 不一致 {len(mis)} 件")
+    if mis: fail.append(f"{label} の不一致 {len(mis)} 件")
+
+# 7.1) GETTING_STARTED.md（この文書には該当表が1つだけなので全文検索でよい）
 gs=open('docs/GETTING_STARTED.md',encoding='utf-8').read()
-got={}
-for m in _re.finditer(r'^\|\s*(\d+)(?:,\s*\d+)?\s*\|[^|]*\|\s*\*\*G(\d+)\*\*\s*\|', gs, _re.M):
-    got[m.group(1)]=m.group(2)
-mis=[(k,v,got.get(k)) for k,v in want.items() if v and got.get(k)!=v]
-for k,v,g in mis: print(f"  不一致 FPC{k}: boards=G{v} 文書=G{g}")
-print(f"  照合 {len(want)} 本 / 不一致 {len(mis)} 件")
-if mis: fail.append(f"配線表と boards/stamps3.h の不一致 {len(mis)} 件")
+report('配線表(GETTING_STARTED.md) vs boards/stamps3.h', fpc_pin_map('boards/stamps3.h'), doc_fpc_gpio(gs))
+
+# 7.2) WIRING.md の経路D（Stamp-C5）。WIRING.md には配線表が複数あるので、
+#      経路D の節（次の "## 5." の見出しの手前まで）だけを切り出してから検索する。
+wr=open('docs/WIRING.md',encoding='utf-8').read()
+s=wr.find('## 4.5 経路D')
+e=wr.find('\n## 5.', s) if s>=0 else -1
+route_d=wr[s:e] if (s>=0 and e>0) else ''
+if route_d:
+    report('配線表(WIRING.md 経路D) vs boards/stampc5.h', fpc_pin_map('boards/stampc5.h'), doc_fpc_gpio(route_d))
+else:
+    print("  WIRING.md に経路D の節が見つからない（見出しが変わっていないか確認）")
+    fail.append("WIRING.md 経路D の節が見つからない")
 
 print()
 print("==== 結果 ====")
