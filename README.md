@@ -23,6 +23,7 @@
 | 🔰 **UWB を知らない。原理から勉強したい** | **[`docs/UWB_PRIMER.md`](docs/UWB_PRIMER.md)**<br>なぜ電波で cm が測れるのか | [`UWB_ALGORITHMS.md`](docs/UWB_ALGORITHMS.md)（測位の数理） |
 | 🔧 **買った。動かしたい** | **[`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md)**<br>BOM から測位までの完全手順 | [`EXPERIMENT_PLAN.md`](docs/EXPERIMENT_PLAN.md)（進める順序） |
 | ⚡ **とにかく書き込んで試したい** | **[`docs/PREBUILT_BINARIES.md`](docs/PREBUILT_BINARIES.md)**<br>ESP-IDF を入れずに書き込む | [`GETTING_STARTED.md`](docs/GETTING_STARTED.md)（最初の関門） |
+| 🚁 **StampFly に載せたい** | **[`hardware/stampfly_uwb_adapter/`](hardware/stampfly_uwb_adapter/README.md)**<br>専用変換基板（下の「StampFly に UWB を載せる」も） | [`WIRING.md` §4](docs/WIRING.md)（背面コネクタの後付けと配線） |
 | 🛠 **中身を読みたい・改造したい** | **[`docs/PLAN.md`](docs/PLAN.md)**<br>全体設計と方針 | [`REIMPL_PLAN.md`](docs/archive/REIMPL_PLAN.md)（なぜこの実装か。経緯） |
 **略語や単位（UUS / DTU）で混乱したら [`docs/GLOSSARY.md`](docs/GLOSSARY.md)。**
 
@@ -313,6 +314,62 @@ firmware/tag ──┬─ uwb_ranging ─┬─ uwb_loc          （ハード非
 
 ---
 
+## StampFly に UWB を載せる（専用変換基板）
+
+StampFly（M5StampS3A を搭載したマイクロドローン）をタグとして使うための変換基板を
+[`hardware/stampfly_uwb_adapter/`](hardware/stampfly_uwb_adapter/README.md) に置いています。
+**rev1.0 は設計まで終わった段階で、まだ製造も実機確認もしていません。**
+
+### どんな基板か
+
+- M5StampS3A 背面の 0.5mm 12P FPC コネクタ（J1）と UWB モジュール（`S017`）を、
+  0.5mm 12P の FFC 1 本でつなぐ 18.0 × 14.7 mm の 2 層基板（厚さ 0.8 mm）です。
+- `S017` は基板に半田付けします。変換基板側には 0.5mm 12P FPC コネクタ、
+  3.3V のパスコン（22µF + 100nF）、CS の直列抵抗（1kΩ）を載せています。
+- 電源は M5StampS3A の VDD_3V3 から取ります。BL_3V3 と VIN_5V は基板上で未接続です。
+- 信号の割当は [`boards/stampfly.h`](boards/stampfly.h) のままなので、
+  **ファームウェアの変更は要りません**（`CONFIG_UWB_TAG_BOARD_STAMPFLY=y` でビルド）。
+- KiCad 7 のプロジェクト一式、回路図 PDF、JLCPCB の PCBA 発注用データ
+  （ガーバー・BOM・CPL）が入っています。`S017` は JLCPCB で扱いがないため手半田です。
+
+### 製作の経緯
+
+1. **2026-08-22**: StampFly 搭載タグの接続を、GROVE 2 系統 4 本の構成から
+   M5StampS3A 背面の 12P FPC に変更しました。SPI 4 本に加えて RSTn・IRQ・WAKEUP まで取れ、
+   StampFly の飛行制御が使う GPIO や SPI バスと 1 本も重ならず、電源も 3.3V を直接取れるためです
+   （[`docs/PLAN.md`](docs/PLAN.md)、[`docs/WIRING.md` §4](docs/WIRING.md)）。
+2. **ところが、`S017-F` の FPC コネクタと M5StampS3A 背面 J1 では信号の並びが一致しません。**
+   FFC で直結すると電源と信号がずれた位置に当たり、FFC がどちらの向きでも J1 の VIN_5V（5V）が
+   モジュールのピン（VCC か SCK）に当たって壊れます。
+   そこで、並びを入れ替えながらモジュールを固定する専用の変換基板を作ることにしました。
+3. **2026-12-12**: rev1.0 を設計しました。KiCad の回路図・配置・配線をスクリプトで生成し、
+   DRC はエラー 0・未接続 0 です。JLCPCB のエコノミー PCBA が 0.8〜1.6 mm 厚にしか
+   対応しないため、当初の 0.6 mm から 0.8 mm に変えています。
+
+### StampFly に載せるまでの流れ
+
+**StampFly 側に FPC コネクタを追加で半田付けする必要があります。**
+M5StampS3A の背面には 12P FPC のフットプリントがありますが、出荷時はコネクタが付いていません。
+
+1. **M5StampS3A 背面に 0.5mm 12P FPC コネクタを半田付けする。**
+   部品は HDGC `0.5K-HX-12PWB`（LCSC C2919494）。0.5mm ピッチの手半田です。
+   隣の 8P 版のフットプリントでは GPIO が 5 本しか取れないので、**必ず 12P 版を付けます**。
+2. **コネクタの 1 番側をテスターで確かめる。** 端のパッドと M5StampS3A 側面の 5V パッド、
+   3V3 パッドとの導通を見れば、VIN_5V 端と VDD_3V3 端が決まります。
+3. **変換基板を発注し、届いたら `S017` を手半田する。** アンテナは基板の右端から約 3.4 mm
+   張り出します。その下に金属や配線を置かないでください。
+4. **FFC でつなぐ前に導通を確かめる。** M5StampS3A 側の 3V3 と GND が、`S017` のパッド 2（VCC）と
+   パッド 1（GND）にそれぞれつながっていることを確認してから通電します。
+5. **ファームを書き込む。** まず `firmware/probe` を StampFly 用
+   （`CONFIG_UWB_PROBE_BOARD_STAMPFLY=y`）で動かして SPI の疎通を確認し、
+   その後タグのファームを書き込みます。
+
+詳しい手順と注意は [`docs/WIRING.md` §4](docs/WIRING.md)、
+機体への組み込み（重量・電源・アンテナ位置・制御との統合）は
+[`docs/STAMPFLY_INTEGRATION.md` §5](docs/STAMPFLY_INTEGRATION.md) にあります。
+
+---
+
 ## このリポジトリの位置づけ
 
 **M5Stack 公式ではありません。** 個人（[@kouhei1970](https://github.com/kouhei1970)）が
@@ -330,7 +387,8 @@ firmware/tag ──┬─ uwb_ranging ─┬─ uwb_loc          （ハード非
 > ただし**タグ側のハードウェア構成だけは、StampFly にそのまま載せられるよう
 > 互換性を意図的に維持**しています。StampFly も同じ M5StampS3A をタグのホストに使い、
 > 背面の 12P FPC（0.5mm。出荷時は未実装のため後付け半田が必要）経由で UWB モジュールに
-> 繋ぐ構成です（旧 GROVE 2系統4本の構成は廃案）。方針の詳細は [`docs/PLAN.md` §1](docs/PLAN.md)。
+> 繋ぐ構成です（旧 GROVE 2系統4本の構成は廃案）。方針の詳細は [`docs/PLAN.md` §1](docs/PLAN.md)、
+> 専用の変換基板は上の「StampFly に UWB を載せる」を参照。
 
 ---
 
