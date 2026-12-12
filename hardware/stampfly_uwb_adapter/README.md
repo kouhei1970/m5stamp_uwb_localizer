@@ -21,6 +21,7 @@ StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）を�
 1 G37→CSn(R1経由) / 2 3V3→VCC / 3 G36→CLK / 4 G35→MOSI / 5 G34→MISO / 6 G33→RSTn /
 7 GND / 8 BL_3V3（未接続）/ 9 G16→IRQ / 10 G17→WAKEUP / 11 G18→GP7（JP1）/ 12 VIN_5V（未接続）
 既存ファームの boards/stampfly.h のまま使える対応。
+この番号は StampS3A 回路図 v0.3.3 の番号（VIN_5V = 12）。[docs/WIRING.md §4](../../docs/WIRING.md) の「位置」とは逆向きで、位置 n = 番号 13−n（並び順は同じ）。
 
 ## 置いた前提（実物で要確認）
 - FFCは左辺（J2側）から入る。J1の1番ピンの物理的な向きは未確認。初回通電前に、J1の3V3/GNDとS017の2番/1番の導通を確認すること。
