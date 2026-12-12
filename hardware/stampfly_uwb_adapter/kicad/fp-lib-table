@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "uwb")(type "KiCad")(uri "${KIPRJMOD}/uwb.pretty")(options "")(descr "StampUWB adapter footprints"))
+)
