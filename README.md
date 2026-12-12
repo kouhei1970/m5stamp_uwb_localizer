@@ -265,6 +265,9 @@ m5stamp_uwb_localizer/
 │       ├── responder_fsm/     アンカー応答の状態遷移（uwb::decide()）のホスト検証（`make test`、41件）
 │       └── survey/            自動測量の計算のホスト検証（`make test`、561件）
 │
+├── hardware/
+│   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式と JLCPCB 発注用データ。rev1.0 は未製造
+│
 ├── tools/
 │   ├── README.md            ベンチとスクリプトの置き場（テストは tests/ 側）
 │   ├── bench_loc/           測位ソルバのマイクロベンチマーク（`make bench`）
@@ -300,7 +303,7 @@ firmware/tag ──┬─ uwb_ranging ─┬─ uwb_loc          （ハード非
 | **電源** | **公式仕様 DC 3.3V。パッド 2 はチップ直結（動作 2.4〜3.6V、絶対最大定格 4.0V）。5V は不可（壊れます）** |
 | 消費電流 | スリープ 75.9µA / アンカー動作 5.23mA / **タグ動作 58.0mA** @3.3V |
 | チャネル | **ch9 固定**（中心周波数 7987.2MHz） |
-| 接続 | **接続経路は3通り**（[`docs/WIRING.md`](docs/WIRING.md) §0.1）: ① 0.5mm 12P FPC（`S017-F` のみ）→ 変換基板で BreakOut へ　② 1.27mm キャステレーションホール 12 個（両方に対応）へ直付け　③ M5StampS3A 背面の 12P FPC（StampFly 搭載タグ用） |
+| 接続 | **接続経路は3通り**（[`docs/WIRING.md`](docs/WIRING.md) §0.1）: ① 0.5mm 12P FPC（`S017-F` のみ）→ 変換基板で BreakOut へ　② 1.27mm キャステレーションホール 12 個（両方に対応）へ直付け　③ M5StampS3A 背面の 12P FPC（StampFly 搭載タグ用。専用の変換基板を [`hardware/stampfly_uwb_adapter/`](hardware/stampfly_uwb_adapter/README.md) に置いた） |
 | 外形 | 11.5 × 12.0 × 1.6mm（`S017`）/ × 2.8mm（`S017-F`） |
 
 > **M5Stack の別製品「Unit UWB」(SKU U100) とは別物です。**
