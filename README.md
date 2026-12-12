@@ -327,6 +327,9 @@ StampFly（M5StampS3A を搭載したマイクロドローン）をタグとし�
 - `S017` は基板に半田付けします。変換基板側には 0.5mm 12P FPC コネクタ、
   3.3V のパスコン（22µF + 100nF）、CS の直列抵抗（1kΩ）を載せています。
 - 電源は M5StampS3A の VDD_3V3 から取ります。BL_3V3 と VIN_5V は基板上で未接続です。
+- **追加重量は約 1.35 g（1.2〜1.6 g）の見込み**で、StampFly 全備 37 g の約 3.6% です。
+  モジュール 0.5 g、変換基板 0.5 g、コネクタ 2 個で約 0.2 g などの計算値で、まだ実測していません
+  （内訳は [`docs/STAMPFLY_INTEGRATION.md` §5.4](docs/STAMPFLY_INTEGRATION.md)）。
 - 信号の割当は [`boards/stampfly.h`](boards/stampfly.h) のままなので、
   **ファームウェアの変更は要りません**（`CONFIG_UWB_TAG_BOARD_STAMPFLY=y` でビルド）。
 - KiCad 7 のプロジェクト一式、回路図 PDF、JLCPCB の PCBA 発注用データ
