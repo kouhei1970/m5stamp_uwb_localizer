@@ -267,7 +267,7 @@ m5stamp_uwb_localizer/
 │       └── survey/            自動測量の計算のホスト検証（`make test`、561件）
 │
 ├── hardware/
-│   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式と JLCPCB 発注用データ。rev1.0 は未製造
+│   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式と JLCPCB 発注用データ。rev1.1 は未製造
 │
 ├── tools/
 │   ├── README.md            ベンチとスクリプトの置き場（テストは tests/ 側）
@@ -318,17 +318,19 @@ firmware/tag ──┬─ uwb_ranging ─┬─ uwb_loc          （ハード非
 
 StampFly（M5StampS3A を搭載したマイクロドローン）をタグとして使うための変換基板を
 [`hardware/stampfly_uwb_adapter/`](hardware/stampfly_uwb_adapter/README.md) に置いています。
-**rev1.0 は設計まで終わった段階で、まだ製造も実機確認もしていません。**
+**rev1.1 は設計まで終わった段階で、まだ製造も実機確認もしていません。**
 
 ### どんな基板か
 
 - M5StampS3A 背面の 0.5mm 12P FPC コネクタ（J1）と UWB モジュール（`S017`）を、
   0.5mm 12P の FFC 1 本でつなぐ 18.0 × 14.7 mm の 2 層基板（厚さ 0.8 mm）です。
+- M5StampS3A の上に約 10 mm のスペーサーを挟んで載せ、FFC は M5StampS3A の上端で
+  180° 回り込ませて差します。`S017` のアンテナは USB-C 側に張り出します。
 - `S017` は基板に半田付けします。変換基板側には 0.5mm 12P FPC コネクタ、
   3.3V のパスコン（22µF + 100nF）、CS の直列抵抗（1kΩ）を載せています。
 - 電源は M5StampS3A の VDD_3V3 から取ります。BL_3V3 と VIN_5V は基板上で未接続です。
-- **追加重量は約 1.35 g（1.2〜1.6 g）の見込み**で、StampFly 全備 37 g の約 3.6% です。
-  モジュール 0.5 g、変換基板 0.5 g、コネクタ 2 個で約 0.2 g などの計算値で、まだ実測していません
+- **追加重量は約 1.4 g（1.3〜2.0 g）の見込み**で、StampFly 全備 37 g の約 3.8% です。
+  モジュール 0.5 g、変換基板 0.5 g、コネクタ 2 個で約 0.2 g、スペーサーと両面テープで約 0.1 g などの計算値で、まだ実測していません
   （内訳は [`docs/STAMPFLY_INTEGRATION.md` §5.4](docs/STAMPFLY_INTEGRATION.md)）。
 - 信号の割当は [`boards/stampfly.h`](boards/stampfly.h) のままなので、
   **ファームウェアの変更は要りません**（`CONFIG_UWB_TAG_BOARD_STAMPFLY=y` でビルド）。
@@ -348,6 +350,10 @@ StampFly（M5StampS3A を搭載したマイクロドローン）をタグとし�
 3. **2026-12-12**: rev1.0 を設計しました。KiCad の回路図・配置・配線をスクリプトで生成し、
    DRC はエラー 0・未接続 0 です。JLCPCB のエコノミー PCBA が 0.8〜1.6 mm 厚にしか
    対応しないため、当初の 0.6 mm から 0.8 mm に変えています。
+4. **2026-12-13**: M5StampS3A 背面の実物写真で J1 の 1 番の位置を確かめ、機体への載せ方を決めました。
+   変換基板を M5StampS3A の上に約 10 mm のスペーサーを挟んで置き、FFC を上端で 180° 回り込ませます。
+   この載せ方では rev1.0 だとピンの並びが逆になるため、J2 のピン順を反転した rev1.1 にしました。
+   スペーサーは、8 GHz の PCB アンテナを銅や金属から約 10 mm 離すという目安から決めています。
 
 ### StampFly に載せるまでの流れ
 
@@ -361,9 +367,11 @@ M5StampS3A の背面には 12P FPC のフットプリントがありますが、
    3V3 パッドとの導通を見れば、VIN_5V 端と VDD_3V3 端が決まります。
 3. **変換基板を発注し、届いたら `S017` を手半田する。** アンテナは基板の右端から約 3.4 mm
    張り出します。その下に金属や配線を置かないでください。
-4. **FFC でつなぐ前に導通を確かめる。** M5StampS3A 側の 3V3 と GND が、`S017` のパッド 2（VCC）と
+4. **変換基板を載せて FFC を通す。** M5StampS3A の表側に約 10 mm のスペーサーを貼って変換基板を載せ、
+   J1 から出した FFC を M5StampS3A の下から上端へ回して、変換基板の J2 に上端側から差します。
+5. **通電前に導通を確かめる。** M5StampS3A 側の 3V3 と GND が、`S017` のパッド 2（VCC）と
    パッド 1（GND）にそれぞれつながっていることを確認してから通電します。
-5. **ファームを書き込む。** まず `firmware/probe` を StampFly 用
+6. **ファームを書き込む。** まず `firmware/probe` を StampFly 用
    （`CONFIG_UWB_PROBE_BOARD_STAMPFLY=y`）で動かして SPI の疎通を確認し、
    その後タグのファームを書き込みます。
 

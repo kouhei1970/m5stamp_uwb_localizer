@@ -42,8 +42,8 @@ def place(lib, name, ref, val, x, y, rot, padnets, lcsc=None):
     f.Reference().SetVisible(False)
     return f
 
-j2nets = {'1': 'CS_FPC', '2': '+3V3', '3': 'CLK', '4': 'MOSI', '5': 'MISO', '6': 'RSTn', '7': 'GND',
-          '9': 'IRQ', '10': 'WAKEUP', '11': 'GP7_FPC', 'MP': 'GND'}
+j2nets = {'2': 'GP7_FPC', '3': 'WAKEUP', '4': 'IRQ', '6': 'GND', '7': 'RSTn', '8': 'MISO', '9': 'MOSI',
+          '10': 'CLK', '11': '+3V3', '12': 'CS_FPC', 'MP': 'GND'}  # rev1.1: J2 pin n = J1 pin 13-n
 u1nets = {'1': 'GND', '2': '+3V3', '3': 'WAKEUP', '4': 'IRQ', '5': 'GP7', '6': 'RSTn', '7': 'MISO', '8': 'GND',
           '9': 'MOSI', '10': 'CSn', '11': 'CLK', '12': 'GND'}
 net('GND')
@@ -96,7 +96,7 @@ text('12', 5.6, 3.55, F, 0.8, 0.15)
 text('CS', 7.9, 13.6, F, 0.8, 0.15)
 sline(9.7, 2.3, 9.7, 12.4)
 # back: pin table (mirrored for bottom view)
-lines = ['UWB-FPC v1.0', '1 CS   2 3V3  3 CLK', '4 MOSI 5 MISO 6 RST', '7 GND  8 NC   9 IRQ', '10 WAKE 11 GP7 12 NC', 'JP1: G18->GP7 (open)', 'Check pin 1 first']
+lines = ['UWB-FPC v1.1', '1 NC   2 GP7  3 WAKE', '4 IRQ  5 NC   6 GND', '7 RST  8 MISO 9 MOSI', '10 CLK 11 3V3 12 CS', 'JP1: G18->GP7 (open)', 'J2 n = J1 13-n']
 for i, s in enumerate(lines):
     text(s, 9.0, 1.4 + i * 1.95, B, 0.8 if i else 1.0, 0.15, mirror=True)
 pcbnew.SaveBoard(OUT, b)
