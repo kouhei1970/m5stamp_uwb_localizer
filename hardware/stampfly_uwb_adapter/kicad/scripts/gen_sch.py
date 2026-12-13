@@ -75,10 +75,10 @@ def pref():
 # J2: FPC to StampS3A J1
 J = sym('Connector_Generic:Conn_01x12', 'J2', 'FPC_12P_0.5mm', 63.5, 88.9,
         fp='uwb:HDGC_0.5K-AS-12PWB', extra={'LCSC': 'C2911755', 'MPN': 'HDGC 0.5K-AS-12PWB'}, ref_off=(0,-19), val_off=(0,19))
-jnet = {'1': 'CS_FPC', '2': '+3V3', '3': 'CLK', '4': 'MOSI', '5': 'MISO', '6': 'RSTn',
-        '7': 'GND', '8': None, '9': 'IRQ', '10': 'WAKEUP', '11': 'GP7_FPC', '12': None}
-fpcname = {'1':'G37','2':'3V3','3':'G36','4':'G35','5':'G34','6':'G33','7':'GND','8':'BL_3V3 (NC)',
-           '9':'G16','10':'G17','11':'G18','12':'VIN_5V (NC)'}
+jnet = {'1': None, '2': 'GP7_FPC', '3': 'WAKEUP', '4': 'IRQ', '5': None, '6': 'GND',
+        '7': 'RSTn', '8': 'MISO', '9': 'MOSI', '10': 'CLK', '11': '+3V3', '12': 'CS_FPC'}
+fpcname = {'1':'VIN_5V (NC)','2':'G18','3':'G17','4':'G16','5':'BL_3V3 (NC)','6':'GND',
+           '7':'G33','8':'G34','9':'G35','10':'G36','11':'3V3','12':'G37'}  # J1 pin 13-n
 for n, net in jnet.items():
     pt = J[n]
     if net is None: nc(pt)
@@ -86,7 +86,7 @@ for n, net in jnet.items():
     elif net == '+3V3': pwr('+3V3', pt, -15.24)
     else: label(net, pt, 180)
     text('J1: %s' % fpcname[n], pt[0] + 10.16, pt[1] + 0.5, 1.0)
-text('J2 pin n = StampS3A J1 pin n (straight FFC)', 45.72, 63.5)
+text('J2 pin n = StampS3A J1 pin 13-n (FFC wraps around StampS3A top edge)', 45.72, 63.5)
 
 # U1 S017
 Up = sym('uwb:StampUWB_S017', 'U1', 'StampUWB_S017', 162.56, 88.9, fp='uwb:StampUWB_S017_HandSolder',
@@ -115,10 +115,10 @@ for c in (C1, C2):
 f1 = (C1['1'][0] - 7.62, C1['1'][1]); wire(C1['1'], f1); sym('power:PWR_FLAG', '#FLG01', 'PWR_FLAG', f1[0], f1[1], hide_ref=True, val_off=(-8,-2))
 f2 = (C1['2'][0] - 7.62, C1['2'][1]); wire(C1['2'], f2); sym('power:PWR_FLAG', '#FLG02', 'PWR_FLAG', f2[0], f2[1], rot=180, hide_ref=True, val_off=(-8,2))
 text('Place C1/C2 next to U1 pin 2 (VCC)', 147.32, 142.24, 1.0)
-text('StampUWB (S017) to StampS3A rear 12P FPC adapter  rev 1.0  2026-12-12', 45.72, 50.8, 1.8)
+text('StampUWB (S017) to StampS3A rear 12P FPC adapter  rev 1.1  2026-12-13', 45.72, 50.8, 1.8)
 
 doc = ['(kicad_sch (version 20230121) (generator eeschema)', '(uuid %s)' % ROOT, '(paper "A4")',
-       '(title_block (title "StampUWB-StampFly FPC adapter") (date "2026-12-12") (rev "1.0"))',
+       '(title_block (title "StampUWB-StampFly FPC adapter") (date "2026-12-13") (rev "1.1"))',
        '(lib_symbols', *libs.values(), ')', *items,
        '(sheet_instances (path "/" (page "1")))', ')']
 open(OUT, 'w').write('\n'.join(doc))
