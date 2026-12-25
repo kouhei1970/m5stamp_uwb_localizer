@@ -5,9 +5,9 @@
  * respondRange() / requestDSRange() / respondDSRange()).
  *
  * Kconfig で選ぶ3軸 (main/Kconfig.projbuild):
- *   - ボード: M5StampS3A / StampFly        (boards ディレクトリ配下の
- *     stamps3.h / stampfly.h でピン定義切替。firmware/probe, firmware/devtest
- *     と同じ作法)
+ *   - ボード: M5StampS3A / StampFly / Stamp-S3 Mini DIP
+ *     (boards ディレクトリ配下の stamps3.h / stampfly.h / stamps3mini.h で
+ *     ピン定義切替。firmware/probe, firmware/devtest と同じ作法)
  *   - ロール: TAG(initiator) / ANCHOR(responder)
  *   - 方式  : SS-TWR / DS-TWR
  *
@@ -53,6 +53,12 @@
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPFLY_UWB_PORT_CONFIG
 #define BOARD_NAME            "StampFly"
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPFLY_STATUS_LED_GPIO
+#elif CONFIG_UWB_TWR_BOARD_STAMPS3MINI
+#include "boards/stamps3mini.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3MINI_UWB_PORT_CONFIG
+#define BOARD_NAME            "Stamp-S3 Mini DIP"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPS3MINI_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPS3MINI_STATUS_LED_KIND
 #else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
@@ -1951,16 +1957,25 @@ static void runRole(uwb::Qm33120& uwb)
 extern "C" void app_main(void)
 {
 #ifdef BOARD_STATUS_LED_GPIO
-/* Heartbeat colour tells the role apart once the boards are placed and no
- * serial monitor is attached: TAG = green, ANCHOR = red (components/
- * uwb_status_led). Both boards this firmware supports (M5StampS3A,
- * StampFly) define BOARD_STATUS_LED_GPIO, so the heartbeat always compiles
- * in.
- * 設置後にシリアルを繋がない状態でも役割が分かるよう、ハートビートの色で
- * タグ(緑)とアンカー(赤)を見分ける。本ファームが対応する両ボード
- * (M5StampS3A・StampFly)とも BOARD_STATUS_LED_GPIO を定義しているため、
- * ハートビートは常にコンパイルされる。 */
+/* The heartbeat tells the role apart once the boards are placed and no serial
+ * monitor is attached (components/uwb_status_led). On a WS2812 by colour:
+ * TAG = green, ANCHOR = red. On a single-colour LED (Stamp-S3 Mini DIP) by
+ * blink pattern: tag 250 ms on / 250 ms off, anchor 100 ms on / 900 ms off.
+ * Every board this firmware supports defines BOARD_STATUS_LED_GPIO, so the
+ * heartbeat always compiles in.
+ * 設置後にシリアルを繋がない状態でも役割が分かるようにするハートビート。
+ * WS2812 では色（タグ=緑、アンカー=赤）、単色 LED (Stamp-S3 Mini DIP) では
+ * 点滅パターン（タグ: 250 ms 点灯/250 ms 消灯、アンカー: 100 ms 点灯/900 ms
+ * 消灯）で見分ける。本ファームが対応する全ボードが BOARD_STATUS_LED_GPIO を
+ * 定義しているため、常にコンパイルされる。 */
+#ifdef BOARD_STATUS_LED_KIND
+    /* single-colour LED board (Stamp-S3 Mini DIP): blink pattern instead of
+     * colour / 単色 LED のボード (Stamp-S3 Mini DIP): 色の代わりに点滅パターン */
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND,
+                                                 BOARD_STATUS_LED_ROLE);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_ROLE);
+#endif
 #endif
     ESP_LOGI(TAG, "Phase 2 Step 2 uwb_qm33120 TWR firmware, board=%s role=%s method=%s", BOARD_NAME, ROLE_NAME,
              METHOD_NAME);

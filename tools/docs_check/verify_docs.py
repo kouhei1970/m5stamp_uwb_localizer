@@ -39,7 +39,7 @@ if bad: fail.append(f"リンク切れ {bad} 件")
 print("== 2) 削除済み文書への言及（archive 以外） ==")
 gone=['SOLDER_PADS.md','BRINGUP.md','UNITS.md','PLATFORM_TUNING.md']
 n=0
-for p in md_files(False)+['boards/stamps3.h','boards/stampfly.h']:
+for p in md_files(False)+['boards/stamps3.h','boards/stampfly.h','boards/stamps3mini.h']:
     if not os.path.exists(p): continue
     s=open(p,encoding='utf-8').read()
     for g in gone:
@@ -81,7 +81,7 @@ print("  （参考）12ピン信号名を含む文書:", hosts)
 
 # 4) boards/*.h のピン値と文書の一致
 print("== 4) boards/*.h のピン値 ==")
-for b in ['boards/stamps3.h','boards/stampfly.h']:
+for b in ['boards/stamps3.h','boards/stampfly.h','boards/stamps3mini.h']:
     s=open(b,encoding='utf-8').read()
     pins=dict(re.findall(r'\.(pin_\w+)\s*=\s*(\-?\d+|UWB_PORT_PIN_UNUSED)',s))
     print(f"  {b}: {pins}")
@@ -130,6 +130,26 @@ mis=[(k,v,got.get(k)) for k,v in want.items() if v and got.get(k)!=v]
 for k,v,g in mis: print(f"  不一致 FPC{k}: boards=G{v} 文書=G{g}")
 print(f"  照合 {len(want)} 本 / 不一致 {len(mis)} 件")
 if mis: fail.append(f"配線表と boards/stamps3.h の不一致 {len(mis)} 件")
+
+# 8) STAMPS3_MINI_DIP の FPC->GPIO 表が boards/stamps3mini.h と一致するか
+print("== 8) 配線表 vs boards/stamps3mini.h ==")
+mini_doc='docs/STAMPS3_MINI_DIP.md'
+hdr=open('boards/stamps3mini.h',encoding='utf-8').read()
+bp=dict(_re.findall(r'\.(pin_\w+)\s*=\s*(\d+)',hdr))
+want={'12':bp.get('pin_sck'),'9':bp.get('pin_mosi'),'8':bp.get('pin_miso'),
+      '10':bp.get('pin_cs'),'6':bp.get('pin_rst'),'4':bp.get('pin_irq'),'5':bp.get('pin_wakeup')}
+if not os.path.exists(mini_doc):
+    print(f"  {mini_doc} が無い")
+    fail.append(f"{mini_doc} が無い（boards/stamps3mini.h の配線表を照合できない）")
+else:
+    gs=open(mini_doc,encoding='utf-8').read()
+    got={}
+    for m in _re.finditer(r'^\|\s*(\d+)(?:,\s*\d+)?\s*\|[^|]*\|\s*\*\*G(\d+)\*\*\s*\|', gs, _re.M):
+        got.setdefault(m.group(1),set()).add(m.group(2))
+    mis=[(k,v,got.get(k)) for k,v in want.items() if v is None or got.get(k)!={v}]
+    for k,v,g in mis: print(f"  不一致 FPC{k}: boards=G{v} 文書={sorted('G'+x for x in g) if g else 'なし'}")
+    print(f"  照合 {len(want)} 本 / 不一致 {len(mis)} 件")
+    if mis: fail.append(f"配線表と boards/stamps3mini.h の不一致 {len(mis)} 件")
 
 print()
 print("==== 結果 ====")

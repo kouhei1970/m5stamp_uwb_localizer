@@ -84,12 +84,23 @@
 // #include と下の呼び出しは常に有効にしてよい（uwb_net.hpp 冒頭コメント）。
 #include "uwb_net.hpp"
 
-// この本番アンカーファームが対応するホストボードは M5StampS3A のみ
+// この本番アンカーファームが対応するホストボードは M5StampS3A (既定) と
+// Stamp-S3 Mini DIP (実機未確認) の2つ
 // (firmware/anchor/main/Kconfig.projbuild の UWB_ANCHOR_BOARD choice)。
+// Host boards of this anchor firmware: M5StampS3A (default) and Stamp-S3
+// Mini DIP (not yet verified on hardware).
+#if CONFIG_UWB_ANCHOR_BOARD_STAMPS3MINI
+#include "boards/stamps3mini.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3MINI_UWB_PORT_CONFIG
+#define BOARD_NAME            "Stamp-S3 Mini DIP"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPS3MINI_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPS3MINI_STATUS_LED_KIND
+#else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
 #define BOARD_NAME            "M5StampS3A"
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPS3_STATUS_LED_GPIO
+#endif
 
 #if CONFIG_UWB_ANCHOR_METHOD_DS
 #define METHOD_NAME "DS-TWR"
@@ -501,14 +512,25 @@ static void printRangeEventLine(const uwb::RangeEvent& ev, int64_t bootUs, const
 extern "C" void app_main(void)
 {
 #ifdef BOARD_STATUS_LED_GPIO
-/* Heartbeat colour tells the role apart once the boards are placed and no
- * serial monitor is attached: TAG = green, ANCHOR = red (components/
- * uwb_status_led). This firmware only supports the M5StampS3A, which
- * carries a WS2812 on a known GPIO, so the heartbeat always compiles in.
- * 設置後にシリアルを繋がない状態でも役割が分かるよう、ハートビートの色で
- * タグ(緑)とアンカー(赤)を見分ける。本ファームが対応するのは M5StampS3A
- * のみで、フルカラー LED を持つため、ハートビートは常にコンパイルされる。 */
+/* The heartbeat tells the role apart once the boards are placed and no serial
+ * monitor is attached (components/uwb_status_led). On a WS2812 by colour:
+ * TAG = green, ANCHOR = red. On a single-colour LED (Stamp-S3 Mini DIP) by
+ * blink pattern: tag 250 ms on / 250 ms off, anchor 100 ms on / 900 ms off.
+ * Every board this firmware supports defines BOARD_STATUS_LED_GPIO, so the
+ * heartbeat always compiles in.
+ * 設置後にシリアルを繋がない状態でも役割が分かるようにするハートビート。
+ * WS2812 では色（タグ=緑、アンカー=赤）、単色 LED (Stamp-S3 Mini DIP) では
+ * 点滅パターン（タグ: 250 ms 点灯/250 ms 消灯、アンカー: 100 ms 点灯/900 ms
+ * 消灯）で見分ける。本ファームが対応する全ボードが BOARD_STATUS_LED_GPIO を
+ * 定義しているため、常にコンパイルされる。 */
+#ifdef BOARD_STATUS_LED_KIND
+    /* single-colour LED board (Stamp-S3 Mini DIP): blink pattern instead of
+     * colour / 単色 LED のボード (Stamp-S3 Mini DIP): 色の代わりに点滅パターン */
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND,
+                                                 UWB_STATUS_LED_ROLE_ANCHOR);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, UWB_STATUS_LED_ROLE_ANCHOR);
+#endif
 #endif
     /* --- NVS からショートアドレスを読む（無ければKconfig既定値） ---
      * ConfigStore::init() が失敗しても loadAnchorAddr() は必ず既定値を返すので、

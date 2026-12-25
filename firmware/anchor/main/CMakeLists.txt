@@ -19,12 +19,13 @@ idf_component_register(
     INCLUDE_DIRS
         "."
         # Repo root, three levels up from firmware/anchor/main/, so that
-        # #include "boards/stamps3.h" resolves (same convention as
+        # #include "boards/stamps3.h" / "boards/stamps3mini.h" resolves (same convention as
         # firmware/twr, firmware/probe, firmware/devtest).
         "../../.."
     REQUIRES
-        # 役割別ハートビート LED (タグ=緑 / アンカー=赤)
-        # Role heartbeat LED (tag = green, anchor = red)
+        # 役割別ハートビート LED (WS2812: タグ=緑 / アンカー=赤、単色 LED: 点滅パターン)
+        # Role heartbeat LED (WS2812: tag = green, anchor = red; single-colour
+        # LED: blink pattern)
         uwb_status_led
         uwb_qm33120
         uwb_port

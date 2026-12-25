@@ -15,7 +15,9 @@
  *
  * Board selection: Kconfig choice UWB_PROBE_BOARD (see
  * main/Kconfig.projbuild), default M5StampS3A. Pin definitions live in
- * boards/stamps3.h / boards/stampfly.h at the repo root.
+ * boards/stamps3.h / boards/stampfly.h / boards/stamps3mini.h at the repo
+ * root. The G6/G7/G8 numbers below are those of the M5StampS3A.
+ * 下の G6/G7/G8 は M5StampS3A の番号。
  *
  * --- Test order and why (L1 -> L11 in the order they run, NOT in numeric
  *     order - L11 runs before L10 because L10 puts the chip to sleep and
@@ -105,14 +107,20 @@ extern const struct dwt_driver_s dw3720_driver;
 #include "boards/stampfly.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPFLY_UWB_PORT_CONFIG
 #define BOARD_NAME            "StampFly"
+#elif CONFIG_UWB_PROBE_BOARD_STAMPS3MINI
+#include "boards/stamps3mini.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3MINI_UWB_PORT_CONFIG
+#define BOARD_NAME            "Stamp-S3 Mini DIP"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPS3MINI_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPS3MINI_STATUS_LED_KIND
 #else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
 #define BOARD_NAME            "M5StampS3A"
-/* Only the M5StampS3A branch defines BOARD_STATUS_LED_GPIO here; the
- * StampFly branch above does not enable the heartbeat.
- * ハートビート表示を有効にしているのは M5StampS3A 分岐のみ
- * （上の StampFly 分岐では有効にしていない）。 */
+/* The M5StampS3A and Stamp-S3 Mini DIP branches define BOARD_STATUS_LED_GPIO;
+ * the StampFly branch above does not enable the heartbeat.
+ * ハートビート表示を有効にしているのは M5StampS3A と Stamp-S3 Mini DIP の
+ * 分岐（上の StampFly 分岐では有効にしていない）。 */
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPS3_STATUS_LED_GPIO
 #endif
 
@@ -886,9 +894,18 @@ extern "C" void app_main(void)
      * つまり点滅は「起動して動作中」の意味であり、「疎通 OK」ではない。
      * 判定はログとサマリ行にしか出ない。 */
 #ifdef BOARD_STATUS_LED_GPIO
-    /* probe has no TAG/ANCHOR role, so it keeps the amber heartbeat.
-     * probe は役割を持たないので琥珀色のまま。 */
+    /* probe has no TAG/ANCHOR role: amber heartbeat on a WS2812, the "no role"
+     * blink pattern on a single-colour LED.
+     * probe は役割を持たないので、WS2812 では琥珀色、単色 LED では役割なしの
+     * 点滅パターン。 */
+#ifdef BOARD_STATUS_LED_KIND
+    /* single-colour LED board (Stamp-S3 Mini DIP): blink pattern instead of
+     * colour / 単色 LED のボード (Stamp-S3 Mini DIP): 色の代わりに点滅パターン */
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND,
+                                                 UWB_STATUS_LED_ROLE_NONE);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, UWB_STATUS_LED_ROLE_NONE);
+#endif
 #endif
 
     uwb_port_config_t port_cfg = BOARD_UWB_PORT_CONFIG;

@@ -5,7 +5,8 @@ menu "UWB Tag Configuration"
         default UWB_TAG_BOARD_STAMPS3
         help
             main.cpp が uwb::Qm33120 の設定に使うピン定義
-            （リポジトリ直下の boards/stamps3.h / boards/stampfly.h）を選ぶ。
+            （リポジトリ直下の boards/stamps3.h / boards/stampfly.h /
+            boards/stamps3mini.h）を選ぶ。
 
         config UWB_TAG_BOARD_STAMPS3
             bool "M5StampS3A"
@@ -18,6 +19,16 @@ menu "UWB Tag Configuration"
                 取れる (boards/stampfly.h)。電源も同じコネクタの VDD_3V3
                 から取るので降圧回路は要らない。
                 旧 GROVE 4線構成は廃案 (2026-08-22)。
+
+        config UWB_TAG_BOARD_STAMPS3MINI
+            bool "Stamp-S3 Mini DIP (FPC direct)"
+            help
+                Stamp-S3 Mini DIP に UWB モジュールの FPC を直結する構成
+                (boards/stamps3mini.h)。コンソールは USB-Serial/JTAG が必須。
+                実機では全ピン未確認。docs/STAMPS3_MINI_DIP.md 参照。
+                Stamp-S3 Mini DIP with the module's FPC plugged in
+                directly. Needs the USB-Serial/JTAG console. No pin verified
+                on hardware yet. See docs/STAMPS3_MINI_DIP.md.
 
     endchoice
 

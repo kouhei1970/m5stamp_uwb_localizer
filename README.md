@@ -15,7 +15,7 @@
 
 ## 📖 どこから読むか
 
-ドキュメントは現役 17 本（+ 経緯を記録した archive 11 本）あります。**全部読む必要はありません。**
+ドキュメントは現役 20 本（+ 経緯を記録した archive 11 本）あります。**全部読む必要はありません。**
 下から自分に合う入口を選んでください。索引は **[`docs/README.md`](docs/README.md)**。
 
 | あなたは | 入口 | その次 |
@@ -173,6 +173,9 @@ I (xxx) uwb_probe: === PROBE SUMMARY L1=PASS L2=PASS L3=PASS L4=PASS(RSTn ok) L5
 
 **モジュールとホストは FPC ケーブル + 変換基板で接続します。モジュール側の半田付けは不要**です
 （`S017-F` の FPC コネクタ → 変換基板 → BreakOut の 2.54mm ヘッダ）。
+ホストに Stamp-S3 Mini DIP を使う場合は、FPC ケーブルで直結する構成があります
+（**実機未確認**）→ [`docs/STAMPS3_MINI_DIP.md`](docs/STAMPS3_MINI_DIP.md)。
+
 無印 `S017` しか無い場合や変換基板が手元に無い場合は、1.27mm ピッチの
 キャステレーションホールへ直付けする代替経路もあります → [`docs/WIRING.md`](docs/WIRING.md) §0.1。
 
@@ -211,7 +214,8 @@ m5stamp_uwb_localizer/
 │   ├── UWB_PRIMER.md        ★ UWB 入門（なぜ電波で cm が測れるのか）
 │   ├── UWB_ALGORITHMS.md    測位アルゴリズムの導出（上流からの移植・改訂版）
 │   ├── GLOSSARY.md          用語集（略語の正式名称と意味。UUS / DTU / 実µs の単位リファレンスも含む）
-│   ├── WIRING.md            配線の正本。3つの接続経路とピン対応・向きの確定
+│   ├── WIRING.md            配線の手順。4つの接続経路とピン対応・向きの確定
+│   ├── STAMPS3_MINI_DIP.md  Stamp-S3 Mini DIP に FPC 直結して使う手順（実機未確認）
 │   ├── PREBUILT_BINARIES.md ビルド済みバイナリの入手と書き込み（ESP-IDF 不要）
 │   ├── ANCHOR_PLACEMENT.md  アンカー配置ルール（実測にもとづく）
 │   ├── IRQ_POLICY.md        IRQ を使うかどうかの方針
@@ -235,6 +239,7 @@ m5stamp_uwb_localizer/
 │
 ├── boards/                  ホストボードのピン定義（※ 暫定値。実配線で要検証）
 │   ├── stamps3.h            M5StampS3A（アンカー・タグ単体構成に共通）
+│   ├── stamps3mini.h        Stamp-S3 Mini DIP（FPC 直結。実機未確認）
 │   └── stampfly.h           StampFly 搭載時のタグ（M5StampS3A 背面の 12P FPC 経由）
 │
 ├── components/
@@ -304,7 +309,7 @@ firmware/tag ──┬─ uwb_ranging ─┬─ uwb_loc          （ハード非
 | **電源** | **公式仕様 DC 3.3V。パッド 2 はチップ直結（動作 2.4〜3.6V、絶対最大定格 4.0V）。5V は不可（壊れます）** |
 | 消費電流 | スリープ 75.9µA / アンカー動作 5.23mA / **タグ動作 58.0mA** @3.3V |
 | チャネル | **ch9 固定**（中心周波数 7987.2MHz） |
-| 接続 | **接続経路は3通り**（[`docs/WIRING.md`](docs/WIRING.md) §0.1）: ① 0.5mm 12P FPC（`S017-F` のみ）→ 変換基板で BreakOut へ　② 1.27mm キャステレーションホール 12 個（両方に対応）へ直付け　③ M5StampS3A 背面の 12P FPC（StampFly 搭載タグ用。専用の変換基板を [`hardware/stampfly_uwb_adapter/`](hardware/stampfly_uwb_adapter/README.md) に置いた） |
+| 接続 | **接続経路は4通り**（[`docs/WIRING.md`](docs/WIRING.md) §0.1）: ① 0.5mm 12P FPC（`S017-F` のみ）→ 変換基板で BreakOut へ　② 1.27mm キャステレーションホール 12 個（両方に対応）へ直付け　③ M5StampS3A 背面の 12P FPC（StampFly 搭載タグ用。専用の変換基板を [`hardware/stampfly_uwb_adapter/`](hardware/stampfly_uwb_adapter/README.md) に置いた）　④ Stamp-S3 Mini DIP に付属 FPC ケーブルで直結（`S017-F` のみ。[手順](docs/STAMPS3_MINI_DIP.md)、実機未確認） |
 | 外形 | 11.5 × 12.0 × 1.6mm（`S017`）/ × 2.8mm（`S017-F`） |
 
 > **M5Stack の別製品「Unit UWB」(SKU U100) とは別物です。**

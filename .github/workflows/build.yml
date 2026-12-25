@@ -7,7 +7,8 @@ name: build
 #
 # ⚠ 配布バイナリは boards/*.h のピン定義を焼き込んだものです。
 #   M5StampS3A の SPI4本・RST・IRQ は実機確認済みだが、WAKEUP と StampFly 用の
-#   定義は未検証の暫定値。配線が docs/PREBUILT_BINARIES.md と違えば動きません。
+#   定義は未検証の暫定値。*stamps3mini* (Stamp-S3 Mini DIP) は全ピン実機未確認。
+#   配線が docs/PREBUILT_BINARIES.md と違えば動きません。
 
 on:
   push:
@@ -142,6 +143,45 @@ jobs:
               CONFIG_UWB_ENABLE_IRQ=n
               CONFIG_UWB_TIMING_PROFILE_POLLING_BOTH=y
 
+          # --- Stamp-S3 Mini DIP (FPC 直結)。全ピン実機未確認。
+          #     G43/G44 (UART0) を UWB に使うのでコンソールの指定が必須 ---
+          - name: probe-stamps3mini
+            app: probe
+            kconfig: |
+              CONFIG_UWB_PROBE_BOARD_STAMPS3MINI=y
+              CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+              CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+          - name: twr-tag-ds-stamps3mini
+            app: twr
+            kconfig: |
+              CONFIG_UWB_TWR_BOARD_STAMPS3MINI=y
+              CONFIG_UWB_TWR_ROLE_TAG=y
+              CONFIG_UWB_TWR_METHOD_DS=y
+              CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+              CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+          - name: twr-anchor-ds-stamps3mini
+            app: twr
+            kconfig: |
+              CONFIG_UWB_TWR_BOARD_STAMPS3MINI=y
+              CONFIG_UWB_TWR_ROLE_ANCHOR=y
+              CONFIG_UWB_TWR_METHOD_DS=y
+              CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+              CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+          - name: tag-stamps3mini-ds
+            app: tag
+            kconfig: |
+              CONFIG_UWB_TAG_BOARD_STAMPS3MINI=y
+              CONFIG_UWB_TAG_METHOD_DS=y
+              CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+              CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+          - name: anchor-stamps3mini-ds
+            app: anchor
+            kconfig: |
+              CONFIG_UWB_ANCHOR_BOARD_STAMPS3MINI=y
+              CONFIG_UWB_ANCHOR_METHOD_DS=y
+              CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+              CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
     steps:
       - uses: actions/checkout@v4
 
@@ -171,6 +211,7 @@ jobs:
       - name: Collect artifacts
         env:
           APP: ${{ matrix.app }}
+          VARIANT: ${{ matrix.name }}
         run: |
           set -eu
           out="dist/${{ matrix.name }}"
@@ -229,7 +270,7 @@ jobs:
             cat firmware/${{ matrix.app }}/ci.defaults
             echo '```'
             echo
-            if [ "$APP" = anchor ] || [ "$APP" = tag ]; then
+            if [[ "$VARIANT" != *stamps3mini* ]] && { [ "$APP" = anchor ] || [ "$APP" = tag ]; }; then
               echo '上記に CONFIG_UWB_ENABLE_IRQ=n が無ければ、既定どおり IRQ 有効＋遅延'
               echo 'プリセット PollingBoth（約31Hz）で焼かれている。この組み合わせは実機で'
               echo '確認済み（2026-08-29〜30。docs/IRQ_POLICY.md）。CONFIG_UWB_ENABLE_IRQ=n が'
@@ -245,9 +286,16 @@ jobs:
             fi
             echo '## 注意'
             echo
-            echo '**ピン定義 (boards/*.h) のうち、M5StampS3A の SPI4本・RST・IRQ は実機確認済み'
-            echo 'だが、WAKEUP は未検証の暫定値**です。配線がドキュメントと'
-            echo '違う場合、このバイナリは動きません。詳細は docs/PREBUILT_BINARIES.md を読むこと。'
+            if [[ "$VARIANT" == *stamps3mini* ]]; then
+              echo '**Stamp-S3 Mini DIP 用。boards/stamps3mini.h のピン定義は、全ピンが実機未確認**'
+              echo 'です（公式の回路図・ピン表・データシートとの照合のみ）。通電の前に'
+              echo 'docs/STAMPS3_MINI_DIP.md の FPC の向きの確認（導通確認）を行うこと。向きを'
+              echo '間違えると壊れます。M5StampS3A 用のバイナリをこの基板に書き込まないこと。'
+            else
+              echo '**ピン定義 (boards/*.h) のうち、M5StampS3A の SPI4本・RST・IRQ は実機確認済み'
+              echo 'だが、WAKEUP は未検証の暫定値**です。配線がドキュメントと'
+              echo '違う場合、このバイナリは動きません。詳細は docs/PREBUILT_BINARIES.md を読むこと。'
+            fi
             echo
             echo '## ライセンス'
             echo
@@ -289,7 +337,7 @@ jobs:
       # 絞る（2026-09-05/06 ユーザー判断）。他の variant（StampFly・polling・
       # twr 診断）は今後の開発・ビルド確認のためだけに matrix に残す
       # （StampFly対応は未完成のため、ユーザー向けに案内はしない。上の
-      # firmware job は 12 通り全部を引き続きビルドする）。各 variant は
+      # firmware job は 17 通り全部を引き続きビルドする）。各 variant は
       # bundle の中のサブフォルダとして残す（README.md・merged-firmware.bin
       # 等はそのまま）。
       - name: Pack bundles
