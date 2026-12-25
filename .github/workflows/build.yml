@@ -7,7 +7,7 @@ name: build
 #
 # ⚠ 配布バイナリは boards/*.h のピン定義を焼き込んだものです。
 #   M5StampS3A の SPI4本・RST・IRQ は実機確認済みだが、WAKEUP と StampFly 用の
-#   定義は未検証の暫定値。*stamps3mini* (Stamp-S3 Mini DIP) は全ピン実機未確認。
+#   定義は未検証の暫定値。*stamps3mini* (Stamp-S3 Mini DIP) は probe のみ実機で合格。
 #   配線が docs/PREBUILT_BINARIES.md と違えば動きません。
 
 on:
@@ -143,7 +143,7 @@ jobs:
               CONFIG_UWB_ENABLE_IRQ=n
               CONFIG_UWB_TIMING_PROFILE_POLLING_BOTH=y
 
-          # --- Stamp-S3 Mini DIP (FPC 直結)。全ピン実機未確認。
+          # --- Stamp-S3 Mini DIP (FPC 直結)。実機は probe のみ合格。
           #     G43/G44 (UART0) を UWB に使うのでコンソールの指定が必須 ---
           - name: probe-stamps3mini
             app: probe
@@ -287,8 +287,8 @@ jobs:
             echo '## 注意'
             echo
             if [[ "$VARIANT" == *stamps3mini* ]]; then
-              echo '**Stamp-S3 Mini DIP 用。boards/stamps3mini.h のピン定義は、全ピンが実機未確認**'
-              echo 'です（公式の回路図・ピン表・データシートとの照合のみ）。通電の前に'
+              echo '**Stamp-S3 Mini DIP 用。boards/stamps3mini.h のピン定義は、実機では probe だけ合格**'
+              echo 'しており、測距・測位は未確認です。書き込んだら USB を抜き差しすること。通電の前に'
               echo 'docs/STAMPS3_MINI_DIP.md の FPC の向きの確認（導通確認）を行うこと。向きを'
               echo '間違えると壊れます。M5StampS3A 用のバイナリをこの基板に書き込まないこと。'
             else

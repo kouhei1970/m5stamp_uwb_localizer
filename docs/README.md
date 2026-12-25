@@ -42,7 +42,7 @@ GETTING_STARTED.md  →  EXPERIMENT_PLAN.md
 | 4 | [WIRING.md](WIRING.md) | **配線の手順。接続経路は4通り**（FPC→DIP 変換基板／半田パッド直付け／StampS3A 背面 FPC／Stamp-S3 Mini DIP 直結）。**§1 でまず自分の経路を選ぶ** |
 | 5 | [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカーの置き方 |
 | 6 | [NET_DASHBOARD.md](NET_DASHBOARD.md) | 測位が動いたら次に読む。**Wi-Fi のブラウザダッシュボード + 無線コンソール**（USB を外してモバイルバッテリ運用する手順込み） |
-| 7 | [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | ホストが Stamp-S3 Mini DIP の場合。FPC 直結の接続表・導通確認・ビルド・受け入れ手順（**実機未確認**） |
+| 7 | [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | ホストが Stamp-S3 Mini DIP の場合。FPC 直結の接続表・導通確認・ビルド・受け入れ手順（**`probe` 合格、測位は未確認**） |
 
 > 実験1（SPI 疎通で Device ID を読む）の受入基準と切り分けは、
 > [`GETTING_STARTED.md` §4](GETTING_STARTED.md#probe) を参照。
@@ -122,7 +122,7 @@ PLAN.md  →  各仕様書  →  archive/REIMPL_PLAN.md / archive/CRITICAL_REVIE
 | [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) | 実機到着後の実験計画とフラグ有効化の順序 |
 | [PREBUILT_BINARIES.md](PREBUILT_BINARIES.md) | ビルド済みバイナリの入手と書き込み。ライセンス条件込み |
 | [WIRING.md](WIRING.md) | 配線の手順。4つの接続経路とピン対応・向きの確定 |
-| [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | Stamp-S3 Mini DIP に FPC 直結して測位する手順（実機未確認） |
+| [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | Stamp-S3 Mini DIP に FPC 直結して測位する手順（`probe` 合格、測位は未確認） |
 | [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカー配置ルール（実測にもとづく） |
 | [NET_DASHBOARD.md](NET_DASHBOARD.md) | Wi-Fi ブラウザダッシュボード・無線コンソール（`uwb_net`）の使い方。トポロジ・`wifi`/`net probe` コマンド・プロトコル・実測結果 |
 

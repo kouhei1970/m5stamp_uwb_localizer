@@ -174,7 +174,7 @@ I (xxx) uwb_probe: === PROBE SUMMARY L1=PASS L2=PASS L3=PASS L4=PASS(RSTn ok) L5
 **モジュールとホストは FPC ケーブル + 変換基板で接続します。モジュール側の半田付けは不要**です
 （`S017-F` の FPC コネクタ → 変換基板 → BreakOut の 2.54mm ヘッダ）。
 ホストに Stamp-S3 Mini DIP を使う場合は、FPC ケーブルで直結する構成があります
-（**実機未確認**）→ [`docs/STAMPS3_MINI_DIP.md`](docs/STAMPS3_MINI_DIP.md)。
+（**`probe` 合格、測位は未確認**）→ [`docs/STAMPS3_MINI_DIP.md`](docs/STAMPS3_MINI_DIP.md)。
 
 無印 `S017` しか無い場合や変換基板が手元に無い場合は、1.27mm ピッチの
 キャステレーションホールへ直付けする代替経路もあります → [`docs/WIRING.md`](docs/WIRING.md) §0.1。
@@ -215,7 +215,7 @@ m5stamp_uwb_localizer/
 │   ├── UWB_ALGORITHMS.md    測位アルゴリズムの導出（上流からの移植・改訂版）
 │   ├── GLOSSARY.md          用語集（略語の正式名称と意味。UUS / DTU / 実µs の単位リファレンスも含む）
 │   ├── WIRING.md            配線の手順。4つの接続経路とピン対応・向きの確定
-│   ├── STAMPS3_MINI_DIP.md  Stamp-S3 Mini DIP に FPC 直結して使う手順（実機未確認）
+│   ├── STAMPS3_MINI_DIP.md  Stamp-S3 Mini DIP に FPC 直結して使う手順（probe 合格、測位は未確認）
 │   ├── PREBUILT_BINARIES.md ビルド済みバイナリの入手と書き込み（ESP-IDF 不要）
 │   ├── ANCHOR_PLACEMENT.md  アンカー配置ルール（実測にもとづく）
 │   ├── IRQ_POLICY.md        IRQ を使うかどうかの方針
@@ -239,7 +239,7 @@ m5stamp_uwb_localizer/
 │
 ├── boards/                  ホストボードのピン定義（※ 暫定値。実配線で要検証）
 │   ├── stamps3.h            M5StampS3A（アンカー・タグ単体構成に共通）
-│   ├── stamps3mini.h        Stamp-S3 Mini DIP（FPC 直結。実機未確認）
+│   ├── stamps3mini.h        Stamp-S3 Mini DIP（FPC 直結。probe 合格、測位は未確認）
 │   └── stampfly.h           StampFly 搭載時のタグ（M5StampS3A 背面の 12P FPC 経由）
 │
 ├── components/

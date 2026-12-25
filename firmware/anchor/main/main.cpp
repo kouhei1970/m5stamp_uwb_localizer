@@ -85,10 +85,10 @@
 #include "uwb_net.hpp"
 
 // この本番アンカーファームが対応するホストボードは M5StampS3A (既定) と
-// Stamp-S3 Mini DIP (実機未確認) の2つ
+// Stamp-S3 Mini DIP (実機は probe のみ合格) の2つ
 // (firmware/anchor/main/Kconfig.projbuild の UWB_ANCHOR_BOARD choice)。
 // Host boards of this anchor firmware: M5StampS3A (default) and Stamp-S3
-// Mini DIP (not yet verified on hardware).
+// Mini DIP (only probe has passed on hardware).
 #if CONFIG_UWB_ANCHOR_BOARD_STAMPS3MINI
 #include "boards/stamps3mini.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3MINI_UWB_PORT_CONFIG

@@ -1,7 +1,7 @@
 # Stamp-S3 Mini DIP で使う（FPC 直結）
 
 M5Stack Stamp-S3 Mini DIP と M5Stamp UWB Module with FPC を付属の FPC ケーブル 1 本で直結し、UWB（Ultra-Wideband、超広帯域無線）で測位する手順です。
-公式資料の照合までで、**実機では何も確認していません**（2026-12-25 時点）。
+**1 台で `probe`（SPI の疎通確認）に合格しています。測距・測位はまだ確認していません**（2026-12-25 時点。[9 章](#status)）。
 「タグ」は位置を測られる側の 1 台、「アンカー」は座標が分かっている固定局です。`S017-F` は M5Stamp UWB Module with FPC の型番です。
 関連: [`GETTING_STARTED.md`](GETTING_STARTED.md) / [`WIRING.md`](WIRING.md#route-e) / [`boards/stamps3mini.h`](../boards/stamps3mini.h)
 
@@ -11,12 +11,12 @@ M5Stack Stamp-S3 Mini DIP と M5Stamp UWB Module with FPC を付属の FPC ケ�
 
 ## 1. 結論
 
-- **接続できる見込みです。** 両コネクタのピン表と回路図を照合すると、FPC の 1〜12 番が同じ番号どうしで
+- **接続できます**（2026-12-25 に 1 台で `probe` 合格）。両コネクタのピン表と回路図を照合すると、FPC の 1〜12 番が同じ番号どうしで
   対応します。FPC は Flexible Printed Circuit（フレキシブル基板）の略で、ここでは薄い平形ケーブルを指します。
   変換基板も半田付けも要りません。
 - **公式の対応表明ではありません。** `S017-F` の公式ページが接続先として名前を挙げているのは
   Stamp-C5 DIP だけで、Stamp-S3 / S3A の背面 FPC は非互換（接続すると恒久的に壊れる）としています。
-  Stamp-S3 Mini DIP の名前は出てきません。本書の結論は、ピン表と回路図の照合にもとづくものです。
+  Stamp-S3 Mini DIP の名前は出てきません。本書の結論は、ピン表と回路図の照合と、1 台での `probe` の結果にもとづくものです。
 - **製品名を取り違えないでください。**
 
 | 製品 | この手順で使えるか |
@@ -177,7 +177,15 @@ LDO（Low Dropout regulator）は、入力と出力の電圧差が小さくて�
 ```sh
 . ~/esp/esp-idf/export.sh          # ターミナルを開くたびに実行
 ls /dev/cu.usbmodem*               # ポート名を確認（macOS。Linux は /dev/ttyACM*）
-tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash monitor
+tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash
+```
+
+> **書き込んだら、毎回 USB を抜き差ししてください**（電池を付けていれば電池も外します）。
+> 書き込み直後に、起動ログが途中で切れて USB が応答しなくなることがあります（[8 章](#troubleshooting)）。
+> 抜き差しのあとにログを見ます。以降のコマンドも同じで、`flash` の代わりに `monitor` を付けて実行します。
+
+```sh
+tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX monitor
 ```
 
 `monitor` を抜けるには `Ctrl-]` を押します。
@@ -213,9 +221,10 @@ LED の表示は次のとおりです。青色 LED（G0）の点滅の間隔で�
 SPI は、マイコンとチップを 4 本の線（SCK・MOSI・MISO・CS）でつなぐ通信方式です。
 
 ```sh
-tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash monitor
+tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash
 ```
 
+書き込んで USB を抜き差ししたあと、`flash` を `monitor` に替えて実行し、ログを見ます。
 起動ログに `board=Stamp-S3 Mini DIP` が出て、Device ID（チップの識別番号）が `0xDECA0314` と読め、
 総括行が次の形になれば合格です。
 
@@ -250,11 +259,11 @@ printf 'CONFIG_UWB_TWR_METHOD_DS=y\nCONFIG_UWB_TWR_ROLE_ANCHOR=y\n' > /tmp/twr_a
 
 # アンカー役の基板を接続して
 BUILD_DIR=build_stamps3mini_anchor EXTRA_DEFAULTS=/tmp/twr_anchor.defaults \
-  tools/build_stamps3mini.sh twr -p /dev/cu.usbmodemAAAA flash monitor
+  tools/build_stamps3mini.sh twr -p /dev/cu.usbmodemAAAA flash
 
 # タグ役の基板を接続して
 BUILD_DIR=build_stamps3mini_tag EXTRA_DEFAULTS=/tmp/twr_tag.defaults \
-  tools/build_stamps3mini.sh twr -p /dev/cu.usbmodemBBBB flash monitor
+  tools/build_stamps3mini.sh twr -p /dev/cu.usbmodemBBBB flash
 ```
 
 `EXTRA_DEFAULTS` は、そのビルドディレクトリに `sdkconfig`（ビルド設定のファイル）がまだ無いときだけ
@@ -270,8 +279,8 @@ BUILD_DIR=build_stamps3mini_tag EXTRA_DEFAULTS=/tmp/twr_tag.defaults \
 アンカー用は全台に同じものを書き込みます。
 
 ```sh
-tools/build_stamps3mini.sh anchor -p /dev/cu.usbmodemXXXX flash monitor
-tools/build_stamps3mini.sh tag    -p /dev/cu.usbmodemXXXX flash monitor   # タグにする 1 台
+tools/build_stamps3mini.sh anchor -p /dev/cu.usbmodemXXXX flash
+tools/build_stamps3mini.sh tag    -p /dev/cu.usbmodemXXXX flash   # タグにする 1 台
 ```
 
 アンカーは 1 台ずつ、コンソールで別のアドレス（`0x0002`、`0x0003`、…）を設定します。
@@ -313,6 +322,7 @@ uwb-tag> output on
 | 症状 | 疑うところ | 対処 |
 |---|---|---|
 | ビルドが `#error "Stamp-S3 Mini DIP: ..."` で止まる | コンソールが UART0 になっている | `tools/build_stamps3mini.sh` を使ってビルドする |
+| 書き込み直後にログが途中で切れる、`esptool` が `No serial data received` で失敗する | 書き込み直後のリセットで USB が応答しなくなった（原因は未特定。M5StampS3A でも同様の例がある） | USB を抜き差しする（電池も外す） |
 | 書き込めない | 充電専用ケーブル、書き込みモードに入っていない | ケーブルを替える。[6 章](#build)の手動手順 |
 | コンソールに何も出ない | UART の端子を見ている | 出力は USB だけです |
 | 電源を入れた直後に熱くなる | **ケーブルの裏返し** | ただちに電源を外し、[4 章](#direction)の確認をする。壊れている可能性があります |
@@ -328,7 +338,7 @@ L6 の切り分けでは、SPI を 8 MHz に下げた `probe` を別のビルド
 ```sh
 printf 'CONFIG_UWB_SPI_FAST_HZ=8000000\n' > /tmp/spi8m.defaults
 BUILD_DIR=build_stamps3mini_8m EXTRA_DEFAULTS=/tmp/spi8m.defaults \
-  tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash monitor
+  tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash
 ```
 
 ---
@@ -339,11 +349,12 @@ BUILD_DIR=build_stamps3mini_8m EXTRA_DEFAULTS=/tmp/spi8m.defaults \
 
 | 項目 | 状態 |
 |---|---|
-| FPC 1〜12 番の対応 | 公式ピン表・回路図で照合済み。**実機未確認** |
-| ケーブルの挿し方 | Stamp-C5 DIP の公式図からの推定。**実機未確認**（導通確認で確定する） |
-| 電源の系統と `U5` の能力 | 回路図・データシートで確認。**電圧・電流は実測していない** |
-| `probe`（SPI 16 MHz、RSTn、IRQ） | **未確認** |
-| WAKEUP（G39） | **未確認**（`probe` の既定では検査しない） |
+| FPC の信号線 | 公式ピン表・回路図で照合済み。実機では電源・GND・SPI・RSTn・IRQ を `probe` で確認。**GP7（G38、未使用）は未確認** |
+| ケーブルの挿し方 | 1 台で `probe` に合格した。挿し間違えると壊れるので、導通確認は毎回行う |
+| 電源の系統と `U5` の能力 | 回路図・データシートで確認。UWB チップ内蔵の測定値は 3.28 V（USB 給電）。**テスターでの電圧と、電流は測っていない** |
+| `probe`（SPI 16 MHz、RSTn、IRQ） | **合格**（1 台。L1〜L6・L8 が PASS、16 MHz で不一致 0/1000） |
+| 書き込み直後の停止 | 発生する。USB の抜き差しで復帰し、復帰後のリセット 13 回は正常だった。原因は未特定 |
+| WAKEUP（G39） | 信号は届いている（スリープ後 100 ms 待ってから起こすと 40 回中 38 回復帰、信号なしでは 20 回中 0 回）。`probe` の L10 は待ち時間が無いため、有効にすると FAIL になる。残り 2 回の失敗の原因は未特定 |
 | `twr`、アンカー・タグの測位 | **未確認** |
 | Wi-Fi ダッシュボード、電池運用 | **未確認** |
 | M5StampS3A との混在 | 設計上は可能。**未確認** |

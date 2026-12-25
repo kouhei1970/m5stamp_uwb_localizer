@@ -196,7 +196,7 @@ idf.py build
 ### 接続経路は4つある。まず経路を決める
 
 > **ホストが Stamp-S3 Mini DIP の場合は、本章と §4〜§8 の配線・書き込みの代わりに
-> [`STAMPS3_MINI_DIP.md`](STAMPS3_MINI_DIP.md)（経路E、FPC 直結。実機未確認）を使ってください。**
+> [`STAMPS3_MINI_DIP.md`](STAMPS3_MINI_DIP.md)（経路E、FPC 直結。`probe` 合格、測位は未確認）を使ってください。**
 > 下の比較表は M5StampS3A を使う経路A〜C です。
 
 [`WIRING.md` §1](WIRING.md#route) に詳しい比較表があります。要約すると:

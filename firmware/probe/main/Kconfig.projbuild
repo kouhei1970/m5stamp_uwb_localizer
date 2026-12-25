@@ -25,10 +25,10 @@ menu "UWB Probe Configuration"
             help
                 Stamp-S3 Mini DIP に UWB モジュールの FPC を直結する構成
                 (boards/stamps3mini.h)。コンソールは USB-Serial/JTAG が必須。
-                実機では全ピン未確認。docs/STAMPS3_MINI_DIP.md 参照。
+                実機は probe のみ合格、測距は未確認。docs/STAMPS3_MINI_DIP.md 参照。
                 Stamp-S3 Mini DIP with the module's FPC plugged in
-                directly. Needs the USB-Serial/JTAG console. No pin verified
-                on hardware yet. See docs/STAMPS3_MINI_DIP.md.
+                directly. Needs the USB-Serial/JTAG console. Only probe has
+                passed on hardware; ranging is unverified. See docs/STAMPS3_MINI_DIP.md.
 
     endchoice
 

@@ -66,7 +66,7 @@ IRQ を受信待ちの起床信号として使う設定
 ## Stamp-S3 Mini DIP 用（Releases には未添付）
 
 CI（GitHub Actions。push などのたびに自動でビルドする仕組み）には、次の 5 つの構成があります。
-**Releases の zip にはまだ含まれません。全ピン実機未確認です。**
+**Releases の zip にはまだ含まれません。実機では `probe` だけ合格しており、測距・測位は未確認です。**
 手元で `tools/build_stamps3mini.sh` を使ってビルドする手順は
 [`STAMPS3_MINI_DIP.md`](STAMPS3_MINI_DIP.md) にあります。
 

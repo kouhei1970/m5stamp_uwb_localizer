@@ -5,9 +5,10 @@
  *        (SKU S017-F, QM33120W) over the module's bundled 0.5 mm 12-pin FPC.
  *
  * ============================================================
- * 確認状況 (2026-12-25): 公式回路図・公式ピン表・データシートの照合まで。
- * **全ピン実機未確認** / Checked against official documents only; no pin has
- * been verified on real hardware yet.
+ * 確認状況 (2026-12-25): 公式資料と照合済み。実機 1 台で probe に合格
+ * (SPI 16 MHz・RSTn・IRQ)。WAKEUP は信号の到達のみ確認、GP7 と測距は未確認。
+ * Checked against official documents; probe passed on one board (16 MHz SPI,
+ * RSTn, IRQ). WAKEUP only seen to reach the chip; GP7 and ranging unverified.
  * 受け入れ手順は docs/STAMPS3_MINI_DIP.md。
  * ============================================================
  *
