@@ -27,7 +27,7 @@ jobs:
   host-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # tests/host/*/Makefile を自動検出して test → strict → float を回す
       # （tests/Makefile）。新しいサブディレクトリが増えてもここは変更不要。
@@ -187,7 +187,7 @@ jobs:
               CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # matrix の値をスクリプト本文に直接展開すると、YAML のインデントが
       # そのまま混入して Kconfig が読めなくなる。env 経由で渡し、行頭の
@@ -317,7 +317,7 @@ jobs:
             echo '詳細は同梱の `THIRD_PARTY_LICENSES.md` を参照してください。'
           } > "$out/README.md"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
           path: dist/${{ matrix.name }}
@@ -333,7 +333,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
 

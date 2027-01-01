@@ -96,8 +96,8 @@ text('12', 5.6, 3.55, F, 0.8, 0.15)
 text('CS', 7.9, 13.6, F, 0.8, 0.15)
 sline(9.7, 2.3, 9.7, 12.4)
 # back: pin table (mirrored for bottom view)
-lines = ['UWB-FPC v1.1', '1 NC   2 GP7  3 WAKE', '4 IRQ  5 NC   6 GND', '7 RST  8 MISO 9 MOSI', '10 CLK 11 3V3 12 CS', 'JP1: G18->GP7 (open)', 'J2 n = J1 13-n']
+lines = ['UWB-FPC v1.1', '1 NC   2 GP7  3 WAKE', '4 IRQ  5 NC   6 GND', '7 RST  8 MISO 9 MOSI', '10 CLK 11 3V3 12 CS', 'JP1: G18->GP7 (open)', 'J2 n = J1 13-n', 'Design: Kouhei Ito']
 for i, s in enumerate(lines):
-    text(s, 9.0, 1.4 + i * 1.95, B, 0.8 if i else 1.0, 0.15, mirror=True)
+    text(s, 9.0, 1.35 + i * 1.75, B, 0.8 if i else 1.0, 0.15, mirror=True)
 pcbnew.SaveBoard(OUT, b)
 print('saved')

@@ -1,178 +1,86 @@
-# ドキュメント索引
+# 文書の案内
 
-現役 21 本あります。**全部読む必要はありません。**
-下の「あなたはどれですか」から入ってください。
+全部読む必要はありません。**あなたに近い行を 1 つ選び、左の文書から読んでください。**
 
-**現役文書には「いま正しいこと」だけが書いてあります。**
-廃案・訂正・方針変更の経緯は
-[archive/DESIGN_HISTORY.md](archive/DESIGN_HISTORY.md) に退避してあるので、
-「なぜこうなっているのか」を知りたいときだけそちらを開いてください。
-
----
-
-## あなたはどれですか
-
-### 🔰 A. UWB を知らない。原理から勉強したい
-
-```
-UWB_PRIMER.md  →  UWB_ALGORITHMS.md  →  ANCHOR_PLACEMENT.md
-   原理             測位の数理            配置で精度が決まる話
-```
-
-| # | 文書 | 何が分かるか |
+| あなたは | 最初に読む | 次に読む |
 |---|---|---|
-| 1 | **[UWB_PRIMER.md](UWB_PRIMER.md)** | **ここから。** なぜ電波で cm が測れるのか。1 ns = 30 cm、帯域と時間分解能、TWR がなぜ時計同期を要らなくするか、アンテナ遅延、NLOS |
-| 2 | [UWB_ALGORITHMS.md](UWB_ALGORITHMS.md) | 距離から位置を解く数理。Lv0 閉形式 → Beck 厳密解 → ロバスト化 → EKF まで式を追える（**長い**） |
-| 3 | [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカーをどう置くか。同一平面の罠と GDOP |
+| **はんだ付けなしで試したい** | [Stamp-S3 Mini DIP の手順](STAMPS3_MINI_DIP.md) | [アンカーの配置](ANCHOR_PLACEMENT.md) |
+| **ケースに入れた Mini DIP を、持ち運べるタグにしたい** | [タグとして使う手順](STAMPS3_MINI_DIP.md#case-tag) | [ケース](../hardware/anchor_case/README.md#as-tag) |
+| **M5StampS3A で組みたい** | [はじめての手順](GETTING_STARTED.md) | [アンカーの配置](ANCHOR_PLACEMENT.md) |
+| **部品はまだない。どんな物か見たい** | [画面をデモで動かす](NET_DASHBOARD.md#demo) | [UWB 入門](UWB_PRIMER.md) |
+| **StampFly に載せたい** | [変換基板](../hardware/stampfly_uwb_adapter/README.md) | [載せる手順](WIRING.md#adapter-mount) |
+| **しくみから学びたい** | [UWB 入門](UWB_PRIMER.md) | [測位の計算](UWB_ALGORITHMS.md)（長い） |
+| **中身を読む・改造したい** | [全体設計](PLAN.md) | [詳しい案内のフォルダ構成](REPOSITORY_GUIDE.md#tree) |
+| **続きを引き継ぐ** | [申し送り](HANDOFF.md) | [設計の経緯](archive/DESIGN_HISTORY.md) |
 
-**分からない略語や単位で迷ったら [GLOSSARY.md](GLOSSARY.md)**（用語集と単位リファレンスの2部構成）。
+> [!CAUTION]
+> 配線の前に、[自分のつなぎ方](WIRING.md#route)を選び、向きの確かめ方
+> （[Mini DIP](STAMPS3_MINI_DIP.md#direction) / [M5StampS3A](GETTING_STARTED.md#orientation)）を必ず読んでください。
+> 間違えると壊れます。
 
-### 🔧 B. 買った。動かしたい
+## 困ったこと・知りたいことから探す
 
-```
-GETTING_STARTED.md  →  EXPERIMENT_PLAN.md
-   通しの手順            進める順序と判断
-```
-
-| # | 文書 | 何が分かるか |
-|---|---|---|
-| 1 | **[GETTING_STARTED.md](GETTING_STARTED.md)** | **ここから。** BOM から測位まで 11 章の完全手順 |
-| 2 | **[EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md)** | **何を・どの順で確かめ、どのフラグをいつ有効にするか。** 実機でしか潰せない前提12件つき |
-| 3 | [PREBUILT_BINARIES.md](PREBUILT_BINARIES.md) | **ESP-IDF を入れずに**書き込んで試す |
-| 4 | [WIRING.md](WIRING.md) | **配線の手順。接続経路は4通り**（FPC→DIP 変換基板／半田パッド直付け／StampS3A 背面 FPC／Stamp-S3 Mini DIP 直結）。**§1 でまず自分の経路を選ぶ** |
-| 5 | [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカーの置き方 |
-| 6 | [NET_DASHBOARD.md](NET_DASHBOARD.md) | 測位が動いたら次に読む。**Wi-Fi のブラウザダッシュボード + 無線コンソール**（USB を外してモバイルバッテリ運用する手順込み） |
-| 7 | [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | ホストが Stamp-S3 Mini DIP の場合。FPC 直結の接続表・導通確認・ビルド・受け入れ手順 |
-
-> 実験1（SPI 疎通で Device ID を読む）の受入基準と切り分けは、
-> [`GETTING_STARTED.md` §4](GETTING_STARTED.md#probe) を参照。
-
-> **⚠ 配線前に [WIRING.md §1](WIRING.md#route) で自分の接続経路を選び、
-> [GETTING_STARTED.md §3.1](GETTING_STARTED.md#orientation) を必ず読んでください。**
-> パッドの向きは実機で確認が必要で、間違えると電源逆接で壊れます。
-
-### 🛠 C. 中身を読みたい・改造したい
-
-```
-PLAN.md  →  各仕様書  →  archive/REIMPL_PLAN.md / archive/CRITICAL_REVIEW.md
- 全体設計    決まりごと      なぜこうなっているかの経緯
-```
-
-| 文書 | 何が分かるか |
+| 困ったこと・知りたいこと | 読むところ |
 |---|---|
-| **[PLAN.md](PLAN.md)** | **ここから。** 全体設計・フェーズ計画・成果物の定義。**§1 に「StampFly 非依存だがタグのハードは互換に保つ」方針** |
-| [IRQ_POLICY.md](IRQ_POLICY.md) | IRQ を使うかどうかの方針。**ポーリングを第一級で残す理由** |
-| [TIMING_PRESETS.md](TIMING_PRESETS.md) | TWR 遅延値の**導出**と、タグ/アンカー間の版不一致検出 |
-| [SURVEY_SPEC.md](SURVEY_SPEC.md) | アンカー座標の自動測量（MDS + Gauss-Newton + ゲージ固定） |
-| [STAMPFLY_INTEGRATION.md](STAMPFLY_INTEGRATION.md) | StampFly の位置制御へ載せる設計検討 |
-| [PERF_ANALYSIS.md](PERF_ANALYSIS.md) | 測位ソルバの性能分析と ESP32-S3 固有の最適化調査 |
-| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | UWB 測距ファームウェアの v2 アーキテクチャ（アンカー受信常時 ON のステートマシン化） |
-| [REVIEW_2026-08-21.md](archive/REVIEW_2026-08-21.md) | 実機投入前の最終レビュー。Critical 1・High 6 を含む全指摘と根拠、対応状況、着手順 |
-| [archive/REIMPL_PLAN.md](archive/REIMPL_PLAN.md) | 【経緯】移植元の課題一覧 R1〜R12 と、それぞれの決着 |
-| [archive/CRITICAL_REVIEW.md](archive/CRITICAL_REVIEW.md) | 【経緯】移植元コードの批判的レビュー（**訂正ボックス入り**） |
-| [archive/MATH_AUDIT_2026-08-21.md](archive/MATH_AUDIT_2026-08-21.md) | 【経緯】行列計算の残存箇所の監査とスカラー化の設計根拠。`components/uwb_math/` の仕様の元（指摘は全件対応済み） |
+| `probe` で番号（Device ID）が読めない | [はじめての手順 §4.3](GETTING_STARTED.md#probe-troubleshoot) |
+| 測った距離が、いつも同じくらいずれる | [アンテナ遅延の校正](GETTING_STARTED.md#antenna-delay) |
+| 位置が出ない、飛ぶ、高さがおかしい | [アンカーの配置](ANCHOR_PLACEMENT.md)、[症状の表](GETTING_STARTED.md#troubleshooting) |
+| Wi-Fi がつながらない（`reason=201` など） | [ダッシュボード §3](NET_DASHBOARD.md) |
+| USB を外して、無線で見たい | [ダッシュボード](NET_DASHBOARD.md) |
+| アンカーの座標を測るのが面倒 | [自動測量の仕様](SURVEY_SPEC.md) |
+| 測位を速くしたい | [IRQ の方針](IRQ_POLICY.md) → [遅延の設定](TIMING_PRESETS.md) → [実験計画](EXPERIMENT_PLAN.md) |
+| 略語や `*Uus` の単位が分からない | [用語集](GLOSSARY.md) |
+| 何が確認ずみで、何がまだか | [機能ごとの状況](REPOSITORY_GUIDE.md#features)、[制約](GETTING_STARTED.md#limitations) |
 
-### 📋 D. 引き継ぐ / 続きをやる
+## すべての文書
 
-| 文書 | 何が分かるか |
+### 手を動かす
+
+| 文書 | 内容 |
 |---|---|
-| **[HANDOFF.md](HANDOFF.md)** | **最初に読む。** 現在地・確定事項・落とし穴・次の一手 |
-| [REVIEW_2026-08-21.md](archive/REVIEW_2026-08-21.md) | 実機投入前の最終レビュー。Critical 1・High 6 を含む全指摘と根拠、対応状況、着手順 |
-| [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) | 実機が来てからやること |
-| **[archive/DESIGN_HISTORY.md](archive/DESIGN_HISTORY.md)** | **なぜこうなっているのか。** 廃案・訂正 15 件・方針変更の経緯。**同じ失敗を繰り返さないための記録** |
+| [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | Stamp-S3 Mini DIP の手順。接続、導通確認、書き込み、測位 |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | M5StampS3A の手順。部品選びから測位、校正まで 11 章 |
+| [PREBUILT_BINARIES.md](PREBUILT_BINARIES.md) | ESP-IDF を入れずに書き込む（M5StampS3A だけ） |
+| [WIRING.md](WIRING.md) | 配線。4 つのつなぎ方、ピン対応、StampFly への載せ方 |
+| [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカーの置き方。高さをそろえてはいけない理由 |
+| [NET_DASHBOARD.md](NET_DASHBOARD.md) | ブラウザの画面と、無線でのコマンド操作 |
+| [機器管理ツール](../tools/manager/README.md) | ID の割り振り、書き込み、アンカーの位置の登録をブラウザの画面で行う（Mac 用） |
+| [作る・注文する](../hardware/README.md) | [ケースの印刷](../hardware/anchor_case/README.md)と、[変換基板の注文](../hardware/stampfly_uwb_adapter/ORDERING.md) |
+
+### しくみを知る
+
+| 文書 | 内容 |
+|---|---|
+| [UWB_PRIMER.md](UWB_PRIMER.md) | 電波で距離が測れるわけ。予備知識はいらない |
+| [UWB_ALGORITHMS.md](UWB_ALGORITHMS.md) | 距離から位置を求める計算。式を順に追う |
+| [STAMPFLY_INTEGRATION.md](STAMPFLY_INTEGRATION.md) | StampFly の位置制御に使うための検討 |
+
+### 調べる
+
+| 文書 | 内容 |
+|---|---|
+| [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) | 機能と確認の状況、部品の選び方、仕様、フォルダ構成、公式との違い |
+| [GLOSSARY.md](GLOSSARY.md) | 用語集と単位。**遅延の値を触る前に読む** |
+
+### 設計と開発の記録
+
+| 文書 | 内容 |
+|---|---|
+| [PLAN.md](PLAN.md) | 全体設計と方針 |
+| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | 測距ファームウェアの構成（アンカーが常に受信で待つ方式） |
+| [IRQ_POLICY.md](IRQ_POLICY.md) | 割り込み（IRQ）を使うかどうかの方針 |
+| [TIMING_PRESETS.md](TIMING_PRESETS.md) | 遅延の値の求め方と、版の不一致の検出 |
+| [SURVEY_SPEC.md](SURVEY_SPEC.md) | アンカー座標の自動測量の仕様 |
+| [PERF_ANALYSIS.md](PERF_ANALYSIS.md) | 測位計算の速さの分析 |
+| [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) | 実験の順序と判断の基準 |
+| [PLAN_STAMPC5.md](PLAN_STAMPC5.md) | M5Stamp C5 に広げる計画（机上検討まで） |
+| [HANDOFF.md](HANDOFF.md) | 開発の申し送り。現在地、決めたこと、落とし穴 |
+| [JA_ENGINEERING_TERMS.md](JA_ENGINEERING_TERMS.md) | 文書を書くときの言葉づかい |
+| [archive/](archive/README.md) | 過去の調査・レビュー・廃案。**今の仕様ではない** |
 
 ---
 
-## 目的別インデックス
-
-| やりたいこと | 読むもの |
-|---|---|
-| 略語の意味を知りたい | [GLOSSARY.md](GLOSSARY.md) |
-| `*Uus` の単位で混乱した | [GLOSSARY.md](GLOSSARY.md) |
-| **とにかく実機に書き込みたい** | [PREBUILT_BINARIES.md](PREBUILT_BINARIES.md) |
-| Device ID が読めない | [GETTING_STARTED.md](GETTING_STARTED.md) §切り分け、[GETTING_STARTED.md §4.3](GETTING_STARTED.md#probe-troubleshoot) |
-| 距離が一定量ずれる | [GETTING_STARTED.md §9](GETTING_STARTED.md#antenna-delay)（アンテナ遅延の校正） |
-| 位置が出ない / 飛ぶ | [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md)、[GETTING_STARTED.md §10](GETTING_STARTED.md#troubleshooting) |
-| 測位を速くしたい | [IRQ_POLICY.md](IRQ_POLICY.md) → [TIMING_PRESETS.md](TIMING_PRESETS.md) → [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) §7・§8 |
-| アンカー座標を測るのが面倒 | [SURVEY_SPEC.md](SURVEY_SPEC.md) |
-| 配線前に確認したい | [WIRING.md](WIRING.md) |
-| Stamp-S3 Mini DIP を使いたい | [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) |
-| StampFly に載せたい | [変換基板](../hardware/stampfly_uwb_adapter/README.md)、[WIRING.md §4.2](WIRING.md#adapter-mount)、[STAMPFLY_INTEGRATION.md](STAMPFLY_INTEGRATION.md)、[PLAN.md §1](PLAN.md) |
-| ケースに入れた Mini DIP を持ち運べるタグにしたい | [STAMPS3_MINI_DIP.md §7.4](STAMPS3_MINI_DIP.md#case-tag) |
-| アンカー・タグ用のケースを印刷したい | [アンカーケース](../hardware/anchor_case/README.md) |
-| 機能・部品・フォルダ構成の一覧を見たい | [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) |
-| USB を外して無線でブラウザから見たい | [NET_DASHBOARD.md](NET_DASHBOARD.md) |
-| Wi-Fi が繋がらない（`reason=201`/`202` 等） | [NET_DASHBOARD.md §3](NET_DASHBOARD.md) の起動ログ・`reason` の表 |
-| なぜこの実装なのか知りたい（経緯） | [archive/REIMPL_PLAN.md](archive/REIMPL_PLAN.md)、[archive/CRITICAL_REVIEW.md](archive/CRITICAL_REVIEW.md) |
-| 何が検証済みで何が未検証か | [HANDOFF.md](HANDOFF.md) §1、[GETTING_STARTED.md §11](GETTING_STARTED.md#limitations) |
-
----
-
-## 全文書一覧
-
-### 入門・リファレンス
-| 文書 | 内容 |
-|---|---|
-| [UWB_PRIMER.md](UWB_PRIMER.md) | UWB の原理。なぜ電波で cm が測れるのか |
-| [UWB_ALGORITHMS.md](UWB_ALGORITHMS.md) | 測位アルゴリズムの導出（上流 uwb_localizer からの移植・改訂版） |
-| [GLOSSARY.md](GLOSSARY.md) | 用語集。**§9 に「紛らわしい語」**（ToF の二義など）。UUS / DTU / 実 µs の単位リファレンスも含む（**遅延値を触る前に必読**） |
-| [JA_ENGINEERING_TERMS.md](JA_ENGINEERING_TERMS.md) | 言葉遣いの辞書。直訳語・業界スラング・擬人化の「使わない語 → 言い換え」一覧と、残してよい定訳。文書を書く前に引く |
-
-### 実践
-| 文書 | 内容 |
-|---|---|
-| [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) | リポジトリの詳しい案内。機能一覧と実機確認の状況、部品表、仕様、ディレクトリ構成、公式ライブラリとの違い |
-| [GETTING_STARTED.md](GETTING_STARTED.md) | BOM から測位までの完全手順（11 章）。Phase 1（SPI 疎通）の受入確認を含む |
-| [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) | 実機到着後の実験計画とフラグ有効化の順序 |
-| [PREBUILT_BINARIES.md](PREBUILT_BINARIES.md) | ビルド済みバイナリの入手と書き込み。ライセンス条件込み |
-| [WIRING.md](WIRING.md) | 配線の手順。4つの接続経路とピン対応・向きの確定 |
-| [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) | Stamp-S3 Mini DIP に FPC 直結して測位する手順 |
-| [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカー配置ルール（実測にもとづく） |
-| [NET_DASHBOARD.md](NET_DASHBOARD.md) | Wi-Fi ブラウザダッシュボード・無線コンソール（`uwb_net`）の使い方。トポロジ・`wifi`/`net probe` コマンド・プロトコル・実測結果 |
-
-### 設計・仕様
-| 文書 | 内容 |
-|---|---|
-| [PLAN.md](PLAN.md) | 全体設計・フェーズ計画・**リポジトリの方針** |
-| [PLAN_STAMPC5.md](PLAN_STAMPC5.md) | M5Stamp C5（ESP32-C5）をホストボードとして追加する計画。FPC 直結の配線案、シングルコア化などファーム側の変更点、実機検証の順番（2026-09-05、机上検討まで） |
-| [IRQ_POLICY.md](IRQ_POLICY.md) | IRQ の使用方針（確定版） |
-| [TIMING_PRESETS.md](TIMING_PRESETS.md) | 遅延プリセットの導出と版不一致検出 |
-| [SURVEY_SPEC.md](SURVEY_SPEC.md) | アンカー座標の自動測量の仕様（外れ値 leave-one-out・キラリティ入力） |
-| [STAMPFLY_INTEGRATION.md](STAMPFLY_INTEGRATION.md) | StampFly 位置制御への統合検討 |
-| [PERF_ANALYSIS.md](PERF_ANALYSIS.md) | 測位ソルバの計算コスト分析と ESP32-S3 固有の最適化調査（浮動小数点・コンパイル設定） |
-| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | UWB 測距ファームウェアの v2 アーキテクチャ設計。アンカー受信常時 ON のステートマシン化・DS-TWR 不安定の原因特定 |
-
-### 引き継ぎ
-| 文書 | 内容 |
-|---|---|
-| [HANDOFF.md](HANDOFF.md) | 次セッションへの申し送り。現在地・確定事項・誤りと教訓・文書の地図・次の一手 |
-
----
-
-## アーカイブ（経緯）
-
-上記はすべて**現役の文書**です。それとは別に、[`archive/`](archive/) に
-**設計当時の調査・検討の記録**（経緯文書）を 11 本まとめてあります。
-プロジェクトの背景や「なぜ今の実装になったか」を追いたいときに読んでください。
-**現役文書と矛盾する場合は、常に現役文書が正しい。** 索引は [`archive/README.md`](archive/README.md)。
-
-| 文書 | 内容 |
-|---|---|
-| **[archive/DESIGN_HISTORY.md](archive/DESIGN_HISTORY.md)** | **廃案・訂正・方針変更の経緯を集約。現役文書から外したものはここにある** |
-| [archive/REVIEW_2026-08-21.md](archive/REVIEW_2026-08-21.md) | 実機投入前の最終レビュー。Critical 1・High 6、全件対応済み |
-| [archive/REIMPL_PLAN.md](archive/REIMPL_PLAN.md) | 移植元の課題一覧 R1〜R12 とその決着 |
-| [archive/CRITICAL_REVIEW.md](archive/CRITICAL_REVIEW.md) | 移植元コードの批判的レビュー |
-| [archive/SURVEY_m5stamp_uwb_module.md](archive/SURVEY_m5stamp_uwb_module.md) | モジュールのハードウェア仕様の事前調査 |
-| [archive/SURVEY_m5stamp_uwb_port.md](archive/SURVEY_m5stamp_uwb_port.md) | Arduino → ESP-IDF 移植の対応表 |
-| [archive/SURVEY_stampfly_grove.md](archive/SURVEY_stampfly_grove.md) | StampFly の GROVE 端子と GPIO 空き状況の事前調査 |
-| [archive/SURVEY_stampfly_ecosystem.md](archive/SURVEY_stampfly_ecosystem.md) | StampFly 側のソフト構成の事前調査 |
-| [archive/SURVEY_uwb_localizer.md](archive/SURVEY_uwb_localizer.md) | 上流測位ライブラリの調査 |
-| [archive/PROGRESS.md](archive/PROGRESS.md) | 開発進捗ログ（著者の作業記録） |
-| [archive/MATH_AUDIT_2026-08-21.md](archive/MATH_AUDIT_2026-08-21.md) | 行列計算の残存箇所の監査とスカラー化の設計根拠（`components/uwb_math/` の仕様の元。指摘は全件対応済み） |
-
----
-
-## この文書群の約束ごと
+## 文書を書くときの約束
 
 書き足すときは以下に従ってください。**過去に何度も踏んだ失敗から作られた規則です。**
 
@@ -182,11 +90,8 @@ PLAN.md  →  各仕様書  →  archive/REIMPL_PLAN.md / archive/CRITICAL_REVIE
    （一次資料は Qorvo の SDK / UM / APS。M5Stack のラッパは二次資料として扱う）
 3. **フラグやメタデータより、直接観測できる事実を優先する。**
    矛盾する証拠が出たら辻褄を合わせず前提を疑う
-4. **実機で確認していないことは「未検証」と明記する。** このリポジトリは
-   タグ 1 + アンカー 1 の測距（2026-08-29〜31、SS-TWR 99.95% / DS-TWR
-   99.5〜99.6%）に加え、2D 測位（アンカー3台、2026-09-02）・3D 測位（アンカー
-   4台、2026-09-04〜05）・StampFly をタグにした測位（2027-01-01）まで実機確認済みだが、アンテナ遅延の校正や自動測量の
-   無線側（アンカー間の自動測距）はまだ未検証。これを省くと読者を誤解させる。
+4. **実機で確認していないことは「未検証」と明記する。** 確認の状況は
+   [機能ごとの状況](REPOSITORY_GUIDE.md#features)にまとめる。これを省くと読者を誤解させる。
    **逆に、実機で確認が取れた項目は「未検証」の記述を消して確定に書き換える**
 5. **`.gitignore` されているディレクトリ（`third_party/` / `docs/refs/`）へ
    Markdown リンクを張らない。** clone した人には切れる
@@ -196,3 +101,5 @@ PLAN.md  →  各仕様書  →  archive/REIMPL_PLAN.md / archive/CRITICAL_REVIE
    比喩ではなく実際の動作を書く。使わない語と言い換えの一覧は
    [`JA_ENGINEERING_TERMS.md`](JA_ENGINEERING_TERMS.md)（言葉遣いの辞書。正本）にある。
    文書を書く・直す前に必ず一度引くこと。
+8. **README は入口にする。** トップの README には、何ができるか、始め方、到達点、行き先だけを書く。
+   長い手順・一覧・経緯は `docs/` か `hardware/` に置く。図や画面が実物や実測でないときは、そう書き添える
