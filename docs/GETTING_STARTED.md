@@ -836,6 +836,8 @@ I (xxx) uwb_anchor: uwb_radio task started (core=1 prio=20 stack=8192), short_ad
 uwb-anchor> info
 === uwb_anchor ===
   board        : M5StampS3A
+  mac          : 7C:E8:B1:00:00:01
+  fw           : v0.2.4
   method       : DS-TWR
   device id    : 0xDECA0314  chip: ...
   short_addr   : 0x0003  (起動時の設定元: nvs, Kconfig 既定値: 0x0002, NVS: 保存済み)
