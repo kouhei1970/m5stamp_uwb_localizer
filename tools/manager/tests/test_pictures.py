@@ -10,8 +10,8 @@ from helpers import Case, images
 import manager
 
 PNG = b"\x89PNG\r\n\x1a\nfake"
-FILES = {"anchor-stamps3mini": "anchor.png", "tag-stamps3mini": "tag-stamps3mini.png",
-         "tag-stampfly": "tag-stampfly.png"}
+FILES = {"anchor-stamps3mini": "anchor.png", "tag-stamps3mini": "tag_minidip.png",
+         "tag-stampfly": "tag_stampfly.png"}
 
 
 class Pictures(Case):

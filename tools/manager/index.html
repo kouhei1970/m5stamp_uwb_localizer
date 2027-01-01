@@ -138,11 +138,10 @@ main{max-width:1120px;margin:0 auto;padding:0 20px 40px}
 .pick.sel{border-color:var(--accent)}
 .pick.sel strong::before{content:"✓ ";color:var(--accent)}
 /* 機器の絵: 大きさは固定（読み込みで配置が動かない）/ fixed box, so loading never shifts the layout */
-.pic{display:block;position:relative;width:100%;max-width:120px;aspect-ratio:120/84;flex:0 0 auto;pointer-events:none}
+.pic{display:block;position:relative;width:100%;max-width:120px;aspect-ratio:1;flex:0 0 auto;pointer-events:none}
 .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}  /* 画像の大きさで枠が伸びない / the picture never resizes the box */
 .pic svg{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pic img{background:#DDE2E9;border-radius:8px}  /* 暗い配色でも濃い色の部品が見える / dark parts stay visible */
-.panel .pic{width:72px}
+.panel .pic{width:84px}
 .pick strong{font-size:18px}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:12px}
 .bigtail{font-family:var(--font-mono);font-weight:700;color:var(--ink)}
@@ -629,8 +628,8 @@ function loadPictures(){
       const res = await fetch('/devices/' + p.variant + '.png');
       if(!res.ok) return;
       const url = URL.createObjectURL(await res.blob()), img = new Image();
-      img.src = url;
-      await img.decode();     // 壊れたファイルは使わない / skip a broken file
+      // 壊れたファイルは使わない。decode() は裏のタブで待たされる / skip a broken file; decode() stalls in a hidden tab
+      await new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; img.src = url; });
       pictures[p.variant] = url;
       render();
     }catch(e){}

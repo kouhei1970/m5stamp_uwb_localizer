@@ -27,8 +27,8 @@ MAX_BODY = 64 * 1024
 PICTURE_DIR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "assets", "devices")
 PICTURES = {"/devices/%s.png" % v: name for v, name in (
     ("anchor-stamps3mini", "anchor.png"),
-    ("tag-stamps3mini", "tag-stamps3mini.png"),
-    ("tag-stampfly", "tag-stampfly.png"))}
+    ("tag-stamps3mini", "tag_minidip.png"),
+    ("tag-stampfly", "tag_stampfly.png"))}
 POSTS = {
     "/api/device/probe": "probe", "/api/device/register": "register",
     "/api/device/update": "update", "/api/device/remove": "remove",
