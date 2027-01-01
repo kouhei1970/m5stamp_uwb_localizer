@@ -179,6 +179,9 @@ I (xxx) uwb_probe: === PROBE SUMMARY L1=PASS L2=PASS L3=PASS L4=PASS(RSTn ok) L5
 無印 `S017` しか無い場合や変換基板が手元に無い場合は、1.27mm ピッチの
 キャステレーションホールへ直付けする代替経路もあります → [`docs/WIRING.md`](docs/WIRING.md) §0.1。
 
+ID の割り振りとファームの書き込みを画面で行う
+[機器管理ツール](tools/manager/README.md)もあります（アンカー = Stamp-S3 Mini DIP、タグ = StampFly 用。実機未確認）。
+
 #### Stamp-S3 Mini DIP と UWB モジュールのつなぎ方
 
 ![Stamp-S3 Mini DIP と M5Stamp UWB Module with FPC のケーブル接続図](assets/wiring_stamps3mini_fpc.png)
