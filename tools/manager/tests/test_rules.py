@@ -93,7 +93,7 @@ class Rule2Board(Case):
         self.assertEqual(self.writes(), [])
 
     def test_role_and_board_must_match(self):
-        for role, board in (("anchor", "stampfly"), ("tag", "stamps3mini"), ("anchor", "c5")):
+        for role, board in (("anchor", "stampfly"), ("anchor", "c5"), ("c5", "stamps3mini")):
             with self.assertRaises(jobs.ApiError):
                 self.reg(BLANK1, role=role, board=board)
         with self.assertRaises(jobs.ApiError):
@@ -290,15 +290,14 @@ class Rule6Ids(Case):
             self.m.update({"mac": BLANK2, "addr": "0x0002"})
         self.assertEqual(self.dev(BLANK2)["addr"], "0x0003")
 
-    def test_tag_is_fixed_and_single(self):
+    def test_tag_is_fixed_and_shared(self):
         with self.assertRaises(registry.RegistryError):
             self.reg(FLY, addr="0x0002")
         self.reg(FLY)
         with self.assertRaises(registry.RegistryError):
             self.m.update({"mac": FLY, "addr": "0x0009"})
         other = self.fake.add_device("34:85:18:00:00:10", device.QFN56)
-        with self.assertRaises(registry.RegistryError):
-            self.reg(other.mac, role="tag", board="stampfly")
+        self.assertEqual(self.reg(other.mac, role="tag", board="stampfly")["addr"], "0x0001")
 
 
 class Rule7Verify(Case):

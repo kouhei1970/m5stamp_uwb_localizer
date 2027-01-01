@@ -387,7 +387,8 @@ class FakeDevice:
         self.nvs = {}
         self.ram = {}
         self.hung = False
-        self.unplug_at = self.replug_at = None
+        self.unplug_at = self.replug_at = self.absent_since = None
+        self.absence_seen = False
         self.present = True
         # fault injection / 故障の模擬
         self.drop_save = False
@@ -595,7 +596,7 @@ class FakeBackend:
         self.devices = []
         self._populate()
         if build_images:
-            self.make_images(("anchor-stamps3mini", "tag-stampfly"))
+            self.make_images(("anchor-stamps3mini", "tag-stamps3mini", "tag-stampfly"))
 
     def _new_port(self):
         self._port_no += 1
@@ -633,7 +634,8 @@ class FakeBackend:
         for d in self.devices:
             if d.unplug_at is not None and now >= d.unplug_at:
                 d.unplug_at, d.present = None, False
-            if d.unplug_at is None and d.replug_at is not None and now >= d.replug_at:
+            if d.unplug_at is None and d.replug_at is not None and now >= d.replug_at \
+                    and d.absence_seen:
                 d.replug_at, d.present, d.hung = None, True, False
                 d.port = self._new_port()
                 d.boot()
@@ -644,6 +646,7 @@ class FakeBackend:
             d = self.device(mac)
             d.unplug_at = self.clock.now() + after
             d.replug_at = d.unplug_at + gone
+            d.absent_since, d.absence_seen = None, False
 
     def by_port(self, port):
         with self.lock:
@@ -657,6 +660,13 @@ class FakeBackend:
         with self.lock:
             self._tick()
             infos = [PortInfo(d.port, d.mac) for d in self.devices if d.present]
+            # Come back only after the absence was really observed for over 1 s,
+            # so a busy PC cannot miss it / 抜けたことが 1 秒以上観測されてから戻る
+            for d in self.devices:
+                if not d.present:
+                    now = self.clock.now()
+                    d.absent_since = d.absent_since or now
+                    d.absence_seen = now - d.absent_since >= 1.2
         return ports_from(infos)
 
     def open_serial(self, port):

@@ -13,8 +13,8 @@ import uuid
 
 SCHEMA = 1
 TAG_ADDR = 0x0001
-# board -> role. The only accepted combinations / 認める組み合わせ
-ROLE_OF_BOARD = {"stamps3mini": "anchor", "stampfly": "tag"}
+# The only accepted (role, board) pairs / 認める (役割, 基板) の組
+PAIRS = (("anchor", "stamps3mini"), ("tag", "stampfly"), ("tag", "stamps3mini"))
 MAX_COORD_M = 10000.0
 MAX_DELAY_M = 100.0
 KEEP_BACKUPS = 30
@@ -60,11 +60,13 @@ def check_number(v, limit, name, allow_none):
 
 
 def check_addr(devices, mac, role, addr):
-    """IDs never collide / ID は重複させない"""
+    """Anchor IDs never collide; every tag is 0x0001.
+    アンカーの ID は重複させない。タグは全台 0x0001。"""
     v = parse_addr(addr)
     if role == "tag":
         if v != TAG_ADDR:
             raise RegistryError("タグの ID は 0x0001 に固定です")
+        return fmt_addr(v)  # the firmware fixes it / ファームに固定で書かれている
     elif not 0x0002 <= v <= 0xFFFE:
         raise RegistryError("アンカーの ID は 0x0002〜0xFFFE です（0x0001 はタグ用）")
     for other, d in devices.items():
@@ -89,10 +91,12 @@ def _validate(data):
     for mac, d in data["devices"].items():
         if normalize_mac(mac) != mac or d.get("mac") != mac:
             raise RegistryError("MAC アドレスの記録が不正です")
-        if ROLE_OF_BOARD.get(d.get("board")) != d.get("role"):
+        if (d.get("role"), d.get("board")) not in PAIRS:
             raise RegistryError("基板と役割の組み合わせが不正です")
         v = parse_addr(d.get("addr"))
-        if v in seen or (d["role"] == "tag") != (v == TAG_ADDR) or not 1 <= v <= 0xFFFE:
+        # Tags share 0x0001 / タグ同士は同じ ID
+        if (d["role"] == "anchor" and v in seen) or (d["role"] == "tag") != (v == TAG_ADDR) \
+                or not 1 <= v <= 0xFFFE:
             raise RegistryError("ID が重複しているか不正です")
         seen.add(v)
         for k in ("x", "y", "z"):

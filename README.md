@@ -5,7 +5,7 @@ UWB（Ultra-Wideband、超広帯域無線）で距離を測り、位置を計算
 
 ![4台以上のアンカーとの距離から、タグの位置を計算する](assets/overview.png)
 
-- **タグ**: 位置を測られる側。1 台
+- **タグ**: 位置を測られる側。同時に使うのは 1 台
 - **アンカー**: 置き場所の座標が分かっている固定局。4 台以上
 
 > M5Stack 公式のリポジトリではありません。個人が作っている非公式の実装です（[公式との違い](docs/REPOSITORY_GUIDE.md#position)）。
@@ -26,8 +26,9 @@ StampFly は、M5StampS3A を載せた小型のドローンです。**StampFly �
 | やりたいこと | 読むもの |
 |---|---|
 | **半田付けなしで始める**（Stamp-S3 Mini DIP + ケーブル 1 本） | [Stamp-S3 Mini DIP の手順](docs/STAMPS3_MINI_DIP.md) |
+| **ケースに入れた Mini DIP を、持ち運べるタグにする** | [タグとして使う手順](docs/STAMPS3_MINI_DIP.md#case-tag)（この構成での測位は未確認） |
 | **M5StampS3A で始める**（部品選びから測位まで） | [はじめての手順](docs/GETTING_STARTED.md) |
-| ID の割り振りと書き込みを画面で行う（Stamp-S3 Mini DIP と StampFly 用） | [機器管理ツール](tools/manager/README.md) |
+| ID の割り振りと書き込みを画面で行う（アンカーは Stamp-S3 Mini DIP、タグは Mini DIP か StampFly） | [機器管理ツール](tools/manager/README.md) |
 | ESP-IDF を入れずに書き込む（M5StampS3A 用だけ） | [ビルド済みファームウェア](docs/PREBUILT_BINARIES.md) |
 | **StampFly に載せる** | [変換基板](hardware/stampfly_uwb_adapter/README.md) → [載せる手順](docs/WIRING.md#adapter-mount) |
 | アンカーの置き方を知る | [アンカーの配置](docs/ANCHOR_PLACEMENT.md) |
@@ -53,7 +54,7 @@ StampFly は、M5StampS3A を載せた小型のドローンです。**StampFly �
 
 [![アンカーケースの外観と中身](hardware/anchor_case/images/anchor_case.png)](hardware/anchor_case/README.md)
 
-- Stamp-S3 Mini DIP と UWB モジュールを収め、三脚に付ける 3D プリント用のケース
+- Stamp-S3 Mini DIP と UWB モジュールを収め、三脚に付ける 3D プリント用のケース。持ち運ぶタグにも使える
 - 画面で回して見る: [台座](hardware/anchor_case/stl/anchor_case_base.stl) / [カバー](hardware/anchor_case/stl/anchor_case_cover.stl)
 - [印刷の設定・組み立て・STEP](hardware/anchor_case/README.md)（**印刷しての確認の記録はまだありません**）
 

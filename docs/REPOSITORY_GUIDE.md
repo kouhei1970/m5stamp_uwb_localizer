@@ -58,6 +58,7 @@ DS-TWR（Double-Sided Two-Way Ranging、両側二方向測距）です。ほか�
 （`S017-F` の FPC コネクタ → 変換基板 → BreakOut の 2.54mm ヘッダ）。
 ホストに Stamp-S3 Mini DIP を使う場合は、FPC ケーブルで直結する構成があります
 （2027-01-01 に、アンカー 4 台として測位まで確認）→ [`docs/STAMPS3_MINI_DIP.md`](STAMPS3_MINI_DIP.md)。
+この構成は[ケースに入れて持ち運ぶタグ](STAMPS3_MINI_DIP.md#case-tag)にもできます（測位は未確認）。
 
 無印 `S017` しか無い場合や変換基板が手元に無い場合は、1.27mm ピッチの
 キャステレーションホールへ直付けする代替経路もあります → [`docs/WIRING.md`](WIRING.md) §1。
@@ -210,7 +211,7 @@ m5stamp_uwb_localizer/
 │       └── survey/            自動測量の計算のホスト検証（`make test`、561件）
 │
 ├── hardware/
-│   ├── anchor_case/           アンカーケース（Stamp-S3 Mini DIP + S017-F 用）。STL・STEP・3MF
+│   ├── anchor_case/           アンカー・タグ兼用ケース（Stamp-S3 Mini DIP + S017-F 用）。STL・STEP・3MF
 │   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式、JLCPCB 発注用データ、3D モデル
 │
 ├── tools/

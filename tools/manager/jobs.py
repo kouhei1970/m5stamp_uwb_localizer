@@ -236,8 +236,9 @@ class Manager:
         mac = self._mac(body)
         role, board = body.get("role"), body.get("board")
         label = self._label(body.get("label", ""))
-        if not isinstance(board, str) or reg.ROLE_OF_BOARD.get(board) != role:
-            raise ApiError(400, "アンカーは Stamp-S3 Mini DIP、タグは StampFly だけを登録できます")
+        if (role, board) not in reg.PAIRS:
+            raise ApiError(400, "アンカーは Stamp-S3 Mini DIP、タグは Stamp-S3 Mini DIP か "
+                                "StampFly だけを登録できます")
         if body.get("confirm_board") is not True:
             raise ApiError(400, "基板の種類を確認してから登録してください")
         with self._exclusive():
@@ -477,7 +478,7 @@ class Manager:
         dev = self.registry.get(mac)
         if not dev:
             raise JobError("未登録の機器には esptool を使いません")
-        if reg.ROLE_OF_BOARD.get(dev["board"]) != dev["role"]:
+        if (dev["role"], dev["board"]) not in reg.PAIRS:
             raise JobError("基板と役割の組み合わせが不正です")
         return dev
 
@@ -671,7 +672,8 @@ class Manager:
                 self._check_console_board(info, dev)
             job.step("identify", "done", "今の中身: %s"
                      % (desc["project_name"] if desc else "判別できません"))
-            if dev["role"] == "tag" and not is_tag:
+            # Only a StampFly holds flight firmware / 飛行用ファームがあるのは StampFly だけ
+            if dev["board"] == "stampfly" and not is_tag:
                 job.step("backup", "running")
                 path = self._backup(job, dev)
                 job.step("backup", "done", "保存先: %s" % path)

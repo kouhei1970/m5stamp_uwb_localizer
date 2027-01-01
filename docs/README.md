@@ -98,7 +98,8 @@ PLAN.md  →  各仕様書  →  archive/REIMPL_PLAN.md / archive/CRITICAL_REVIE
 | 配線前に確認したい | [WIRING.md](WIRING.md) |
 | Stamp-S3 Mini DIP を使いたい | [STAMPS3_MINI_DIP.md](STAMPS3_MINI_DIP.md) |
 | StampFly に載せたい | [変換基板](../hardware/stampfly_uwb_adapter/README.md)、[WIRING.md §4.2](WIRING.md#adapter-mount)、[STAMPFLY_INTEGRATION.md](STAMPFLY_INTEGRATION.md)、[PLAN.md §1](PLAN.md) |
-| アンカーのケースを印刷したい | [アンカーケース](../hardware/anchor_case/README.md) |
+| ケースに入れた Mini DIP を持ち運べるタグにしたい | [STAMPS3_MINI_DIP.md §7.4](STAMPS3_MINI_DIP.md#case-tag) |
+| アンカー・タグ用のケースを印刷したい | [アンカーケース](../hardware/anchor_case/README.md) |
 | 機能・部品・フォルダ構成の一覧を見たい | [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) |
 | USB を外して無線でブラウザから見たい | [NET_DASHBOARD.md](NET_DASHBOARD.md) |
 | Wi-Fi が繋がらない（`reason=201`/`202` 等） | [NET_DASHBOARD.md §3](NET_DASHBOARD.md) の起動ログ・`reason` の表 |

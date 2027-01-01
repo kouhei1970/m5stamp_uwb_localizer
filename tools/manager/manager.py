@@ -22,6 +22,13 @@ import jobs    # noqa: E402
 import registry  # noqa: E402
 
 MAX_BODY = 64 * 1024
+# Device pictures: variant -> file. Only these fixed paths are served.
+# 機器の絵: 種類 -> ファイル名。この固定の 3 つだけを返す。
+PICTURE_DIR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "assets", "devices")
+PICTURES = {"/devices/%s.png" % v: name for v, name in (
+    ("anchor-stamps3mini", "anchor.png"),
+    ("tag-stamps3mini", "tag-stamps3mini.png"),
+    ("tag-stampfly", "tag-stampfly.png"))}
 POSTS = {
     "/api/device/probe": "probe", "/api/device/register": "register",
     "/api/device/update": "update", "/api/device/remove": "remove",
@@ -64,6 +71,12 @@ class Handler(BaseHTTPRequestHandler):
             if path in ("/", "/index.html"):
                 with open(os.path.join(HERE, "index.html"), "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
+            if path in PICTURES:
+                try:
+                    with open(os.path.join(self.server.pictures, PICTURES[path]), "rb") as f:
+                        return self._send(200, f.read(), "image/png")
+                except OSError:
+                    return self._send(404, {"error": "ありません"})
             if path == "/api/state":
                 return self._send(200, self.server.manager.state())
             if path == "/api/job":
@@ -112,6 +125,7 @@ def make_server(manager, port):
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
     server.manager = manager
+    server.pictures = PICTURE_DIR
     return server
 
 

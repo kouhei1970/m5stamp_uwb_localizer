@@ -2,7 +2,7 @@
 """Build firmware and collect the images.
 ファームをビルドしてイメージを作る。
 
-  python3 tools/manager/package.py [anchor-stamps3mini] [tag-stampfly]
+  python3 tools/manager/package.py [anchor-stamps3mini] [tag-stamps3mini] [tag-stampfly]
 """
 import json
 import os
@@ -19,6 +19,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 import images  # noqa: E402
 
 BUILD_DIRS = {"anchor-stamps3mini": ("anchor", "build_stamps3mini"),
+              "tag-stamps3mini": ("tag", "build_stamps3mini"),
               "tag-stampfly": ("tag", "build_manager_stampfly")}
 STAMPFLY_DEFAULTS = "CONFIG_UWB_TAG_BOARD_STAMPFLY=y\nCONFIG_UWB_TAG_METHOD_DS=y\n"
 # Fixed script; all arguments are positional / 引数はすべて位置引数で渡す
@@ -104,8 +105,8 @@ def build(variant, repo=REPO):
     env = dict(os.environ)
     for k in ("BUILD_DIR", "EXTRA_DEFAULTS", "SDKCONFIG", "SDKCONFIG_DEFAULTS"):
         env.pop(k, None)
-    if variant == "anchor-stamps3mini":
-        argv = [os.path.join(repo, "tools", "build_stamps3mini.sh"), "anchor", "build"]
+    if images.VARIANTS[variant][1] == "stamps3mini":
+        argv = [os.path.join(repo, "tools", "build_stamps3mini.sh"), app, "build"]
     else:
         os.makedirs(build_dir, exist_ok=True)
         defaults = os.path.join(build_dir, "manager.defaults")

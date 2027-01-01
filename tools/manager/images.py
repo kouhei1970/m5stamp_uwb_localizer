@@ -10,6 +10,7 @@ import struct
 # variant -> (role, board, app project name)
 VARIANTS = {
     "anchor-stamps3mini": ("anchor", "stamps3mini", "uwb_anchor"),
+    "tag-stamps3mini": ("tag", "stamps3mini", "uwb_tag"),
     "tag-stampfly": ("tag", "stampfly", "uwb_tag"),
 }
 NVS_START, NVS_END = 0x9000, 0xF000
