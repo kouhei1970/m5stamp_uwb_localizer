@@ -1311,6 +1311,27 @@ function updateViewBounds(state, box, now, axes){
 /* =====================================================================
  * 測位図 2D（canvas・全面グリッド） / 2D plan view (canvas, edge-to-edge grid)
  * ===================================================================== */
+/* 座標軸の矢印（2D・3D 共通）。(x0,y0)=原点、(x1,y1)=プラス側の先端 [画面 px]。
+ * 矢じりの先がプラスの向き。文字は背景色の縁取りを付け、格子や軌跡と重なっても読めるようにする
+ * axis arrow shared by the 2D and 3D views: the head marks the positive direction; the label gets a
+ * background-coloured halo so it stays readable over the grid and the trail */
+function drawAxisArrow(ctx, x0, y0, x1, y1, color, label, labelDy=0){
+  const dx=x1-x0, dy=y1-y0, len=Math.hypot(dx,dy); if(len<1) return; // 視線と平行で長さが無い / seen end-on
+  const ux=dx/len, uy=dy/len, head=Math.min(10, len*0.6), half=head*0.45;
+  ctx.save();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1-ux*head*0.7, y1-uy*head*0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-ux*head-uy*half, y1-uy*head+ux*half);
+  ctx.lineTo(x1-ux*head+uy*half, y1-uy*head-ux*half);
+  ctx.closePath(); ctx.fill();
+  ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const lx=x1+ux*12, ly=y1+uy*11+labelDy;
+  ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle=COL.surface; ctx.strokeText(label, lx, ly);
+  ctx.fillText(label, lx, ly);
+  ctx.restore();
+}
+
 function drawPlan2D(){
   const fc = fitCanvas(document.getElementById('plan2d')); if(!fc) return;
   const {ctx,w,h} = fc;
@@ -1412,6 +1433,14 @@ function drawPlan2D(){
     ctx.strokeStyle=COL.ink; ctx.globalAlpha=0.3; ctx.lineWidth=1.5; ctx.beginPath();
     mainTrail2D.forEach((p,i)=>{ const [x,y]=toPx(p.x,p.y); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
     ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // 座標軸（x赤/y緑、矢印の先がプラス）。原点が画面の外なら、左下に向きだけを示す
+  // axes (x red, y green, arrows point to +); if the origin is off-canvas, show just the directions bottom-left
+  {
+    const AX=46, [ox,oy]=toPx(0,0), [ex,ey]=toPx(1,0), [nx,ny]=toPx(0,1);
+    const inside = ox>=8 && ox<=w-8 && oy>=8 && oy<=h-8, bx = inside?ox:70, by = inside?oy:h-70;
+    for(const [tx,ty,col,lab] of [[ex,ey,COL.bad,'+x'],[nx,ny,COL.good,'+y']])
+      drawAxisArrow(ctx, bx, by, bx+(tx-ox)/scale*AX, by+(ty-oy)/scale*AX, col, lab);
   }
   for(const a of validAnchors){
     const [x,y] = toPx(a.p[0],a.p[1]);
@@ -1585,15 +1614,13 @@ function drawPlan3D(){
   drawFloorGrid3D(ctx, cam, cam.camPos, w, h, 5, 82, 80, gridBudget);
   ctx.globalAlpha=1;
 
-  // 座標軸 x赤/y緑/z青（原点=世界原点） / axis triad at the world origin (x red, y green, z blue)
-  const axLen = Math.max(0.3, Math.min(b.maxX-b.minX, b.maxY-b.minY, Math.max(0.6,b.maxZ-b.minZ))*0.18);
+  // 座標軸 x赤/y緑/z青（原点=世界原点。矢印の先がプラス） / axis triad at the world origin (x red, y green, z blue; arrows point to +)
+  const axLen = Math.max(0.3, Math.min(b.maxX-b.minX, b.maxY-b.minY, Math.max(0.6,b.maxZ-b.minZ))*0.22);
   const org = toScr([0,0,0]);
   if(org){
-    for(const [tip,col,lab] of [[[axLen,0,0],'--bad','x'], [[0,axLen,0],'--good','y'], [[0,0,axLen],'--accent','z']]){
-      const p = toScr(tip); if(!p) continue;
-      ctx.strokeStyle=COL[col.slice(2)]; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(org.x,org.y); ctx.lineTo(p.x,p.y); ctx.stroke();
-      ctx.fillStyle=COL[col.slice(2)]; ctx.font='10px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(lab, p.x+(p.x>org.x?7:-7), p.y+(p.y>org.y?7:-7));
+    for(const [tip,col,lab] of [[[axLen,0,0],COL.bad,'+x'], [[0,axLen,0],COL.good,'+y'], [[0,0,axLen],COL.accent,'+z']]){
+      // +x/+y の文字は少し下げ、原点に置いたアンカーの名前と重ねない / drop +x/+y below a label of an anchor at the origin
+      const p = toScr(tip); if(p) drawAxisArrow(ctx, org.x, org.y, p.x, p.y, col, lab, lab==='+z'?0:8);
     }
   }
 
