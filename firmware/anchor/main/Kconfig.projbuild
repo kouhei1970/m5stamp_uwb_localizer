@@ -4,8 +4,8 @@ menu "UWB Anchor Configuration"
         prompt "Target host board"
         default UWB_ANCHOR_BOARD_STAMPS3
         help
-            Select which host board's pin definitions (boards/stamps3.h at
-            the repo root) main.cpp uses to configure uwb::Qm33120. The
+            Select which host board's pin definitions (boards/stamps3.h or
+            boards/stamps3mini.h at the repo root) main.cpp uses to configure uwb::Qm33120. The
             standard anchor build is M5StampS3A on a StampS3 BreakOut with
             the UWB module attached through a 0.5mm 12P FPC to DIP adapter.
             StampFly is a tag-only configuration (docs/IRQ_POLICY.md) and is
@@ -13,6 +13,16 @@ menu "UWB Anchor Configuration"
 
         config UWB_ANCHOR_BOARD_STAMPS3
             bool "M5StampS3A (+ StampS3 BreakOut)"
+
+        config UWB_ANCHOR_BOARD_STAMPS3MINI
+            bool "Stamp-S3 Mini DIP (FPC direct)"
+            help
+                Stamp-S3 Mini DIP に UWB モジュールの FPC を直結する構成
+                (boards/stamps3mini.h)。コンソールは USB-Serial/JTAG が必須。
+                実機は probe のみ合格、測距は未確認。docs/STAMPS3_MINI_DIP.md 参照。
+                Stamp-S3 Mini DIP with the module's FPC plugged in
+                directly. Needs the USB-Serial/JTAG console. Only probe has
+                passed on hardware; ranging is unverified. See docs/STAMPS3_MINI_DIP.md.
 
     endchoice
 

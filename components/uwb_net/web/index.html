@@ -387,7 +387,7 @@ footer.footer{grid-column:1/-1;text-align:center;font-size:11px;color:var(--mute
     <div class="chart-grid">
       <div class="chart-tile"><h3>距離 d <code>meas.d</code> [m]</h3><svg id="cvDist" viewBox="0 0 480 170"></svg></div>
       <div class="chart-tile"><h3>成功率 <code>stats</code> [%]（太=瞬時 / 細=累積）</h3><svg id="cvRate" viewBox="0 0 480 170"></svg></div>
-      <div class="chart-tile"><h3>周期 <code>fix.cycle_ms</code>（薄帯=直近1秒の最大）</h3><svg id="cvCycle" viewBox="0 0 480 170"></svg></div>
+      <div class="chart-tile"><h3>周期 <code>fix.cycle_ms</code> [ms]（薄帯=直近1秒の最大）</h3><svg id="cvCycle" viewBox="0 0 480 170"></svg></div>
       <div class="chart-tile"><h3>位置 <code>lv3.p / fix.p</code> [m]（太=EKF / 細=通常解）</h3><svg id="cvPos" viewBox="0 0 480 170"></svg></div>
     </div>
   </section>
@@ -1063,7 +1063,7 @@ function renderRangingStats(){
 /* =====================================================================
  * チャート小群（SVG） / chart small multiples (SVG)
  * ===================================================================== */
-const CW = 480, CH = 170, CPL = 10, CPR = 64, CPY = 10;
+const CW = 480, CH = 170, CPL = 46, CPR = 64, CPY = 10;
 function chartPath(pts, key, mn, mx, now, windowMs){
   const r = (mx-mn)||1;
   let d='', started=false;
@@ -1078,8 +1078,31 @@ function chartPath(pts, key, mn, mx, now, windowMs){
   }
   return d;
 }
-function chartGridBg(){
-  let s=''; for(let i=1;i<4;i++){ const y=CPY+i*(CH-2*CPY)/4; s+=`<line x1="${CPL}" y1="${y}" x2="${CW-CPR}" y2="${y}" style="stroke:var(--line)"/>`; } return s;
+// 縦軸の目盛り: 1・2・5×10^n の切りのよい間隔で 3〜6 本ほど選ぶ。lo/hi は物理的にあり得ない値
+// （100% 超、負の周期）の目盛りを出さないための上下限。
+// y-axis ticks at round values (1, 2 or 5 x 10^n apart); lo/hi suppress impossible values (>100 %, negative period)
+function axisTicks(mn, mx, lo, hi){
+  const raw = (mx-mn)/4, e = Math.floor(Math.log10(raw)), base = Math.pow(10,e), m = raw/base;
+  const mult = m<1.5 ? 1 : m<3.5 ? 2 : m<7.5 ? 5 : 10, step = mult*base;
+  const digits = Math.max(0, -(e+(mult===10?1:0))), out = [];
+  for(let k=Math.ceil(mn/step-1e-9); k*step<=mx+step*1e-9; k++){
+    const v = k*step;
+    if(v<lo-step*1e-9 || v>hi+step*1e-9) continue;
+    out.push({v, text:(k===0?0:v).toFixed(digits)});
+  }
+  return out;
+}
+// 目盛り線と数値。データが無いときは仮の値域なので数値を出さない
+// grid lines with values; without data the range is only a placeholder, so no values are shown
+function chartGridBg(mn, mx, hasData, lo=-Infinity, hi=Infinity){
+  if(!hasData){
+    let s=''; for(let i=1;i<4;i++){ const y=CPY+i*(CH-2*CPY)/4; s+=`<line x1="${CPL}" y1="${y}" x2="${CW-CPR}" y2="${y}" style="stroke:var(--line)"/>`; } return s;
+  }
+  return axisTicks(mn,mx,lo,hi).map(t=>{
+    const y = CH-CPY-((t.v-mn)/((mx-mn)||1))*(CH-2*CPY);
+    return `<line x1="${CPL}" y1="${y.toFixed(1)}" x2="${CW-CPR}" y2="${y.toFixed(1)}" style="stroke:var(--line)"/>`+
+      `<text class="ytick" x="${CPL-5}" y="${(y+4).toFixed(1)}" font-size="11.5" font-family="var(--font-mono)" style="fill:var(--ink-2)" text-anchor="end">${t.text}</text>`;
+  }).join('');
 }
 function endLabelDot(pts, key, mn, mx, text, colorVar){
   let last=null; for(const p of pts) if(typeof (key?p[key]:p)==='number') last = key?p[key]:p;
@@ -1100,8 +1123,9 @@ function rangeOf(arrs, keys){
     if(p.t<now-windowMs) continue;
     for(const k of keys){ const v=k?p[k]:p; if(typeof v==='number'){ if(v<mn)mn=v; if(v>mx)mx=v; } }
   }
-  if(mn===Infinity){ mn=0; mx=1; }
-  const pad=(mx-mn)*0.18||0.1; return [mn-pad, mx+pad];
+  const hasData = mn!==Infinity;
+  if(!hasData){ mn=0; mx=1; }
+  const pad=(mx-mn)*0.18||0.1; return [mn-pad, mx+pad, hasData];
 }
 // クロスヘア+ツールチップ配線（距離・位置チャート用）/ wire up the crosshair+tooltip overlay (distance & position charts)
 function wireCrosshair(svg, buildRows){
@@ -1134,8 +1158,8 @@ function drawDistChart(){
   const now = nowMs(), windowMs = 60000;
   const keys = Array.from(distSeries.keys());
   const arrsForRange = keys.map(k=>({pts:distSeries.get(k), windowMs, now}));
-  const [mn,mx] = rangeOf(arrsForRange, ['d']); // 距離 d の値域（[null] だと点そのものを数値扱いできず 0〜1 m に固定され、線が描画域の外に出ていた）/ range of d (a [null] key never matched a number, so the axis stuck at 0–1 m and the lines fell outside)
-  let html = chartGridBg();
+  const [mn,mx,hasData] = rangeOf(arrsForRange, ['d']); // 距離 d の値域（[null] だと点そのものを数値扱いできず 0〜1 m に固定され、線が描画域の外に出ていた）/ range of d (a [null] key never matched a number, so the axis stuck at 0–1 m and the lines fell outside)
+  let html = chartGridBg(mn,mx,hasData);
   for(const k of keys) html += `<path d="${chartPath(distSeries.get(k),'d',mn,mx,now,windowMs)}" fill="none" style="stroke:var(${getColorVar(k)})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const k of keys) html += endLabelDot(distSeries.get(k),'d',mn,mx, k.slice(-4), getColorVar(k));
   html += overlayMarkup();
@@ -1152,9 +1176,9 @@ function drawDistChart(){
 }
 function drawRateChart(){
   const now = nowMs(), windowMs = 60000;
-  const [mn,mx] = rangeOf([{pts:rateAggSeries, windowMs, now}], ['inst','cum']);
+  const [mn,mx,hasData] = rangeOf([{pts:rateAggSeries, windowMs, now}], ['inst','cum']);
   const svg = document.getElementById('cvRate');
-  let html = chartGridBg();
+  let html = chartGridBg(mn,mx,hasData, 0, 100);
   html += `<path d="${chartPath(rateAggSeries,'cum',mn,mx,now,windowMs)}" fill="none" style="stroke:var(--accent);opacity:.55" stroke-width="1.2"/>`;
   html += `<path d="${chartPath(rateAggSeries,'inst',mn,mx,now,windowMs)}" fill="none" style="stroke:var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   html += endLabelText(rateAggSeries,'inst',mn,mx,'瞬時 '+((()=>{ for(let i=rateAggSeries.length-1;i>=0;i--) if(rateAggSeries[i].inst!=null) return rateAggSeries[i].inst.toFixed(1); return '—'; })())+'%', '--accent');
@@ -1162,10 +1186,10 @@ function drawRateChart(){
 }
 function drawCycleChart(){
   const now = nowMs(), windowMs = 60000;
-  const [mn,mx] = rangeOf([{pts:cycleSeries, windowMs, now}], ['band','val']);
+  const [mn,mx,hasData] = rangeOf([{pts:cycleSeries, windowMs, now}], ['band','val']);
   const svg = document.getElementById('cvCycle');
   const pts = cycleSeries.filter(p=>p.t>=now-windowMs);
-  let html = chartGridBg();
+  let html = chartGridBg(mn,mx,hasData, 0);
   if(pts.length){
     const bandPath = chartPath(pts,'band',mn,mx,now,windowMs);
     const areaPath = bandPath + ` L ${CW-CPR},${CH-CPY} L ${CPL},${CH-CPY} Z`;
@@ -1183,9 +1207,9 @@ function drawPosChart(){
   if(!ptsEkf.length && !ptsNls.length){ svg.innerHTML=''; return; }
   const hasZ = !!(fixLatest && fixLatest.mode==='3d') && (ptsNls.some(p=>typeof p.z==='number') || ptsEkf.some(p=>typeof p.z==='number'));
   const keys = hasZ ? ['x','y','z'] : ['x','y'];
-  const [mn,mx] = rangeOf([{pts:ptsEkf,windowMs,now},{pts:ptsNls,windowMs,now}], keys);
+  const [mn,mx,hasData] = rangeOf([{pts:ptsEkf,windowMs,now},{pts:ptsNls,windowMs,now}], keys);
   const cols = {x:'--accent', y:'--good', z:'--warn'};
-  let html = chartGridBg();
+  let html = chartGridBg(mn,mx,hasData);
   for(const k of keys) html += `<path d="${chartPath(ptsNls,k,mn,mx,now,windowMs)}" fill="none" style="stroke:var(${cols[k]});opacity:.45" stroke-width="1"/>`;
   for(const k of keys) html += `<path d="${chartPath(ptsEkf,k,mn,mx,now,windowMs)}" fill="none" style="stroke:var(${cols[k]})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const k of keys){

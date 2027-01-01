@@ -63,6 +63,27 @@ IRQ を受信待ちの起床信号として使う設定
 
 ---
 
+## Stamp-S3 Mini DIP 用（Releases には未添付）
+
+CI（GitHub Actions。push などのたびに自動でビルドする仕組み）には、次の 5 つの構成があります。
+**Releases の zip にはまだ含まれません。実機では `probe` だけ合格しており、測距・測位は未確認です。**
+手元で `tools/build_stamps3mini.sh` を使ってビルドする手順は
+[`STAMPS3_MINI_DIP.md`](STAMPS3_MINI_DIP.md) にあります。
+
+| 構成名 | 用途 |
+|---|---|
+| `probe-stamps3mini` | SPI の疎通確認 |
+| `twr-tag-ds-stamps3mini` | 1 対 1 測距のタグ役（DS-TWR） |
+| `twr-anchor-ds-stamps3mini` | 1 対 1 測距のアンカー役（DS-TWR） |
+| `tag-stamps3mini-ds` | 測位のタグ |
+| `anchor-stamps3mini-ds` | 測位のアンカー |
+
+> **M5StampS3A 用（`*-stamps3*` のうち `mini` が付かないもの）を Stamp-S3 Mini DIP に書き込まないでください。
+> 逆も同様です。** G21 は M5StampS3A では LED への出力、Stamp-S3 Mini DIP では UWB の IRQ 入力の線で、
+> 取り違えると、ホストとモジュールの両方が同じ線を駆動します。
+
+---
+
 ## 取得方法
 
 Release の2つの zip は、タグ（`v*`）を打つたびに GitHub Actions がビルドして

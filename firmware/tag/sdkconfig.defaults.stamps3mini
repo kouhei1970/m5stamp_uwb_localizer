@@ -1,0 +1,12 @@
+# Stamp-S3 Mini DIP 用の追加設定。tools/build_stamps3mini.sh が
+# sdkconfig.defaults の後に読み込ませる（ESP-IDF が自動で読むのは
+# sdkconfig.defaults.<target> だけで、このファイル名は自動では読まれない）。
+# Extra settings for the Stamp-S3 Mini DIP, loaded after sdkconfig.defaults
+# by tools/build_stamps3mini.sh. ESP-IDF only auto-appends
+# sdkconfig.defaults.<target>, so other builds never pick this file up.
+CONFIG_UWB_TAG_BOARD_STAMPS3MINI=y
+# G43/G44 (UART0) は UWB の CS/SCK に使うので、コンソールは USB-Serial/JTAG
+# G43/G44 (UART0) are the UWB CS/SCK, so the console must be USB-Serial/JTAG
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# ESP32-S3-PICO-1-N8R8 (PSRAM は使わない / PSRAM is not used)
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y

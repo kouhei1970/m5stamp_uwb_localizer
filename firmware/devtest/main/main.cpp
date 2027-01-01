@@ -28,6 +28,12 @@
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPFLY_UWB_PORT_CONFIG
 #define BOARD_NAME            "StampFly"
 #define BOARD_STATUS_LED_GPIO BOARD_STAMPFLY_STATUS_LED_GPIO
+#elif CONFIG_UWB_DEVTEST_BOARD_STAMPS3MINI
+#include "boards/stamps3mini.h"
+#define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3MINI_UWB_PORT_CONFIG
+#define BOARD_NAME            "Stamp-S3 Mini DIP"
+#define BOARD_STATUS_LED_GPIO BOARD_STAMPS3MINI_STATUS_LED_GPIO
+#define BOARD_STATUS_LED_KIND BOARD_STAMPS3MINI_STATUS_LED_KIND
 #else
 #include "boards/stamps3.h"
 #define BOARD_UWB_PORT_CONFIG BOARD_STAMPS3_UWB_PORT_CONFIG
@@ -145,16 +151,23 @@ static void runSender(uwb::Qm33120& uwb)
 extern "C" void app_main(void)
 {
 #ifdef BOARD_STATUS_LED_GPIO
-/* Heartbeat colour tells the role apart once the boards are placed and no
- * serial monitor is attached: TAG = green, ANCHOR = red (components/
- * uwb_status_led). Both boards this firmware supports (M5StampS3A,
- * StampFly) define BOARD_STATUS_LED_GPIO, so the heartbeat always compiles
- * in.
- * 設置後にシリアルを繋がない状態でも役割が分かるよう、ハートビートの色で
- * タグ(緑)とアンカー(赤)を見分ける。本ファームが対応する両ボード
- * (M5StampS3A・StampFly)とも BOARD_STATUS_LED_GPIO を定義しているため、
- * ハートビートは常にコンパイルされる。 */
+/* Heartbeat for a board with no serial monitor attached. devtest passes no
+ * role (UWB_STATUS_LED_ROLE_NONE): amber on a WS2812, the "no role" blink
+ * pattern on a single-colour LED (components/uwb_status_led). Every board
+ * this firmware supports (M5StampS3A, StampFly, Stamp-S3 Mini DIP) defines
+ * BOARD_STATUS_LED_GPIO, so the heartbeat always compiles in.
+ * シリアルを繋がない状態でも動作中と分かるようにするハートビート。devtest は
+ * 役割を指定しないので、WS2812 では琥珀色、単色 LED では役割なしの点滅
+ * パターンになる。対応する全ボードが BOARD_STATUS_LED_GPIO を定義している
+ * ため、常にコンパイルされる。 */
+#ifdef BOARD_STATUS_LED_KIND
+    /* single-colour LED board (Stamp-S3 Mini DIP): blink pattern instead of
+     * colour / 単色 LED のボード (Stamp-S3 Mini DIP): 色の代わりに点滅パターン */
+    (void)uwb_status_led_start_role_heartbeat_ex(BOARD_STATUS_LED_GPIO, BOARD_STATUS_LED_KIND,
+                                                 UWB_STATUS_LED_ROLE_NONE);
+#else
     (void)uwb_status_led_start_role_heartbeat(BOARD_STATUS_LED_GPIO, UWB_STATUS_LED_ROLE_NONE);
+#endif
 #endif
     ESP_LOGI(TAG, "Phase 2 Step 1 uwb_qm33120 devtest, board=%s role=%s", BOARD_NAME, ROLE_NAME);
 
