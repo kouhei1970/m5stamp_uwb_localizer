@@ -88,6 +88,9 @@
 
 <a href="hardware/anchor_case/README.md"><img src="hardware/anchor_case/images/anchor_case.png" width="600" alt="3Dモデルの図。アンカーケースの外観と中身"></a>
 
+<p><img src="hardware/anchor_case/images/anchor_case_photo.jpg" width="240" alt="実物の写真。白いカバーと黄色の台座のアンカーが三脚の上に立ち、A3 と番号 0x0004 を書いた青いラベルが貼ってある">
+<br><sub>印刷して組み立てた実物（写真の傾きを直し、背景をぼかしています）</sub></p>
+
 基板を収めて三脚に付けるケースです。持ち運ぶタグにも使えます。4 台を作って使っています（2027 年 1 月）。初めて作るときは、まず 1 台分で試してください。
 [印刷と組み立て](hardware/anchor_case/README.md) ・
 画面で回して見る: [台座](hardware/anchor_case/stl/anchor_case_base.stl) / [カバー](hardware/anchor_case/stl/anchor_case_cover.stl)
