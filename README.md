@@ -88,7 +88,7 @@
 
 <a href="hardware/anchor_case/README.md"><img src="hardware/anchor_case/images/anchor_case.png" width="600" alt="3Dモデルの図。アンカーケースの外観と中身"></a>
 
-基板を収めて三脚に付けるケースです。持ち運ぶタグにも使えます。**印刷して組み立てた記録はまだありません。** まず 1 台分で試してください。
+基板を収めて三脚に付けるケースです。持ち運ぶタグにも使えます。4 台を作って使っています（2027 年 1 月）。初めて作るときは、まず 1 台分で試してください。
 [印刷と組み立て](hardware/anchor_case/README.md) ・
 画面で回して見る: [台座](hardware/anchor_case/stl/anchor_case_base.stl) / [カバー](hardware/anchor_case/stl/anchor_case_cover.stl)
 
