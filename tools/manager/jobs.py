@@ -657,6 +657,18 @@ class Manager:
         else:
             job.step("identify", "running")
             is_tag, desc = self._identify_app(job, dev)
+            if dev["board"] == "stampfly" and not dev.get("firmware") \
+                    and desc and desc["project_name"] in APP_OF_ROLE.values():
+                # Our own firmware can tell its board name; the chip package
+                # alone cannot tell a StampFly from a plain M5StampS3A
+                # チップの種類だけでは素の M5StampS3A と区別できないので基板名を確かめる
+                if not self._wait_info(mac, 30):
+                    raise JobError("基板の名前を確認できません。USB を抜き差ししてやり直してください")
+                with self._console(mac) as con:
+                    info = self._read_info(con)
+                if info["board"] is None:
+                    raise JobError("基板の名前を確認できません。USB を抜き差ししてやり直してください")
+                self._check_console_board(info, dev)
             job.step("identify", "done", "今の中身: %s"
                      % (desc["project_name"] if desc else "判別できません"))
             if dev["role"] == "tag" and not is_tag:

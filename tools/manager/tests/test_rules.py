@@ -343,6 +343,21 @@ class Rule7Verify(Case):
                        wifi={"ssid": "lab", "password": "abcdefgh"})
         self.assertIn("Wi-Fi", job["error"])
 
+    def test_plain_stamps3a_is_not_a_stampfly(self):
+        """Same chip package, so the board name must stop it"""
+        for project in ("uwb_tag", "uwb_anchor"):
+            with self.subTest(project):
+                self.setUp()
+                self.fake._install(self.fake.device(FLY), project, "M5StampS3A", "v0.2.4")
+                self.reg(FLY)
+                self.bad("setup", FLY, flash=True)
+                self.assertEqual(self.writes(), [])
+
+    def test_stampfly_already_running_our_tag(self):
+        self.fake._install(self.fake.device(FLY), "uwb_tag", "StampFly", "v0.2.4")
+        self.reg(FLY)
+        self.ok("setup", FLY, flash=True)
+
     def test_flight_firmware_gets_no_input(self):
         """Nothing is typed before our own firmware is written"""
         self.reg(FLY)

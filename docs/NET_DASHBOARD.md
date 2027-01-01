@@ -177,6 +177,7 @@ USB シリアルコンソール・TCP コンソール（§5.1）・ブラウザ�
 uwb-tag> wifi
 mode         : sta (NVS 設定: auto)
 ssid         : lab-wifi-example
+saved ssid   : lab-wifi-example
 password     : (set)
 state        : connected
 ip           : 192.168.2.50

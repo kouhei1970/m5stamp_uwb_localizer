@@ -22,6 +22,8 @@ Mac で動かし、ブラウザで操作する。対象は **アンカー = Stam
    コンソールの `info` の board が対象外の名前なら登録も拒否する。
 5. **StampFly に初めて書く前に、フラッシュ全体（8 MB）を保存する。** 今入っているのが本リポジトリの `uwb_tag` と確認できない限り、
    保存が成功しサイズと sha256 を記録するまで書かない。保存したものは同じ MAC の機器にだけ書き戻せる。
+   飛行用ファームのコンソールには何も送らない。今の中身が本リポジトリのファームと分かったときだけ、コンソールで基板名を確かめる
+   （QFN56 のチップだけでは素の M5StampS3A と区別できないため）。飛行用ファームが入った素の M5StampS3A は見分けられない。
 6. **ID は重複させない。** アンカーは 0x0002〜0xFFFE、0x0001 はタグ用。重複は台帳への登録時に拒否する。
 7. **「完了」は読み戻しで判定する。** 保存 → 再起動 → コンソールから読み戻し → 台帳と一致、で初めて verified。
    途中で失敗したら verified を外し、失敗した段と理由を表示する。推測で成功にしない。
@@ -72,7 +74,7 @@ x/y/z は null を許す（未測量）。**座標が null の enabled アンカ
 - `POST /api/device/update {mac,label?,addr?,x?,y?,z?,delay_m?,enabled?}`（addr を変えたら verified を外す）
 - `POST /api/device/remove {mac}`（台帳だけ。バックアップのファイルは消さない）
 - `POST /api/job/setup {mac,flash:bool,wifi?:{ssid,password}}` → 書き込み（flash 時）→ 設定 → 照合
-- `POST /api/job/verify {mac}` → 読み戻しと照合だけ。機器の設定は変えない
+- `POST /api/job/verify {mac}` → 機器を再起動してから読み戻して照合する（保存されていない値を合格にしないため）。設定は変えない
 - `POST /api/job/sync_table {mac}` → タグにアンカー表を書いて照合
 - `POST /api/job/restore {mac}` → 保存したフラッシュを StampFly に書き戻す
 - `POST /api/job/build {variants:[…]}` → package.py を実行
@@ -91,7 +93,7 @@ Job: `{"id","kind","mac","state":"running|waiting_user|done|failed|cancelled","s
    StampFly とアンカーで電池を付けている場合は電池も外すよう促す。制限時間 10 分
 6. `configure` anchor: `addr set` → `save` →（wifi 指定時）`wifi set`。tag: アンカー表（座標が揃っている場合だけ。揃っていなければ skipped と理由）
 7. `reboot` コンソールの `reboot`。30 秒以内に応答が戻らなければ抜き差しを促して待つ
-8. `verify` `info` の board・addr、（wifi 指定時）`wifi` の ssid、tag は `anchor list` を台帳と照合
+8. `verify` `info` の board・addr、（wifi 指定時）`wifi` の saved ssid（接続できているかは結果に添えるだけで、合否には使わない）、tag は `anchor list` を台帳と照合
 
 flash=false のときは 2〜5 を skipped にする。
 
