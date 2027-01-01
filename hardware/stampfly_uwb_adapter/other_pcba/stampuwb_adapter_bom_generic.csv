@@ -1,0 +1,7 @@
+Item,Designator,Qty per board,Populate,Manufacturer,Manufacturer Part Number,Value,Package,Side,LCSC Part #,Notes
+1,C1,1,Yes,Samsung Electro-Mechanics,CL21A226MAQNNNE,22uF 25V X5R 20%,0805 (2012 metric),Top,C45783,Equivalent 22uF 0805 X5R/X7R 10V or higher is acceptable
+2,C2,1,Yes,Samsung Electro-Mechanics,CL05B104KO5NNNC,100nF 16V X7R 10%,0402 (1005 metric),Top,C1525,Equivalent 100nF 0402 X7R 10V or higher is acceptable
+3,J2,1,Yes,HDGC,0.5K-AS-12PWB,"FFC/FPC connector, 12 pos, 0.5mm pitch, TOP contact, slide lock","SMD right angle, height 2.0mm",Top,C2911755,Do not substitute. Cable opening must face the LEFT board edge (x=0). Pin 1 is next to the silkscreen 1
+4,R1,1,Yes,UNI-ROYAL,0402WGF1001TCE,1k ohm 1%,0402 (1005 metric),Top,C11702,Do not omit. Limits current if the FFC is inserted backwards. Equivalent 1k 0402 is acceptable
+5,U1,1,No (DNP),M5Stack,S017,Stamp UWB module (QM33120W),11.5 x 12.0mm castellated module,Top,,Hand soldered by the user after delivery. Do not place and do not apply solder paste
+6,JP1,1,No (DNP),,,Solder jumper (open),PCB pads only,Top,,Leave open. Do not apply solder
