@@ -11,7 +11,7 @@ python3 tools/manager/manager.py                  # 画面が開く。終了は 
 python3 tools/manager/manager.py --fake           # 練習モード（実物には書き込まない）
 ```
 
-書き込み用のファームは、画面の「ビルドし直す」で作ります（ESP-IDF v5.5.2 が必要）。
+書き込み用のファームは、「ファーム」の画面の「作り直す」で作ります（ESP-IDF v5.5.2 が必要）。
 
 ## 使い方
 
