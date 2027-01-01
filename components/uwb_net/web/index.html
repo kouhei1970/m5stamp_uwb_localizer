@@ -2045,7 +2045,7 @@ document.getElementById('statWinSeg').addEventListener('click', e=>{
 function startDemo(){
   const anchors = [ {id:'A0002',p:[0,0,1.2]}, {id:'A0003',p:[5,0,1.6]}, {id:'A0004',p:[5,4,0.2]}, {id:'A0005',p:[0,4,1.2]} ];
   const dist3 = (a,b)=>Math.hypot(a[0]-b[0], a[1]-b[1], (a[2]||0)-(b[2]||0));
-  const feed = o=>{ if(replayMode) return; handleLine(JSON.stringify(o)); };
+  const feed = o=>{ if(replayMode) return; curLines++; handleLine(JSON.stringify(o)); };
   const t0 = performance.now();
   let seq = 0;
   let ekfP = null;
