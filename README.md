@@ -71,6 +71,8 @@
 | M5StampS3A で組む（はんだ付けあり） | [はじめての手順](docs/GETTING_STARTED.md) |
 | ESP-IDF を入れずに書き込む（M5StampS3A だけ） | [ビルド済みファームウェア](docs/PREBUILT_BINARIES.md) |
 | ケースを印刷する・変換基板を注文する | [作る・注文する](hardware/README.md) |
+| ケースに入れた Stamp-S3 Mini DIP を、持ち運べるタグにする | [タグとして使う手順](docs/STAMPS3_MINI_DIP.md#case-tag)（**この構成での測位は未確認**） |
+| 番号（ID）の割り振りと書き込みを、画面で行う | [機器管理ツール](tools/manager/README.md)（Mac 用） |
 | StampFly に載せる | [変換基板](hardware/stampfly_uwb_adapter/README.md) → [載せる手順](docs/WIRING.md#adapter-mount) |
 | アンカーの置き場所を決める | [アンカーの配置](docs/ANCHOR_PLACEMENT.md) |
 | 画面の見方を知る | [Wi-Fi ダッシュボード](docs/NET_DASHBOARD.md) |
@@ -86,7 +88,7 @@
 
 <a href="hardware/anchor_case/README.md"><img src="hardware/anchor_case/images/anchor_case.png" width="600" alt="3Dモデルの図。アンカーケースの外観と中身"></a>
 
-基板を収めて三脚に付けるケースです。**印刷して組み立てた記録はまだありません。** まず 1 台分で試してください。
+基板を収めて三脚に付けるケースです。持ち運ぶタグにも使えます。4 台を作って使っています（2027 年 1 月）。初めて作るときは、まず 1 台分で試してください。
 [印刷と組み立て](hardware/anchor_case/README.md) ・
 画面で回して見る: [台座](hardware/anchor_case/stl/anchor_case_base.stl) / [カバー](hardware/anchor_case/stl/anchor_case_cover.stl)
 

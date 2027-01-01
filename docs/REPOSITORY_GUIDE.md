@@ -53,7 +53,7 @@ DS-TWR（Double-Sided Two-Way Ranging、両側二方向測距）です。ほか�
 | 3D プリントのケース | [ある](../hardware/anchor_case/README.md) | 入らない |
 | ビルド済みファームウェア | まだ配っていない | [ある](PREBUILT_BINARIES.md) |
 | アンカーとして | 測位まで確認（2027-01-01） | 測位まで確認（2026-09） |
-| タグとして | 距離の測定まで確認。**測位は未確認** | 測位まで確認（2026-09、StampFly でも 2027-01-01） |
+| タグとして | 距離の測定まで確認。**測位は未確認**（[ケースに入れて使う手順](STAMPS3_MINI_DIP.md#case-tag)） | 測位まで確認（2026-09、StampFly でも 2027-01-01） |
 | 手順 | [Stamp-S3 Mini DIP の手順](STAMPS3_MINI_DIP.md) | [はじめての手順](GETTING_STARTED.md) |
 
 StampFly に載せるときは M5StampS3A（StampFly に付いているもの）と[変換基板](../hardware/stampfly_uwb_adapter/README.md)を使います。
@@ -235,13 +235,14 @@ m5stamp_uwb_localizer/
 │
 ├── hardware/
 │   ├── README.md              ★ 作る・注文する（ケースの印刷と変換基板の注文の入口）
-│   ├── anchor_case/           アンカーケース（Stamp-S3 Mini DIP + S017-F 用）。STL・STEP・3MF
+│   ├── anchor_case/           アンカー・タグ兼用ケース（Stamp-S3 Mini DIP + S017-F 用）。STL・STEP・3MF
 │   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式、発注用データと手順（ORDERING.md）、3D モデル
 │
 ├── tools/
 │   ├── README.md            ベンチとスクリプトの置き場（テストは tests/ 側）
 │   ├── bench_loc/           測位ソルバのマイクロベンチマーク（`make bench`）
 │   ├── docs_check/          文書とコードの整合チェック（リンク切れ・削除済み文書への言及・Kconfig参照等。`python3 tools/docs_check/verify_docs.py`。CI から実行）
+│   ├── manager/             機器管理ツール（ID・書き込み・アンカーの位置をブラウザの画面で扱う）
 │   └── serial/              シリアルログ採取・集計スクリプト（capture / capture_reenum / twr_stats）
 │
 └── third_party/             上流リポジトリの参照クローン（gitignore 済み・ビルド対象外）

@@ -5,6 +5,7 @@
 | あなたは | 最初に読む | 次に読む |
 |---|---|---|
 | **はんだ付けなしで試したい** | [Stamp-S3 Mini DIP の手順](STAMPS3_MINI_DIP.md) | [アンカーの配置](ANCHOR_PLACEMENT.md) |
+| **ケースに入れた Mini DIP を、持ち運べるタグにしたい** | [タグとして使う手順](STAMPS3_MINI_DIP.md#case-tag) | [ケース](../hardware/anchor_case/README.md#as-tag) |
 | **M5StampS3A で組みたい** | [はじめての手順](GETTING_STARTED.md) | [アンカーの配置](ANCHOR_PLACEMENT.md) |
 | **部品はまだない。どんな物か見たい** | [画面をデモで動かす](NET_DASHBOARD.md#demo) | [UWB 入門](UWB_PRIMER.md) |
 | **StampFly に載せたい** | [変換基板](../hardware/stampfly_uwb_adapter/README.md) | [載せる手順](WIRING.md#adapter-mount) |
@@ -43,6 +44,7 @@
 | [WIRING.md](WIRING.md) | 配線。4 つのつなぎ方、ピン対応、StampFly への載せ方 |
 | [ANCHOR_PLACEMENT.md](ANCHOR_PLACEMENT.md) | アンカーの置き方。高さをそろえてはいけない理由 |
 | [NET_DASHBOARD.md](NET_DASHBOARD.md) | ブラウザの画面と、無線でのコマンド操作 |
+| [機器管理ツール](../tools/manager/README.md) | ID の割り振り、書き込み、アンカーの位置の登録をブラウザの画面で行う（Mac 用） |
 | [作る・注文する](../hardware/README.md) | [ケースの印刷](../hardware/anchor_case/README.md)と、[変換基板の注文](../hardware/stampfly_uwb_adapter/ORDERING.md) |
 
 ### しくみを知る

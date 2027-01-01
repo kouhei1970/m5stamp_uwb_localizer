@@ -674,14 +674,19 @@ int cmdWifiStatus()
 
     uint8_t modeRawCopy = kModeAuto;
     bool havePass          = false;
+    char savedSsid[sizeof(g_savedSsid)] = "";
     if (lock()) {
         modeRawCopy = g_savedModeRaw;
         havePass      = (g_savedPass[0] != '\0');
+        std::snprintf(savedSsid, sizeof(savedSsid), "%s", g_savedSsid);
         unlock();
     }
 
     std::printf("mode         : %s (NVS 設定: %s)\n", st.mode, modeRawName(modeRawCopy));
     std::printf("ssid         : %s\n", (st.ssid[0] != '\0') ? st.ssid : "(none)");
+    // NVS に保存した接続先。親機動作中は上の ssid が自機の名前になるため別に出す
+    // Saved network; in AP mode the ssid line above is this device's own name
+    std::printf("saved ssid   : %s\n", (savedSsid[0] != '\0') ? savedSsid : "(none)");
     // Wi-Fi パスワード自体は絶対に表示しない (scratchpad/NET_SPEC.md §3)。
     std::printf("password     : %s\n", havePass ? "(set)" : "(none)");
     std::printf("state        : %s\n", st.connected ? "connected" : "connecting/disconnected");

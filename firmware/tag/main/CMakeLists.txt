@@ -44,6 +44,9 @@ idf_component_register(
         uwb_survey
         # シリアルコンソール（linenoise + argtable3）。上のコメント参照。
         console
+        # info の fw 行で使う esp_app_desc.h
+        # esp_app_desc.h for the "fw" line of info
+        esp_app_format
         # Wi-Fi + ブラウザダッシュボード + 無線コンソール（scratchpad/NET_SPEC.md）。
         uwb_net
         # IP_EVENT/IP_EVENT_STA_GOT_IP + esp_event_handler_register()。

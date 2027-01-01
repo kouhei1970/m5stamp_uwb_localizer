@@ -36,6 +36,10 @@ jobs:
       - name: host tests (tests/host/*)
         run: make -C tests test strict float
 
+      # 機器管理ツール（実機なし。偽物の機器で安全条件を確かめる）
+      - name: fleet manager tests (tools/manager)
+        run: python3 -m unittest discover -s tools/manager/tests
+
       # 文書とコードの整合チェック。同じ表を複数の文書に置いた結果、訂正が
       # 片方だけに入って食い違う事故（docs/HANDOFF.md の D-2）を機械的に防ぐ。
       # リンク切れ・削除済み文書への参照・パッド↔FPC 対応表の重複・

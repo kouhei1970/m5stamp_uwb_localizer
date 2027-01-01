@@ -66,8 +66,10 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "esp_app_desc.h"
 #include "esp_console.h"
 #include "esp_log.h"
+#include "esp_mac.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -1384,6 +1386,18 @@ int cmdInfo(int argc, char** argv)
 
     std::printf("=== uwb_tag ===\n");
     std::printf("  board        : %s\n", g_info.boardName);
+    // eFuse の基本 MAC (esptool / USB シリアル番号と同じ値)
+    // Base MAC from eFuse (same value as esptool and the USB serial number)
+    uint8_t mac[6]         = {};
+    const esp_err_t macErr = esp_efuse_mac_get_default(mac);
+    if (macErr == ESP_OK) {
+        std::printf("  mac          : %02X:%02X:%02X:%02X:%02X:%02X\n", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    } else {
+        std::printf("  mac          : (error: %s)\n", esp_err_to_name(macErr));
+    }
+    // アプリのバージョン文字列 / application version string
+    const esp_app_desc_t* app = esp_app_get_description();
+    std::printf("  fw           : %s\n", (app != nullptr && app->version[0] != '\0') ? app->version : "(unknown)");
     std::printf("  method       : %s\n", g_info.methodName);
     std::printf("  device id    : 0x%08lX  chip: %s\n", static_cast<unsigned long>(g_info.deviceId),
                 g_info.chipName);
