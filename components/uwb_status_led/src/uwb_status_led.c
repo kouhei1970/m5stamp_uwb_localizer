@@ -60,8 +60,35 @@ static volatile uint32_t s_on_ms = 250, s_off_ms = 250;
 
 /* --- WS2812 backend / WS2812 バックエンド -------------------------------- */
 
+/* The StampS3A powers its RGB LED through a load switch (AW35122) whose enable
+ * pin is GPIO38; without this the LED stays dark. GPIO38 goes nowhere else on
+ * that module, and the UWB module is powered upstream of the switch.
+ * StampS3A の RGB LED の電源は、GPIO38 で入り切りするロードスイッチ (AW35122)
+ * を通る。High にしないと LED は点かない。GPIO38 は他に配線されておらず、
+ * UWB モジュールの電源はこのスイッチの手前なので影響しない。 */
+#define STAMPS3A_LED_POWER_GPIO 38
+
+static esp_err_t stamps3a_led_power_on(void)
+{
+    esp_err_t err = gpio_reset_pin(STAMPS3A_LED_POWER_GPIO);
+    if (err == ESP_OK) {
+        err = gpio_set_level(STAMPS3A_LED_POWER_GPIO, 1);
+    }
+    if (err == ESP_OK) {
+        err = gpio_set_direction(STAMPS3A_LED_POWER_GPIO, GPIO_MODE_OUTPUT);
+    }
+    return err;
+}
+
 static esp_err_t ws2812_init(int gpio_num)
 {
+    /* LED 以外の動作には関係しないので、失敗しても続ける
+     * only the LED depends on this, so carry on if it fails */
+    const esp_err_t power_err = stamps3a_led_power_on();
+    if (power_err != ESP_OK) {
+        ESP_LOGW(TAG, "LED power (GPIO %d) failed: %s", STAMPS3A_LED_POWER_GPIO, esp_err_to_name(power_err));
+    }
+
     rmt_tx_channel_config_t chan_cfg = {
         .gpio_num          = gpio_num,
         .clk_src           = RMT_CLK_SRC_DEFAULT,
