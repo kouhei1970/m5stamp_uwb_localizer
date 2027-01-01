@@ -4,7 +4,7 @@ StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）を�
 **→ [この基板を注文する](ORDERING.md)**（JLCPCB の設定、ほかの工場に渡すデータ、別に買う部品）  
 **2027-01-01 に StampFly へ載せ、タグとして測位できることを確認した**（[状態](#status)）。
 
-![変換基板の3Dモデルと、M5StampS3Aに載せた形](images/adapter_3d.png)
+![変換基板の3Dモデルと、StampFlyに載せた形](images/adapter_3d.png)
 
 ## 3Dモデル
 | ファイル | 用途 |
@@ -15,7 +15,10 @@ StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）を�
 
 - 基板の外形・厚さ・ビア穴と部品の位置は KiCad の基板データのとおり。部品は外形だけの単純な形。
 - **印刷して使う部品ではない。** スペーサーは約 10 mm の発泡材かバルサを切って使う。
-- 図の M5StampS3A とスペーサーは載せ方を示す略図で、色も実物とは違う。
+- 図の右側は、オレンジ色のケースが付いた M5StampS3A（StampFly に付属の状態）に、下の「取り付け方」のとおりに載せた形。実機の写真ではない。
+  - ケースの形: M5Stack が公開している [Stamp-S3A の 3D データ](https://github.com/m5stack/M5_Hardware/tree/master/Products/S007-V033_Stamp-S3A/Structures)（MIT、Copyright (c) 2021 M5Stack）。ケース上面のシールは省いた。
+  - StampFly の機体の形: [stampfly_stl](https://github.com/kouhei1970/stampfly_stl) をもとに、コネクタ・ねじ・プロペラを製品写真に合わせて描き足した。
+  - スペーサーの材質と色、FFC の曲がり方は推定。
 
 ## なぜ作ったか
 StampFly 搭載タグは、M5StampS3A 背面の 12P FPC からUWBモジュールにつなぐ方針（2026-08-22 決定）。ところが S017-F の FPC コネクタの並びと J1 の並びが一致せず、FFC で直結するとどちらの向きでも J1 の VIN_5V（5V）がモジュールのピンに当たって壊れる。そこで並びを入れ替え、モジュールを固定するこの基板を 2026-12-12 に設計した（rev1.0）。

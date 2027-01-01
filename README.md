@@ -61,7 +61,7 @@ StampFly は、M5StampS3A を載せた小型のドローンです。**StampFly �
 
 ### StampFly 用の変換基板
 
-[![変換基板と、M5StampS3Aに載せた形](hardware/stampfly_uwb_adapter/images/adapter_3d.png)](hardware/stampfly_uwb_adapter/README.md)
+[![変換基板と、StampFlyに載せた形](hardware/stampfly_uwb_adapter/images/adapter_3d.png)](hardware/stampfly_uwb_adapter/README.md)
 
 - StampFly の M5StampS3A の背面と UWB モジュールをつなぐ 18.0 × 14.7 mm の基板
 - 画面で回して見る: [変換基板](hardware/stampfly_uwb_adapter/3d/stampuwb_adapter_rev1.1.stl)

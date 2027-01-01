@@ -114,6 +114,14 @@ MIT License, Copyright (c) 2026 Kouhei Ito
 再配布・改変を行う場合は、各ファイルの著作権が M5Stack Technology CO., LTD. に
 帰属することを別途確認してください。
 
+## 図に使った M5Stack の 3D データ — MIT
+
+`assets/overview.png` と `hardware/stampfly_uwb_adapter/images/adapter_3d.png` の
+M5StampS3A のケースは、[m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware) の
+`Products/S007-V033_Stamp-S3A/Structures/Stamp-S3A.stl`
+（MIT License, Copyright (c) 2021 M5Stack）をもとに描いたものです。
+3D データそのものは同梱していません。
+
 ## 配布バイナリ（Release zip）について
 
 GitHub Release / Actions artifact で配布している各 zip（`probe-stamps3.zip` 等）には、
