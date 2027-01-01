@@ -1,9 +1,8 @@
 # StampUWB (S017) ⇔ StampS3A 背面12P FPC 変換基板 rev1.1（2026-12-13）
 
 StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）をつなぐための変換基板。
+**→ [この基板を注文する](ORDERING.md)**（JLCPCB の設定、ほかの工場に渡すデータ、別に買う部品）  
 **2027-01-01 に StampFly へ載せ、タグとして測位できることを確認した**（[状態](#status)）。
-
-**→ [この基板を注文する](ORDERING.md)**（JLCPCB の設定、ほかの工場に渡すデータ、別に買う部品）
 
 ![変換基板の3Dモデルと、M5StampS3Aに載せた形](images/adapter_3d.png)
 
@@ -12,9 +11,9 @@ StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）を�
 |---|---|
 | [stampuwb_adapter_rev1.1.stl](3d/stampuwb_adapter_rev1.1.stl) | GitHub の画面で回して見る |
 | [stampuwb_adapter_rev1.1.step](3d/stampuwb_adapter_rev1.1.step) | CAD に取り込み、機体への載せ方を検討する |
-| [make_3d.py](3d/make_3d.py) | 上の2つを基板データから作るスクリプト |
+| [make_3d.py](3d/make_3d.py) | 上の2つを基板データから作るスクリプト（今の2つは、発注の直前にビアを 1 本動かして 1 本足す前の基板から作ったもの） |
 
-- 基板の外形・厚さと部品の位置は KiCad の基板データのとおり。ビア穴は、発注の直前に 1 本動かして 1 本足す前の位置のまま。部品は外形だけの単純な形。
+- 基板の外形・厚さ・ビア穴と部品の位置は KiCad の基板データのとおり。部品は外形だけの単純な形。
 - **印刷して使う部品ではない。** スペーサーは約 10 mm の発泡材かバルサを切って使う。
 - 図の M5StampS3A とスペーサーは載せ方を示す略図で、色も実物とは違う。
 
