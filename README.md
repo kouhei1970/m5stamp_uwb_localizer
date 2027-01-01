@@ -45,6 +45,25 @@
 > - ファームウェアは基板に合うものを書き込んでください。M5StampS3A 用と Stamp-S3 Mini DIP 用は別物です。
 > - StampFly に測位用を書き込むと、飛行用は上書きされ、その間は飛べません。先に保存してください。
 
+<a id="manager"></a>
+
+## 書き込みと設定は、管理画面でできます
+
+基板を USB で Mac につなぎ、画面の案内に沿ってボタンを押していきます。
+
+- **番号（ID）:** アンカーごとに重ならない番号を割り振ります。
+- **書き込み:** アンカー用・タグ用のファームウェアを書き込み、正しく入ったかまで確かめます。
+- **アンカーの位置:** 表に座標を入れ、上から見た図で確かめて、タグに書き込みます。
+
+**[管理画面の使い方（絵つき）](tools/manager/README.md)** ・ [基板なしで練習する](tools/manager/README.md#practice)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/manager/overview_dark.png">
+  <img src="assets/manager/overview_light.png" width="680" alt="管理画面。アンカー、タグ（Mini DIP）、タグ（StampFly）の3枚の絵から機器の種類を選び、名前とIDを確かめて「登録する」を押す画面。下に準備完了のアンカー4台が並ぶ">
+</picture>
+
+<sub>絵は練習モードの画面です。今は Mac 用で、ターミナルから起動します。ファームウェアを作るには ESP-IDF が要ります。対象はアンカーの Stamp-S3 Mini DIP と、タグの StampFly・Stamp-S3 Mini DIP です（Mini DIP のタグは実機で未確認）。</sub>
+
 ## 動くと、こう見えます
 
 <picture>
@@ -74,7 +93,7 @@
 | ESP-IDF を入れずに書き込む（M5StampS3A だけ） | [ビルド済みファームウェア](docs/PREBUILT_BINARIES.md) |
 | ケースを印刷する・変換基板を注文する | [作る・注文する](hardware/README.md) |
 | ケースに入れた Stamp-S3 Mini DIP を、持ち運べるタグにする | [タグとして使う手順](docs/STAMPS3_MINI_DIP.md#case-tag)（**この構成での測位は未確認**） |
-| 番号（ID）の割り振りと書き込みを、画面で行う | [機器管理ツール](tools/manager/README.md)（Mac 用） |
+| 番号（ID）の割り振り・書き込み・アンカーの位置の登録を、画面で行う | [管理画面の使い方](tools/manager/README.md)（Mac 用） |
 | StampFly に載せる | [変換基板](hardware/stampfly_uwb_adapter/README.md) → [載せる手順](docs/WIRING.md#adapter-mount) |
 | アンカーの置き場所を決める | [アンカーの配置](docs/ANCHOR_PLACEMENT.md) |
 | 画面の見方を知る | [Wi-Fi ダッシュボード](docs/NET_DASHBOARD.md) |

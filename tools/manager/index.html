@@ -360,6 +360,8 @@ const macTail = mac => String(mac).slice(-5);
 const hex4 = n => '0x' + n.toString(16).toUpperCase().padStart(4, '0');
 const parseAddr = s => /^0x[0-9a-f]{1,4}$/i.test(String(s).trim()) ? parseInt(s, 16) : null;
 const nameOf = d => d.label || d.addr;
+/* アンカーの自動の名前。測位の画面と同じ書き方 / automatic anchor name, spelled as on the positioning dashboard: 0x0002 -> A0002 */
+const autoName = addr => { const n = parseAddr(addr); return n === null ? '' : 'A' + hex4(n).slice(2); };
 const fmtAt = s => s ? String(s).replace('T', ' ').slice(0, 16) : '—';
 /* 英数字で終わる名前の後ろだけ空ける / add a space only after a name ending in ASCII */
 const sp = n => n && /[A-Za-z0-9)]$/.test(n) ? n + ' ' : n;
@@ -468,7 +470,7 @@ function nextAction(s, job, ui){
   if(job && !old && job.state === 'done' && job.kind === 'setup' && jd && jd.role === 'anchor' && isReady(jd)){
     const more = !(tags.some(isReady) && anchors.every(d => d.enabled === false || isReady(d)));
     return R('good', sp(nameOf(jd)) + 'の準備ができました',
-      jd.addr + ' のラベルを貼って' + (more ? '、次の基板をつないでください' : 'ください'),
+      autoName(jd.addr) + ' のラベルを貼って' + (more ? '、次の基板をつないでください' : 'ください'),
       B('ラベルを貼った', {type:'dismiss'}), {kind:'anchorDone'});
   }
   // 準備済みのタグがあれば、ほかのタグは数えない / one ready tag is enough
@@ -537,9 +539,16 @@ function addrError(text, role, mac){
   if(pending) return '重複：末尾 ' + macTail(pending) + ' の入力中の ID と同じです';
   return null;
 }
+/* 別の ID に読める名前は使わない / a name that reads as another ID is refused */
+function labelError(text, role, addr){
+  const t = text.trim().toUpperCase();
+  if(!t) return '名前を入れてください';
+  return role === 'anchor' && /^A[0-9A-F]{4}$/.test(t) && autoName(addr) && t !== autoName(addr) ?
+    '名前が ID と合いません。この ID の呼び名は ' + autoName(addr) + ' です' : null;
+}
 function fieldError(d, f, v){
   if(f === 'addr') return d.role === 'tag' ? null : addrError(v, d.role, d.mac);
-  if(f === 'label') return v.trim() ? null : '名前を入れてください';
+  if(f === 'label') return labelError(v, d.role, draftValue(d, 'addr'));
   if(NUM.includes(f)){
     if(String(v).trim() === '') return f === 'delay_m' ? '数値を入れてください' : null;  // 空欄は未測量 / blank = not surveyed
     return Number.isFinite(Number(v)) ? null : '数値を入れてください';
@@ -667,11 +676,12 @@ function regForm(mac){
   const tagExists = devices().some(d => d.role === 'tag');
   let n = 1;                   // 使っていないタグの名前: タグ、タグ2、… / first unused tag name
   while(devices().some(d => d.label === (n > 1 ? 'タグ' + n : 'タグ'))) n++;
-  const label = dr.label !== null ? dr.label : !pair ? '' : isTag ? (n > 1 ? 'タグ' + n : 'タグ') : 'A' + (devices().filter(d => d.role === 'anchor').length + 1);
   const addr = isTag ? '0x0001' : dr.addr !== null ? dr.addr : (S.next_addr || '');
+  const label = dr.label !== null ? dr.label : !pair ? '' : isTag ? (n > 1 ? 'タグ' + n : 'タグ') : autoName(addr);
   const aerr = pair ? addrError(addr, pair.role, mac) : null;
+  const lerr = pair && !aerr && label.trim() ? labelError(label, pair.role, addr) : null;
   const pb = probeBoard(mac);
-  const why = !pair ? '種類を選んでください' : !label.trim() ? '名前を入れてください' : aerr ? 'ID を直してください' :
+  const why = !pair ? '種類を選んでください' : aerr ? 'ID を直してください' : !label.trim() ? '名前を入れてください' : lerr ? '名前を直してください' :
     pb === 'other' ? '対象外の基板は登録できません' : pb && pb !== pair.board ? '読み取り結果と違う種類が選ばれています' :
     !dr.confirm ? '確認のチェックを入れてください' : null;
   const card = k => {
@@ -689,7 +699,7 @@ function regForm(mac){
       h('label', {class:'field'}, h('span', {class:'lab'}, 'ID'),
         h('input', {type:'text', class:'mono' + (aerr ? ' invalid' : ''), value:addr, disabled:isTag, autocomplete:'off', spellcheck:'false',
           'aria-invalid':aerr ? 'true' : null, oninput:e => { dr.addr = e.target.value; render(); }}))),
-    aerr ? h('p', {class:'err', key:'aerr'}, '✕ ' + aerr) : null,
+    aerr || lerr ? h('p', {class:'err', key:'aerr'}, '✕ ' + (aerr || lerr)) : null,
     isTag && tagExists ? h('p', {class:'warn', key:'onetag'}, 'タグは ID が同じなので、同時に電源を入れるのは 1 台だけにしてください') : null,
     h('label', {class:'check', key:'chk'},
       h('input', {type:'checkbox', checked:dr.confirm, onchange:e => { dr.confirm = e.target.checked; render(); }}),
@@ -1113,7 +1123,7 @@ async function register(mac, label, addr){
   const dr = regDraft[mac];
   if(locked() || !dr || !dr.pair || !dr.confirm) return;
   const pair = PAIRS[dr.pair], pb = probeBoard(mac);
-  if(addrError(addr, pair.role, mac) || !label.trim() || (pb && pb !== pair.board)) return;
+  if(addrError(addr, pair.role, mac) || labelError(label, pair.role, addr) || (pb && pb !== pair.board)) return;
   if(await post('/api/device/register', {mac, role:pair.role, board:pair.board, label:label.trim(), addr:hex4(parseAddr(addr)), confirm_board:true})){
     delete regDraft[mac]; delete probes[mac];
     if(document.activeElement) document.activeElement.blur();
@@ -1231,8 +1241,8 @@ function demoInit(scene){
     update_available:false, firmware:fw('v0.3.0'), verified:okv(), backup:null}, more || {});
   // 機器構成: アンカー 4 台 + StampFly 1 台 / the fleet: four anchors and one StampFly
   const devs = [
-    dev('C3:10', 'anchor', 'A1', '0x0002', [0, 0, 2.4]), dev('A0:5C', 'anchor', 'A2', '0x0003', [4, 0, 0.5], {delay_m:-0.012}),
-    dev('9B:21', 'anchor', 'A3', '0x0004', [4, 3, 2.4]), dev('41:D6', 'anchor', 'A4', '0x0005', [0, 3, 0.5]),
+    dev('C3:10', 'anchor', 'A0002', '0x0002', [0, 0, 2.4]), dev('A0:5C', 'anchor', 'A0003', '0x0003', [4, 0, 0.5], {delay_m:-0.012}),
+    dev('9B:21', 'anchor', 'A0004', '0x0004', [4, 3, 2.4]), dev('41:D6', 'anchor', 'A0005', '0x0005', [0, 3, 0.5]),
     dev('52:F8', 'tag', 'タグ', '0x0001', null, {connected:true, table_stale:false, backup:{at:'2026-12-29T18:00:00', size:8388608}})];
   const [a1, a2, a3, a4, tag] = devs;
   const s = {ports:[], devices:devs, images:[img('anchor-stamps3mini', 'anchor', 'stamps3mini', 'v0.3.0', false),
@@ -1311,7 +1321,10 @@ async function demoApi(method, path, body){
     s.ports.find(p => p.mac === body.mac).registered = true;
     s.next_addr = hex4(Math.max(1, ...s.devices.map(x => parseAddr(x.addr))) + 1);
   }else if(path === '/api/device/update'){
-    if(body.addr && body.addr !== d.addr) d.verified = null;
+    if(body.addr && body.addr !== d.addr){
+      d.verified = null;
+      if(!body.label && d.label === autoName(d.addr)) body.label = autoName(body.addr);   // 自動の名前は ID に合わせる / follows the ID
+    }
     Object.assign(d, body);
     for(const t of s.devices) if(t.role === 'tag') t.table_stale = true;
   }else if(path === '/api/device/remove'){

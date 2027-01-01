@@ -45,6 +45,48 @@ def fmt_addr(v):
     return "0x%04X" % v
 
 
+def auto_label(addr):
+    """Same spelling as the positioning dashboard: 0x0002 -> A0002.
+    測位の画面と同じ呼び名にする。"""
+    return "A%04X" % parse_addr(addr)
+
+
+def has_auto_label(d):
+    """True if the anchor's name is made from its ID, not typed by the user.
+    Records without "auto_label" come from versions that named anchors A1, A2, ...
+    in order of registration; those names are treated as automatic too.
+    アンカーの名前が ID から作ったものか。以前の版が登録順に付けた A1、A2… も自動の名前とみなす。"""
+    if d.get("role") != "anchor":
+        return False
+    if "auto_label" in d:
+        return bool(d["auto_label"])
+    return not d.get("label") or bool(re.fullmatch(r"A[1-9][0-9]?", d["label"]))
+
+
+def label_of(d):
+    """Name to show / 画面に出す名前"""
+    return auto_label(d["addr"]) if has_auto_label(d) else d.get("label") or ""
+
+
+def set_label(d, text, old_addr=None):
+    """Store a typed name. An empty one, or the one made from the ID, stays automatic
+    and follows the ID. A name that reads as another ID is refused.
+    空か、ID どおりの名前なら自動のまま。別の ID に読める名前は断る。"""
+    text = text.strip()
+    if d["role"] != "anchor":
+        d["label"] = text
+        return
+    autos = [auto_label(a) for a in (d["addr"], old_addr) if a]
+    d["auto_label"] = not text or text.upper() in autos
+    if d["auto_label"]:
+        d["label"] = autos[0]
+    elif re.fullmatch(r"A[0-9A-F]{4}", text.upper()):
+        raise RegistryError("名前 %s は、ID 0x%s のアンカーの呼び名です。この機器は %s です"
+                            % (text, text[1:].upper(), autos[0]))
+    else:
+        d["label"] = text
+
+
 def check_number(v, limit, name, allow_none):
     if v is None and allow_none:
         return None
@@ -71,7 +113,7 @@ def check_addr(devices, mac, role, addr):
         raise RegistryError("アンカーの ID は 0x0002〜0xFFFE です（0x0001 はタグ用）")
     for other, d in devices.items():
         if other != mac and parse_addr(d["addr"]) == v:
-            raise RegistryError("ID %s は %s（%s）が使っています" % (fmt_addr(v), d.get("label", ""), other))
+            raise RegistryError("ID %s は %s（%s）が使っています" % (fmt_addr(v), label_of(d), other))
     return fmt_addr(v)
 
 

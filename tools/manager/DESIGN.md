@@ -69,7 +69,7 @@ role/board は名前からでなく、**ビルドした sdkconfig の `CONFIG_UW
 
 ```json
 {"schema":1,"devices":{"7C:E8:B1:E3:C3:10":{
-  "mac":"…","role":"anchor|tag","board":"stamps3mini|stampfly","label":"A2","addr":"0x0003",
+  "mac":"…","role":"anchor|tag","board":"stamps3mini|stampfly","label":"A0003","auto_label":true,"addr":"0x0003",
   "x":0.0,"y":0.0,"z":0.0,"delay_m":0.0,"enabled":true,
   "wifi_ssid":"uwb-tag",
   "firmware":{"variant","version","sha256","flashed_at"},
@@ -77,6 +77,12 @@ role/board は名前からでなく、**ビルドした sdkconfig の `CONFIG_UW
   "table_hash":"…（tag のみ。最後に照合が通ったアンカー表のハッシュ）",
   "backup":{"path","sha256","size","at"}}}}
 ```
+**アンカーの呼び名は、測位の画面と同じ「A + ID の 4 桁」（`0x0002` → `A0002`）。** 名前を ID から作る（`auto_label: true`）。
+- 自動の名前は、ID を変えると一緒に変わる。利用者が付けた名前（`auto_label: false`）は変えない。
+- ID と違う番号に読める名前（ID `0x0002` に `A0003` など）は断る。空か、ID どおりの名前にすると自動に戻る。
+- `auto_label` の無い記録は以前の版のもの。登録順に付けた `A1`〜`A99` の形の名前は自動とみなし、ID から作った名前で表示する。
+  読むだけでは台帳を書き換えない。ID と位置は変えない。
+
 x/y/z は null を許す（未測量）。**座標が null の enabled アンカーがある間は、タグへの表の書き込みを断る。** アンカー表は最大 8 件、addr 昇順。
 
 ## HTTP API（JSON。エラーは `{"error":"日本語の説明"}` と 4xx）
@@ -85,7 +91,7 @@ x/y/z は null を許す（未測量）。**座標が null の enabled アンカ
 - `GET /api/state` → `{"ports":[{"mac","port","registered":bool}],"devices":[…台帳の各機器 + "connected":bool,"port":str|null,"update_available":bool,"table_stale":bool(tag)],
   "images":[manifest + "ok":bool,"error"],"next_addr":"0x0004","job":Job|null,"warnings":[str],"fake":bool}`
 - `POST /api/device/probe {mac}` → コンソールの `info` を読むだけ（esptool を使わない）。`{"responding":bool,"board","app":"uwb_tag|uwb_anchor|null","addr","fw","raw"}`
-- `POST /api/device/register {mac,role,board,label,addr?,confirm_board:true}`（addr を省くと next_addr、tag は 0x0001 固定）
+- `POST /api/device/register {mac,role,board,label,addr?,confirm_board:true}`（addr を省くと next_addr、tag は 0x0001 固定。アンカーの label は空なら ID から作る）
 - `POST /api/device/update {mac,label?,addr?,x?,y?,z?,delay_m?,enabled?}`（addr を変えたら verified を外す）
 - `POST /api/device/remove {mac}`（台帳だけ。バックアップのファイルは消さない）
 - `POST /api/job/setup {mac,flash:bool,wifi?:{ssid,password}}` → 書き込み（flash 時）→ 設定 → 照合
