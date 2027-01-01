@@ -1,6 +1,8 @@
-# StampUWB (S017) ⇔ StampS3A 背面12P FPC 変換基板 rev1.1（2026-12-13）
+# StampFly 用の変換基板（rev1.1）
 
-StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）をつなぐための変換基板。
+**小型ドローン StampFly に UWB モジュールを載せるための、18.0 × 14.7 mm の基板です。**
+
+StampFly の M5StampS3A の背面コネクタ（12 ピン、J1）と、M5Stamp UWB Module（`S017`）をつなぎます。
 **→ [この基板を注文する](ORDERING.md)**（JLCPCB の設定、ほかの工場に渡すデータ、別に買う部品）  
 **2027-01-01 に StampFly へ載せ、タグとして測位できることを確認した**（[状態](#status)）。
 

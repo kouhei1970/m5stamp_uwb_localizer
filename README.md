@@ -1,77 +1,112 @@
 # m5stamp_uwb_localizer
 
-**M5Stamp UWB Module と ESP32-S3 で、屋内の 3 次元位置を測るためのソフトウェアと基板・ケースのデータです。**
-UWB（Ultra-Wideband、超広帯域無線）で距離を測り、位置を計算します。開発環境は ESP-IDF v5.5.2 です。
+**部屋の中で、物の位置を x, y, z で測れます。**
+1 cm 角ほどの UWB（超広帯域無線）モジュールと ESP32-S3 を使います。
+ファームウェア、3D プリント用のケース、ドローンに載せる基板まで、作るためのデータがそろっています。
 
-![4台以上のアンカーとの距離から、タグの位置を計算する](assets/overview.png)
+**[▶ 2 台つないで、距離を測ってみる](docs/STAMPS3_MINI_DIP.md)**（はんだ付けなし） ・
+[部品なしで、画面だけ触ってみる](docs/NET_DASHBOARD.md#demo)
 
-- **タグ**: 位置を測られる側。1 台
-- **アンカー**: 置き場所の座標が分かっている固定局。4 台以上
+<img src="assets/overview.png" width="680" alt="イメージ図。部屋に固定した4台のアンカーが、ドローンに載せたタグまでの距離を測り、位置がスマートフォンに出る">
 
-> M5Stack 公式のリポジトリではありません。個人が作っている非公式の実装です（[公式との違い](docs/REPOSITORY_GUIDE.md#position)）。
+- **実績:** アンカー 4 台で 3 次元の位置を測れました。小型ドローン StampFly に載せた測位も成功しています（2027-01-01）。飛行しながらの測位は、これからです。
+- **しくみ:** 部屋に固定した 4 台（アンカー）からの距離で、動く 1 台（タグ）の位置を計算します。
+- **画面:** 専用アプリは要りません。スマートフォンや PC のブラウザで、位置と軌跡が見えます。
+- **向いている人:** ロボットやドローンの位置を屋内で知りたい人、UWB を手を動かして学びたい人。
 
-## いまの到達点
+<sub>上の絵は 3D データから描いたイメージ図です。個人が作っている非公式の実装で、M5Stack の公式製品ではありません（[公式との違い](docs/REPOSITORY_GUIDE.md#position)）。</sub>
+<br><sub>Indoor 3D positioning with the M5Stamp UWB module and ESP32-S3 (ESP-IDF). Unofficial. Documentation is in Japanese.</sub>
 
-| | 状況 |
+## 小さく始める
+
+| 用意する物 | できること |
 |---|---|
-| ✅ 据え置きでの 3 次元測位 | アンカー 4 台で確認（2026 年 9 月） |
-| ✅ **StampFly に載せて測位** | 変換基板が完成し、アンカー 4 台で測位に成功（2027-01-01）。測位専用のファームウェアで、飛行制御は入っていない |
-| 🎯 **次の目標: 飛行しながらの測位** | これから。[検討資料](docs/STAMPFLY_INTEGRATION.md) |
-| ⚠ 測位の精度 | StampFly に載せた状態では未測定。アンテナ遅延の校正もまだ |
+| **PC だけ** | [画面をデモで動かす](docs/NET_DASHBOARD.md#demo) |
+| **2 台**（部品代 約 64 ドル） | [2 台の間の距離を測る](docs/STAMPS3_MINI_DIP.md) |
+| **5 台**（部品代 約 160 ドル） | [部屋の中の 3 次元の位置を測る](docs/STAMPS3_MINI_DIP.md#positioning)<br>**5 台とも Stamp-S3 Mini DIP の構成は未確認**（下に説明） |
+| **StampFly** と変換基板 | [小型ドローンに載せて、位置を測る](hardware/stampfly_uwb_adapter/README.md) |
 
-StampFly は、M5StampS3A を載せた小型のドローンです。**StampFly がなくても、タグとアンカーだけで使えます。**
+- **1 台分の部品:** Stamp-S3 Mini DIP（7.5 ドル）と、M5Stamp UWB Module with FPC（24.5 ドル、ケーブル付き）。
+  ケーブル 1 本でつなぎます。
+- **道具:** テスター、USB ケーブル、巻尺。はんだごては要りません。
+- **PC の準備:** 開発環境の ESP-IDF v5.5.2（無料）を入れます。30 分ほどが目安です。
+  2 台で測れるまでの合計の時間は、まだ測っていません。
+- **5 台で測るとき:** 位置が出ることを確かめたのは、タグが M5StampS3A（別の小型基板）か、それを載せた StampFly の場合です。
+  タグも Stamp-S3 Mini DIP にする構成は、距離の測定までしか確かめていません（[比べる表](docs/REPOSITORY_GUIDE.md#choose)）。
 
-## 始め方
+<sub>値段は 2026 年 12 月末の M5Stack 公式ショップのもので、送料と税は別です。</sub>
+
+> [!CAUTION]
+> **電源を入れる前に**
+> - ケーブルの向きをテスターで確かめてください。逆に挿すと壊れます（[Mini DIP](docs/STAMPS3_MINI_DIP.md#direction) / [M5StampS3A](docs/GETTING_STARTED.md#orientation)）。
+> - UWB モジュールは 3.3 V です。5 V をつながないでください。**M5StampS3A の背面コネクタに直結すると 5 V が当たります。**
+> - ファームウェアは基板に合うものを書き込んでください。M5StampS3A 用と Stamp-S3 Mini DIP 用は別物です。
+> - StampFly に測位用を書き込むと、飛行用は上書きされ、その間は飛べません。先に保存してください。
+
+## 動くと、こう見えます
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard_demo_dark.png">
+  <img src="assets/dashboard_demo_light.png" alt="ブラウザの画面。上に x・y・z の数値、左に立体の測位図と軌跡、右に4台のアンカーまでの距離が出ている">
+</picture>
+
+タグが配る画面を、ブラウザで開いたところです。**映っているのは模擬データ（デモ）で、実測の記録ではありません。**
+
+## どこまでできているか
+
+| できること | 今の状況 |
+|---|---|
+| ✅ 2 台の間の距離 | Stamp-S3 Mini DIP で 98 % 以上、M5StampS3A で 99 % 以上の回で成功（1 m 前後） |
+| ✅ 部屋の中の 3 次元の位置 | アンカー 4 台、約 35 ms ごと。**今は数十 cm ずれることがあります**（巻尺で確かめた 2 点で 14 cm と 39 cm）。止めたときの値の揺れは約 1 cm（2026 年 9 月、M5StampS3A） |
+| ✅ StampFly に載せた測位 | 置いた状態で成功（2027-01-01）。飛行はしておらず、精度は測っていない |
+| 🎯 飛行しながらの測位 | 次の目標（[検討資料](docs/STAMPFLY_INTEGRATION.md)） |
+| ⚠ ずれの補正 | まだ。上の数字は、機器ごとのずれ（アンテナ遅延）を補正せずに測ったものです |
+
+測り方と条件は[詳しい記録](docs/REPOSITORY_GUIDE.md#features)にあります。
+
+## ほかの入口
 
 | やりたいこと | 読むもの |
 |---|---|
-| **半田付けなしで始める**（Stamp-S3 Mini DIP + ケーブル 1 本） | [Stamp-S3 Mini DIP の手順](docs/STAMPS3_MINI_DIP.md) |
-| **M5StampS3A で始める**（部品選びから測位まで） | [はじめての手順](docs/GETTING_STARTED.md) |
-| ESP-IDF を入れずに書き込む（M5StampS3A 用だけ） | [ビルド済みファームウェア](docs/PREBUILT_BINARIES.md) |
-| **StampFly に載せる** | [変換基板](hardware/stampfly_uwb_adapter/README.md) → [載せる手順](docs/WIRING.md#adapter-mount) |
-| **ケースを 3D プリントする・変換基板を注文する** | [作る・注文する](hardware/README.md) |
-| アンカーの置き方を知る | [アンカーの配置](docs/ANCHOR_PLACEMENT.md) |
-| スマートフォンや PC の画面で見る | [Wi-Fi ダッシュボード](docs/NET_DASHBOARD.md) |
-| UWB の原理から学ぶ | [UWB 入門](docs/UWB_PRIMER.md) |
+| M5StampS3A で組む（はんだ付けあり） | [はじめての手順](docs/GETTING_STARTED.md) |
+| ESP-IDF を入れずに書き込む（M5StampS3A だけ） | [ビルド済みファームウェア](docs/PREBUILT_BINARIES.md) |
+| ケースを印刷する・変換基板を注文する | [作る・注文する](hardware/README.md) |
+| StampFly に載せる | [変換基板](hardware/stampfly_uwb_adapter/README.md) → [載せる手順](docs/WIRING.md#adapter-mount) |
+| アンカーの置き場所を決める | [アンカーの配置](docs/ANCHOR_PLACEMENT.md) |
+| 画面の見方を知る | [Wi-Fi ダッシュボード](docs/NET_DASHBOARD.md) |
+| うまく動かない | [症状から探す](docs/GETTING_STARTED.md#troubleshooting) |
+| UWB のしくみを学ぶ | [UWB 入門](docs/UWB_PRIMER.md) |
 | 中身を読む・改造する | [全体設計](docs/PLAN.md) |
 
-機能の一覧、部品表、仕様、フォルダ構成は[詳しい案内](docs/REPOSITORY_GUIDE.md)に、
-すべての文書は[索引](docs/README.md)にあります。
+部品表・仕様・フォルダ構成は[詳しい案内](docs/REPOSITORY_GUIDE.md)に、すべての文書は[文書の案内](docs/README.md)にあります。
 
-## 壊さないために
+## 作るためのデータ
 
-- **通電する前に、ケーブルの向きをテスターで確かめる。** 逆に挿すと壊れます
-  （[Mini DIP](docs/STAMPS3_MINI_DIP.md#direction) / [M5StampS3A](docs/GETTING_STARTED.md#orientation)）。
-- **UWB モジュールに 5 V をつながない。** 電源は 3.3 V です。
-- **M5StampS3A の背面コネクタと `S017-F` をケーブルで直結しない。** 信号の並びが違い、5 V が当たります。StampFly では変換基板を使います。
-- **ファームウェアは基板に合ったものを書き込む。** M5StampS3A 用と Stamp-S3 Mini DIP 用ではピン配置が違います。
-- **StampFly に測位用のファームウェアを書き込むと、飛行用のファームウェアは上書きされます。** その間は飛べません。元に戻せるよう、先に保存してください。
+### アンカーのケース（3D プリント）
 
-## 3D モデルと基板データ
+<a href="hardware/anchor_case/README.md"><img src="hardware/anchor_case/images/anchor_case.png" width="600" alt="3Dモデルの図。アンカーケースの外観と中身"></a>
 
-**印刷と注文の手順は[作る・注文する](hardware/README.md)にまとめてあります。**
-
-### アンカーケース
-
-[![アンカーケースの外観と中身](hardware/anchor_case/images/anchor_case.png)](hardware/anchor_case/README.md)
-
-- Stamp-S3 Mini DIP と UWB モジュールを収め、三脚に付ける 3D プリント用のケース
-- 画面で回して見る: [台座](hardware/anchor_case/stl/anchor_case_base.stl) / [カバー](hardware/anchor_case/stl/anchor_case_cover.stl)
-- [印刷の設定・組み立て・STEP](hardware/anchor_case/README.md)（**印刷しての確認の記録はまだありません**）
+基板を収めて三脚に付けるケースです。**印刷して組み立てた記録はまだありません。** まず 1 台分で試してください。
+[印刷と組み立て](hardware/anchor_case/README.md) ・
+画面で回して見る: [台座](hardware/anchor_case/stl/anchor_case_base.stl) / [カバー](hardware/anchor_case/stl/anchor_case_cover.stl)
 
 ### StampFly 用の変換基板
 
-[![変換基板と、StampFlyに載せた形](hardware/stampfly_uwb_adapter/images/adapter_3d.png)](hardware/stampfly_uwb_adapter/README.md)
+<a href="hardware/stampfly_uwb_adapter/README.md"><img src="hardware/stampfly_uwb_adapter/images/adapter_3d.png" width="600" alt="3Dモデルの図。変換基板と、StampFlyに載せた形"></a>
 
-- StampFly の M5StampS3A の背面と UWB モジュールをつなぐ 18.0 × 14.7 mm の基板
-- 画面で回して見る: [変換基板](hardware/stampfly_uwb_adapter/3d/stampuwb_adapter_rev1.1.stl)
-- [回路図・KiCad・発注用データ・STEP](hardware/stampfly_uwb_adapter/README.md)
+StampFly と UWB モジュールをつなぐ 18.0 × 14.7 mm の基板です。[注文のしかた](hardware/stampfly_uwb_adapter/ORDERING.md) ・
+[回路図・KiCad](hardware/stampfly_uwb_adapter/README.md) ・
+画面で回して見る: [変換基板](hardware/stampfly_uwb_adapter/3d/stampuwb_adapter_rev1.1.stl)
+
+## 質問・報告
+
+動かなかったこと、作ってみた結果、分かりにくい説明は [Issues](https://github.com/kouhei1970/m5stamp_uwb_localizer/issues) に書いてください。
 
 ## ライセンス
 
 - このリポジトリ独自のコードは **MIT** です（[`LICENSE`](LICENSE)）。
 - **`components/qm33120w_sdk/` は Qorvo のライセンス（`LicenseRef-QORVO-2`）です。**
-  Qorvo 製の IC（本モジュールの QM33120W など）と一緒に使う場合に限り利用できます。他社のチップには使えません。
+  Qorvo 製の IC（このモジュールの QM33120W など）と一緒に使う場合に限られます。
 - `assets/` にある M5Stack の製品写真・ピンマップ・回路図は MIT の対象外です。
 
 全体の内訳は [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) にあります。

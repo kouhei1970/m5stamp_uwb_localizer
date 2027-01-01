@@ -4,6 +4,7 @@
 **初めての方は、先にトップの README から入ってください。**
 
 - [何ができるか](#features) — 機能ごとの実機確認の状況
+- [部品の選び方](#choose) — Stamp-S3 Mini DIP と M5StampS3A のどちらで作るか
 - [必要なもの](#parts) — 部品と工具
 - [主なハードウェア仕様](#specs) — UWB モジュールの電源・消費電流・接続経路
 - [このリポジトリの位置づけ](#position) — 公式ライブラリとの違い、StampFly との関係
@@ -23,7 +24,7 @@ DS-TWR（Double-Sided Two-Way Ranging、両側二方向測距）です。ほか�
 | 機能 | 状態 |
 |---|---|
 | **SS-TWR / DS-TWR による 2 点間の測距** | **実機確認済み**（2026-08-29〜31、タグ 1 + アンカー 1・約 1m。SS-TWR 99.95% / DS-TWR 99.5〜99.6%〈Wi-Fi 併用時 99.3〜99.4%〉） |
-| **アンカー 4 台以上での 3D 測位**（台数は登録テーブルの長さで決まる。上限 8） | **実機確認済み**（2026-09-04〜05、アンカー4台・周期35ms・各アンカー成功率99.6〜100%。詳細は [`docs/HANDOFF.md`](HANDOFF.md) §1） |
+| **アンカー 4 台以上での 3D 測位**（台数は登録テーブルの長さで決まる。上限 8） | **実機確認済み**（2026-09-04〜05、アンカー4台・周期35ms・各アンカー成功率99.6〜100%。静止時のばらつきは EKF で約 1 cm、通常解で約 2 cm。巻尺との差は 2 点で 0.14 m と 0.39 m〈アンテナ遅延は未校正〉。詳細は [`docs/HANDOFF.md`](HANDOFF.md) §1） |
 | **StampFly をタグにした測位** | **実機確認済み**（2027-01-01、StampFly の M5StampS3A がタグ、Stamp-S3 Mini DIP 4 台がアンカー。測位専用のファームウェアで、飛行制御は含まない。**精度は未測定**） |
 | 測位ソルバ 3 段（Lv0 閉形式三辺測量 / **Lv2 Beck 厳密解 + Huber ロバスト化** / Lv3 EKF〈拡張カルマンフィルタ〉） | 実装済み |
 | **外れ値アンカーの自動棄却**（Huber / χ² ゲート） | 実装済み |
@@ -39,11 +40,34 @@ DS-TWR（Double-Sided Two-Way Ranging、両側二方向測距）です。ほか�
 
 ---
 
+<a id="choose"></a>
+
+## 部品の選び方
+
+どちらで作っても、無線の手順と設定は同じで、混ぜて使えます。**初めての人には Stamp-S3 Mini DIP を勧めます。**
+
+| | Stamp-S3 Mini DIP | M5StampS3A |
+|---|---|---|
+| はんだ付け | 要らない | BreakOut へのピンヘッダ |
+| つなぎ方 | ケーブル 1 本 | ケーブル＋変換基板＋ジャンパ線 |
+| 3D プリントのケース | [ある](../hardware/anchor_case/README.md) | 入らない |
+| ビルド済みファームウェア | まだ配っていない | [ある](PREBUILT_BINARIES.md) |
+| アンカーとして | 測位まで確認（2027-01-01） | 測位まで確認（2026-09） |
+| タグとして | 距離の測定まで確認。**測位は未確認** | 測位まで確認（2026-09、StampFly でも 2027-01-01） |
+| 手順 | [Stamp-S3 Mini DIP の手順](STAMPS3_MINI_DIP.md) | [はじめての手順](GETTING_STARTED.md) |
+
+StampFly に載せるときは M5StampS3A（StampFly に付いているもの）と[変換基板](../hardware/stampfly_uwb_adapter/README.md)を使います。
+
+---
+
 <a id="parts"></a>
 
 ## 必要なもの
 
-### ハードウェア（標準構成: タグ 1 + アンカー 5、据置機）
+下の表は M5StampS3A で作る場合です。Stamp-S3 Mini DIP で作る場合の部品は
+[手順の 2 章](STAMPS3_MINI_DIP.md#bom)にあります。
+
+### ハードウェア（M5StampS3A の標準構成: タグ 1 + アンカー 5、据置機）
 
 | 品目 | 数量 | 役割 |
 |---|---:|---|
@@ -144,7 +168,7 @@ m5stamp_uwb_localizer/
 ├── THIRD_PARTY_LICENSES.md  ライセンス構成の詳細
 │
 ├── docs/
-│   ├── README.md            ★ ドキュメント索引（ここから探す）
+│   ├── README.md            ★ 文書の案内（ここから探す）
 │   ├── REPOSITORY_GUIDE.md  このファイル（機能・部品・構成・仕様の一覧）
 │   ├── GETTING_STARTED.md   ★ 買ってから測位が出るまでの完全手順（Phase 1 の SPI 疎通受入確認を含む）
 │   ├── NET_DASHBOARD.md     Wi-Fi ダッシュボード・無線コンソール（uwb_net）の使い方
