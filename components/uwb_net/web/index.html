@@ -522,7 +522,8 @@ const conBuf = [];
 
 let ws = null, connState = 'connecting', reconnectTimer = null;
 const qs = new URLSearchParams(location.search);
-const isDemo = qs.get('demo')==='1';
+// PC に保存したこのファイルを直接開いたとき（file:）も、つなぐ相手がいないのでデモにする / opened from disk: no device to talk to, so run the demo
+const isDemo = qs.get('demo')==='1' || location.protocol==='file:';
 
 let lastMsgAt = 0, lastFixAt = 0, lastEkfAt = 0, stalled = false;
 let msgErrors = 0, lastMsgError = '', lastMsgErrorLoggedAt = 0;
@@ -2040,7 +2041,7 @@ document.getElementById('statWinSeg').addEventListener('click', e=>{
   try{ renderRangingStats(); }catch(e){ noteDrawError(e); }
 });
 
-/* ---- デモモード（?demo=1）/ demo mode: 実機なしで表示確認するための擬似データ生成 ---- */
+/* ---- デモモード（?demo=1、またはファイルを直接開いたとき）/ demo mode: 実機なしで表示確認するための擬似データ生成 ---- */
 function startDemo(){
   const anchors = [ {id:'A0002',p:[0,0,1.2]}, {id:'A0003',p:[5,0,1.6]}, {id:'A0004',p:[5,4,0.2]}, {id:'A0005',p:[0,4,1.2]} ];
   const dist3 = (a,b)=>Math.hypot(a[0]-b[0], a[1]-b[1], (a[2]||0)-(b[2]||0));
@@ -2048,7 +2049,7 @@ function startDemo(){
   const t0 = performance.now();
   let seq = 0;
   let ekfP = null;
-  feed({type:'node', addr:'A0001', role:'tag', name:'uwb-tag', wifi:{mode:'sta',ssid:'itolabwifi-deco',ip:'192.168.2.41',rssi:-52}, uptime_s:0, heap_free:182340, drops:0, ws_clients:1, udp_tx:0, udp_rx:0});
+  feed({type:'node', addr:'A0001', role:'tag', name:'uwb-tag', wifi:{mode:'sta',ssid:'lab-wifi-example',ip:'192.168.2.41',rssi:-52}, uptime_s:0, heap_free:182340, drops:0, ws_clients:1, udp_tx:0, udp_rx:0});
   feed({type:'anchors', mode:'3d', anchors: anchors.map(a=>({id:a.id, p:a.p, enabled:true}))});
   setInterval(()=>{
     if(replayMode) return;
@@ -2063,7 +2064,7 @@ function startDemo(){
     seq++;
     if(seq%20===0){
       feed({type:'stats', anchors: anchors.map(a=>({a:a.id, att:seq, succ:Math.round(seq*0.996), retries:0, rescued:0}))});
-      feed({type:'node', addr:'A0001', role:'tag', name:'uwb-tag', wifi:{mode:'sta',ssid:'itolabwifi-deco',ip:'192.168.2.41',rssi:-52-Math.floor(Math.random()*5)}, uptime_s:Math.floor(t), heap_free:182340-seq, drops:0, ws_clients:1, udp_tx:seq, udp_rx:seq});
+      feed({type:'node', addr:'A0001', role:'tag', name:'uwb-tag', wifi:{mode:'sta',ssid:'lab-wifi-example',ip:'192.168.2.41',rssi:-52-Math.floor(Math.random()*5)}, uptime_s:Math.floor(t), heap_free:182340-seq, drops:0, ws_clients:1, udp_tx:seq, udp_rx:seq});
     }
   }, 30);
 }

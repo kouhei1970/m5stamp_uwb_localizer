@@ -5,11 +5,24 @@ M5Stack Stamp-S3 Mini DIP と M5Stamp UWB Module with FPC を付属の FPC ケ�
 「タグ」は位置を測られる側の 1 台、「アンカー」は座標が分かっている固定局です。`S017-F` は M5Stamp UWB Module with FPC の型番です。
 関連: [`GETTING_STARTED.md`](GETTING_STARTED.md) / [`WIRING.md`](WIRING.md#route-e) / [`boards/stamps3mini.h`](../boards/stamps3mini.h)
 
+**はんだ付けは要りません。** 2 台あれば距離を、5 台あれば位置を測れます。上から順に進めてください。
+
+| 段階 | すること | こうなったら次へ |
+|---|---|---|
+| 準備 | [部品をそろえる](#bom)、[ESP-IDF を入れる](GETTING_STARTED.md#setup) | `idf.py --version` が `v5.5.2` と出る |
+| 1 台ずつ | [ケーブルの向きをテスターで確かめる](#direction) | 3 か所とも表のとおり |
+| 1 台ずつ | [`probe` を書き込む](#acceptance) | `L1`〜`L6` が `PASS` |
+| 2 台で | [`twr` で距離を測る](#twr) | 成功率 90 % 以上で、距離が出続ける |
+| 5 台で | [アンカーとタグで位置を測る](#positioning) | `"ok":true` の位置が出続ける |
+
+> 5 台すべてを Stamp-S3 Mini DIP にした測位は、まだ確かめていません。
+> 確かめてあるのは、タグに StampFly（M5StampS3A）を使った組み合わせです（[9 章](#status)）。
+
 ---
 
 <a id="conclusion"></a>
 
-## 1. 結論
+## 1. この組み合わせで使える理由と、間違えやすい製品
 
 - **接続できます**（2026-12-25 に 1 台で `probe` 合格）。両コネクタのピン表と回路図を照合すると、FPC の 1〜12 番が同じ番号どうしで
   対応します。FPC は Flexible Printed Circuit（フレキシブル基板）の略で、ここでは薄い平形ケーブルを指します。
@@ -252,6 +265,8 @@ tools/build_stamps3mini.sh probe -p /dev/cu.usbmodemXXXX flash
 総括行のあとは 1 秒ごとに Device ID を読み続けます。1 分ほど観察し、`cumulative bad=0/回数` の左側が 0 のままであることを
 確認してください。
 
+<a id="twr"></a>
+
 ### 7.2 `twr`（1 対 1 の測距）
 
 2 台をタグ役とアンカー役にします。TWR（Two-Way Ranging、双方向測距）の方式は、本番と同じ
@@ -278,6 +293,8 @@ BUILD_DIR=build_stamps3mini_tag EXTRA_DEFAULTS=/tmp/twr_tag.defaults \
 `rate=` が 90% 以上、`std_mm=`（距離のばらつき、単位 mm）が 50 以下で安定することです。
 `mean_mm` が実距離から数十 cm ずれるのは、アンテナ遅延が未校正のためです
 （[`GETTING_STARTED.md` §9](GETTING_STARTED.md#antenna-delay)）。
+
+<a id="positioning"></a>
 
 ### 7.3 アンカーとタグで測位
 
