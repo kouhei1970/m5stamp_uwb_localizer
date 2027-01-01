@@ -5,7 +5,7 @@ GitHub Actions が全ファームをビルドし、**そのまま書き込める
 
 ---
 
-## ⚠ 先に読んでください — 動かない可能性がある条件
+## 先に読んでください — 動かない可能性がある条件
 
 > **Releases にあるのは M5StampS3A（`boards/stamps3.h`）用だけです**
 > （SPI 4 本・RST・IRQ〈Interrupt ReQuest、割り込み要求〉まで実機確認済み。

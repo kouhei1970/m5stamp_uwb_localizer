@@ -389,7 +389,7 @@ CI/Release 整備（`docs/PREBUILT_BINARIES.md`、Release zip への LICENSE 同
 
 ## 6. リスクと未確認事項
 
-> **⚠ 番号の衝突に注意。** 本節の R1〜R10 は**この表の中だけの通し番号**であり、
+> **番号の衝突に注意。** 本節の R1〜R10 は**この表の中だけの通し番号**であり、
 > `docs/archive/REIMPL_PLAN.md` の R1〜R12（TWR 層の再実装項目）とは**別物**です。
 > 例えば本節の R6 は「更新レート」、`archive/REIMPL_PLAN.md` の R6 は「IRQ 駆動化」を指します。
 > 改番すると既存の相互参照が壊れるので、そのままにしてあります。

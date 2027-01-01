@@ -2583,7 +2583,7 @@ docs/archive/     経緯文書（PROGRESS / REIMPL_PLAN / CRITICAL_REVIEW / SURV
 
 ```
 README.md                    購入者の入口（リポジトリ直下）
-docs/README.md                ★ ドキュメント索引（ここから探す）
+docs/README.md                ドキュメント索引（ここから探す）
 docs/HANDOFF.md               ← このファイル
 docs/GLOSSARY.md              用語集（略語の正式名称と意味）。分からない略語はここ
 docs/UWB_PRIMER.md            UWB 入門。なぜ電波で cm が測れるのか（最初に読む）
