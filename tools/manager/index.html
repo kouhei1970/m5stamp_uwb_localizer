@@ -11,225 +11,232 @@
 :root{
   --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#EEF1F5;
   --ink:#111827; --ink-2:#4B5563; --muted:#5F6673;
-  --line:rgba(17,24,39,.10); --field-line:rgba(17,24,39,.30);
-  --accent:#2A78D6; --accent-ink:#1D5FAF; --btn-bg:#2169C0; --good:#146C34; --warn:#95460A; --bad:#B91C1C;
-  --accent-bg:rgba(42,120,214,.12); --good-bg:rgba(21,128,61,.12);
-  --warn-bg:rgba(180,83,9,.12); --bad-bg:rgba(185,28,28,.12);
+  --line:rgba(17,24,39,.11); --field-line:rgba(17,24,39,.26);
+  --accent:#2A78D6; --btn-bg:#2169C0; --good:#146C34; --warn:#95460A; --bad:#B91C1C;
   --font-ui:-apple-system,"SF Pro Text","Segoe UI",Roboto,"Noto Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif;
   --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --radius:10px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0F1216; --surface:#171B21; --surface-2:#1F252D;
     --ink:#E6E8EC; --ink-2:#A3A9B4; --muted:#949BA6;
-    --line:rgba(255,255,255,.10); --field-line:rgba(255,255,255,.30);
-    --accent:#3987E5; --accent-ink:#7DB4F5; --btn-bg:#2169C0; --good:#4ADE80; --warn:#FBBF24; --bad:#F87171;
-    --accent-bg:rgba(57,135,229,.18); --good-bg:rgba(74,222,128,.16);
-    --warn-bg:rgba(251,191,36,.16); --bad-bg:rgba(248,113,113,.16);
+    --line:rgba(255,255,255,.11); --field-line:rgba(255,255,255,.28);
+    --accent:#3987E5; --btn-bg:#2169C0; --good:#4ADE80; --warn:#FBBF24; --bad:#F87171;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0F1216; --surface:#171B21; --surface-2:#1F252D;
   --ink:#E6E8EC; --ink-2:#A3A9B4; --muted:#949BA6;
-  --line:rgba(255,255,255,.10); --field-line:rgba(255,255,255,.30);
-  --accent:#3987E5; --accent-ink:#7DB4F5; --btn-bg:#2169C0; --good:#4ADE80; --warn:#FBBF24; --bad:#F87171;
-  --accent-bg:rgba(57,135,229,.18); --good-bg:rgba(74,222,128,.16);
-  --warn-bg:rgba(251,191,36,.16); --bad-bg:rgba(248,113,113,.16);
+  --line:rgba(255,255,255,.11); --field-line:rgba(255,255,255,.28);
+  --accent:#3987E5; --btn-bg:#2169C0; --good:#4ADE80; --warn:#FBBF24; --bad:#F87171;
 }
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:14px/1.6 var(--font-ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{margin:0;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--font-ui);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+h1,h2,h3{margin:0;font-weight:600}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}
-select{background:var(--surface);border:1px solid var(--field-line);border-radius:6px;padding:2px 4px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 
-/* ---- 汎用パーツ / shared parts ---- */
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.2;
-  padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-.chip-good{color:var(--good);border-color:var(--good);background:var(--good-bg)}
-.chip-warn{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
-.chip-bad{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
-.chip-mode{color:var(--accent-ink);border-color:var(--accent-ink);background:var(--accent-bg)}
-.btn{font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--field-line);
-  background:var(--surface);color:var(--ink);cursor:pointer}
+/* ---- 部品 / parts ---- */
+.btn{min-height:36px;padding:6px 16px;border-radius:8px;border:1px solid var(--field-line);background:transparent;
+  cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .15s}
 .btn:hover{background:var(--surface-2)}
-.btn-primary{background:var(--btn-bg);border-color:var(--btn-bg);color:#fff;font-weight:600}
-.btn-primary:hover{background:var(--btn-bg);filter:brightness(1.1)}
-.btn-danger{color:var(--bad);border-color:var(--bad)}
-.btn-sm{font-size:12px;padding:4px 10px}
-.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-primary{background:var(--btn-bg);border-color:var(--btn-bg);color:#fff;font-weight:600;min-height:44px;padding:8px 28px;font-size:16px}
+.btn-primary:hover{background:var(--btn-bg);filter:brightness(1.12)}
+.btn-strong{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.btn-strong:hover{background:var(--ink);opacity:.88}
+.btn-quiet{border-color:transparent;color:var(--ink-2);padding:6px 8px}
+.btn-danger{color:var(--bad)}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:none}
+.small{font-size:13px}
 .muted{color:var(--muted)}
-.small{font-size:12px}
 .mono{font-family:var(--font-mono)}
-.note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;background:var(--accent-bg)}
-.note-warn{border-left-color:var(--warn);background:var(--warn-bg)}
-.note-bad{border-left-color:var(--bad);background:var(--bad-bg)}
-.note-good{border-left-color:var(--good);background:var(--good-bg)}
-.note ul,.note ol{margin:4px 0 0;padding-left:20px}
-.errText{color:var(--bad);font-weight:600}
-.warnText{color:var(--warn)}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.stack{display:flex;flex-direction:column;gap:10px}
+.err{color:var(--bad);font-size:13px}
+.warn{color:var(--warn);font-size:13px}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.help{width:24px;height:24px;border-radius:50%;border:1px solid var(--field-line);background:transparent;color:var(--muted);
+  font-size:13px;line-height:1;padding:0;cursor:pointer;margin-left:6px;flex:0 0 auto;vertical-align:middle;position:relative}
+.help::after{content:"";position:absolute;inset:-6px}
+#pop{position:fixed;margin:0;width:min(300px,calc(100vw - 24px));background:var(--surface);color:var(--ink);
+  border:1px solid var(--field-line);border-radius:10px;padding:12px 14px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
 
-input[type=text],input[type=password]{background:var(--surface);border:1px solid var(--field-line);border-radius:8px;
-  padding:6px 9px;min-width:0;width:100%}
+input[type=text],input[type=password]{width:100%;min-width:0;height:36px;padding:4px 10px;background:var(--surface);
+  border:1px solid var(--field-line);border-radius:8px}
 input[type=text]:disabled{background:var(--surface-2);color:var(--ink-2)}
-input.invalid{border-color:var(--bad);border-width:2px;background:var(--bad-bg)}
-input.dirty:not(.invalid){border-color:var(--warn);border-width:2px}
-input[type=checkbox],input[type=radio]{width:16px;height:16px;flex:0 0 auto;margin:0;accent-color:var(--accent)}
-.field{display:flex;flex-direction:column;gap:2px;min-width:0}
-.field>span{font-size:12px;color:var(--ink-2)}
-label.check{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
-label.check input{margin-top:3px}
+input.dirty{border-color:var(--warn);border-width:2px}
+input.invalid{border-color:var(--bad);border-width:2px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field>.lab{font-size:13px;color:var(--muted);display:flex;align-items:center}
+.check{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
+summary{cursor:pointer;color:var(--ink-2);font-size:13px;min-height:36px;display:flex;align-items:center;gap:6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";font-size:11px}
+details[open]>summary::before{content:"▾"}
+pre{margin:4px 0 0;max-height:220px;overflow:auto;background:var(--surface-2);border-radius:8px;padding:8px 10px;
+  white-space:pre-wrap;font:13px/1.55 var(--font-mono);color:var(--ink-2)}
 
-/* ---- 骨格 / page skeleton ---- */
-.topbar{position:sticky;top:0;z-index:20;background:var(--surface);
-  border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(17,24,39,.06)}
-.topbar-inner{max-width:1240px;margin:0 auto;min-height:48px;padding:6px 16px;
-  display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
-.topbar h1{font-size:18px}
-.spacer{flex:1 1 auto}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);flex:0 0 auto}
-main{max-width:1240px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
-#jobBox:empty,#banners:empty{display:none}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.card-head h2{font-size:15px}
-.banner-fake{border:2px dashed var(--warn);background:var(--warn-bg);border-radius:var(--radius);padding:10px 14px;
-  font-weight:600;font-size:16px;text-align:center}
-.empty{border:1px dashed var(--field-line);border-radius:8px;padding:18px;color:var(--ink-2)}
+/* ---- 上の帯 / top bar ---- */
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;height:52px;margin:0 auto;padding:0 20px;display:flex;align-items:stretch;gap:24px}
+.bar h1{font-size:15px;align-self:center;white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tab{border:0;border-bottom:2px solid transparent;border-top:2px solid transparent;background:transparent;color:var(--muted);
+  padding:0 14px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.mark{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:8px}
+.bar .btn{align-self:center;margin-left:auto;min-width:36px;padding:4px 8px}
+.strip{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2);text-align:center;padding:3px 12px}
+.strip.warnStrip{color:var(--warn)}
+@media (max-width:480px){ .bar{gap:8px;padding:0 10px} .tab{padding:0 9px} }
 
-/* ---- USB 機器カード / device cards ---- */
-.ports{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px;align-items:start}
-.dev{border:1px solid var(--field-line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.dev.unreg{border-style:dashed;border-width:2px}
-.mac{font-family:var(--font-mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.mac b{font-size:22px;color:var(--ink);background:var(--surface-2);border:1px solid var(--field-line);
-  border-radius:6px;padding:0 6px;margin-left:2px;white-space:nowrap}
-.idline{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
-.bigid{font-family:var(--font-mono);font-size:34px;font-weight:700;line-height:1.1}
-.devname{font-size:16px;font-weight:600;overflow-wrap:anywhere}
-.next{font-weight:600}
-.labelstep{border:2px solid var(--good);background:var(--good-bg);border-radius:8px;padding:8px 12px;font-weight:600}
-.labelstep strong{font-family:var(--font-mono);font-size:18px}
-.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0;min-width:0}
-.pairs legend{font-size:12px;color:var(--ink-2);padding:0 0 2px}
-.pair{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;cursor:pointer}
-.pair input{margin-top:4px}
-.pair.sel{border-color:var(--accent);border-width:2px;background:var(--accent-bg);padding:7px 9px}
-.pair.off{color:var(--muted);border-style:dashed;cursor:not-allowed}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:480px){ .pairs,.two{grid-template-columns:1fr} }
-summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
-pre{margin:6px 0 0;max-height:220px;overflow:auto;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px/1.6 var(--font-mono);color:var(--ink-2)}
+main{max-width:1120px;margin:0 auto;padding:0 20px 40px}
 
-/* ---- 処理の進み具合 / job panel ---- */
-.job{border-width:2px;border-color:var(--accent);scroll-margin-top:64px}
-.job.failed{border-color:var(--bad)}
-.job.done{border-color:var(--good)}
-.job.waiting_user{border-color:var(--warn)}
-.steps{list-style:none;margin:0;padding:0}
-.steps li{display:grid;grid-template-columns:6.5em 1fr;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);align-items:baseline}
-.steps li:last-child{border-bottom:0}
-.steps .st{font-size:12px;white-space:nowrap}
-.steps li.running{font-weight:600}
-.steps li.pending,.steps li.skipped{color:var(--muted)}
-.steps li.failed{color:var(--bad);font-weight:600}
-.steps li.done .st{color:var(--good)}
-.steps li.running .st{color:var(--accent-ink)}
-.steps .detail{display:block;font-size:12px;font-weight:400;color:var(--ink-2);overflow-wrap:anywhere}
-progress{width:100%;height:12px;accent-color:var(--accent)}
-.prompt{border:3px solid var(--warn);background:var(--warn-bg);border-radius:var(--radius);padding:14px 16px;text-align:center}
-.prompt .head{font-size:13px;font-weight:700;color:var(--warn)}
-.prompt .msg{font-size:22px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+/* ---- 状況の欄 / status area: 見出し 1 つ、ボタン 1 つ ---- */
+.status{padding:28px 0 26px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:176px;justify-content:center}
+.headline{font-size:30px;line-height:1.35;letter-spacing:.01em}
+.tone-bad .headline{color:var(--bad)}
+.tone-good .headline::before{content:"● ";color:var(--good);font-size:.6em;vertical-align:.2em}
+.tone-bad .headline::before{content:"✕ "}
+.sub{font-size:16px;color:var(--ink-2)}
+.status .act{margin-top:8px}
+.status.waiting{align-items:center;text-align:center;padding:36px 0 28px;border-bottom:3px solid var(--warn);margin-bottom:20px}
+.status.waiting summary{justify-content:center}
+.status.waiting .steps{text-align:left}
+.status.waiting .headline{font-size:44px}
+.bar-track{width:min(520px,100%);height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:4px 0}
+.bar-fill{height:100%;background:var(--ink);transition:width .4s}
+.dots{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--muted)}
+.dots i.done{background:var(--muted)}
+.dots i.running{background:var(--ink);border-color:var(--ink);width:11px;height:11px}
+.dots i.failed{background:var(--bad);border-color:var(--bad)}
+.status details{width:min(640px,100%);text-align:left}
+.steps{margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+@media (max-width:700px){ .headline{font-size:24px} .status.waiting .headline{font-size:30px} .sub{font-size:14px} }
 
-/* ---- 台帳 / ledger table: 幅が狭いときは 1 台ずつの箱にする / one box per device when narrow ---- */
-table{border-collapse:collapse;width:100%;font-size:12.5px}
-th,td{padding:8px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-th{font-size:11px;color:var(--muted);font-weight:500}
-td input[type=text]{padding:4px 6px}
-td.c-id{width:84px}
-td.c-name{width:150px}
-td.c-num{width:68px}
-td.c-delay{width:70px}
-td.c-act{width:72px}
-td.c-act .btn{display:block;width:100%;margin-bottom:4px}
-td .msg{display:block;font-size:11px;line-height:1.4;margin-top:2px}
-tr.dup td.c-id input{border-color:var(--bad);border-width:2px}
-@media (max-width:1023px){
-  table,tbody,tr,td{display:block}
-  thead{display:none}
-  tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:1px solid var(--field-line);
-    border-radius:8px;padding:10px;margin-bottom:10px}
-  td,td.c-id,td.c-name,td.c-num,td.c-delay,td.c-act{border:0;padding:0;width:auto;min-width:0}
-  td::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted)}
-  td.c-name,td.c-board,td.c-fw{grid-column:span 2}
-  td.c-act{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
-  td.c-act::before{display:none}
-  td.na{display:none}
-  td.c-act .btn{width:auto;margin:0}
+/* ---- 登録 / registration ---- */
+.reg{display:flex;flex-direction:column;gap:12px;width:min(640px,100%);margin-top:4px}
+/* 広い画面では 2 列にして、下の一覧が画面に入るようにする / two columns when wide so the list stays in view */
+@media (min-width:900px){
+  .reg{width:100%;display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:28px;row-gap:8px;align-items:start}
+  .reg>*{grid-column:2}
+  .reg>.picks{grid-column:1;grid-row:1 / span 4}
+  .reg>.picks .pick{min-height:164px;justify-content:center}
+  .reg>[data-key="extra"],.reg>[data-key="probe"]{grid-column:1 / -1}
 }
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:0;min-width:0}
+.pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;background:var(--surface);
+  border:2px solid var(--line);border-radius:12px;cursor:pointer;text-align:center}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.pick:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.pick.sel{border-color:var(--accent)}
+.pick.sel strong::before{content:"✓ ";color:var(--accent)}
+.pick.off{opacity:.45;cursor:not-allowed}
+.pick svg{width:120px;height:84px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pick strong{font-size:16px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.bigtail{font-family:var(--font-mono);font-weight:700;color:var(--ink)}
 
-.images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
-.img{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px;margin:6px 0 0;font-size:12.5px}
-dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
+/* ---- 機器の一覧 / device list ---- */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.list{border-top:1px solid var(--line)}
+.drow{width:100%;height:60px;display:grid;grid-template-columns:112px minmax(0,1fr) 176px;align-items:center;gap:12px;
+  padding:0 14px;background:var(--surface);border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:var(--ink)}
+.drow:hover{background:var(--surface-2)}
+.drow[aria-expanded="true"]{box-shadow:inset 3px 0 0 var(--accent);background:var(--surface-2)}
+.drow .id{font-family:var(--font-mono);font-size:22px;font-weight:700}
+.drow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.drow .nm small{color:var(--muted);font-size:13px;margin-left:8px}
+.st{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px}
+.st b{font-weight:400;width:1.1em;text-align:center}
+.s-good{color:var(--good)} .s-warn{color:var(--warn)} .s-bad{color:var(--bad)} .s-none{color:var(--muted)} .s-run{color:var(--ink)}
+.stcell{display:flex;align-items:center;gap:10px;min-width:0}
+.usb{font-size:13px;font-weight:600;color:var(--ink-2)}
+.empty{padding:18px 14px;color:var(--muted);border-bottom:1px solid var(--line)}
+@media (max-width:480px){ .drow{grid-template-columns:72px minmax(0,1fr) 140px;gap:6px;padding:0 8px} .drow .id{font-size:16px} .st{gap:4px;font-size:13px} }
 
-dialog{background:var(--surface);color:var(--ink);border:2px solid var(--field-line);border-radius:12px;
-  width:min(520px,calc(100vw - 24px));padding:18px}
+/* ---- 詳細 / detail panel ---- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel:focus-visible{outline:1px solid var(--field-line)}
+.list .panel{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px}
+.panel header{all:unset;display:flex;align-items:center;gap:12px}
+.panel h2{display:flex;align-items:baseline;gap:12px;min-width:0;flex:1}
+.panel h2 span{font-family:var(--font-mono);font-size:30px;font-weight:700;white-space:nowrap}
+.panel h2 em{font-style:normal;font-size:16px;min-width:0}
+.panel .rule{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 16px;margin:0;font-size:13px}
+dt{color:var(--muted);display:flex;align-items:center} dd{margin:0}
+dd .mono b{font-size:18px;margin-left:1px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.op{display:grid;grid-template-columns:168px minmax(0,1fr);gap:10px;align-items:center}
+.op .btn{width:100%}
+.op span{font-size:13px;color:var(--muted);line-height:1.45}
+@media (min-width:1000px){ .split.open{grid-template-columns:minmax(0,1fr) 440px} .split>.panel{position:sticky;top:68px;max-height:calc(100vh - 84px);overflow:auto} }
+@media (max-width:480px){ .op{grid-template-columns:1fr;gap:2px} }
+
+/* ---- 配置 / placement ---- */
+.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:899px){ .place{grid-template-columns:minmax(0,1fr)} }
+.plot{width:100%;max-width:520px;height:auto;display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.plot text{font-size:13px;fill:var(--ink);font-family:var(--font-ui)}
+.plot .tick,.plot .zt{fill:var(--muted)}
+.plot .grid{stroke:var(--line);stroke-width:1}
+.plot .dot{fill:var(--ink)}
+.plot .dot.off{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.plot .ring{fill:none;stroke:var(--warn);stroke-width:2;stroke-dasharray:3 3}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{font-size:13px;font-weight:400;color:var(--muted);text-align:left;padding:0 3px 4px}
+td{padding:6px 3px;border-top:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{width:30%;padding-left:0}
+td .who{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+td input[type=text]{padding:4px 6px}
+@media (max-width:480px){ td input[type=text]{padding:4px 3px;font-size:13px} th:first-child,td:first-child{width:26%} }
+
+.fwrow{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.fwrow h3{font-size:16px}
+.fwver{font-family:var(--font-mono);font-size:16px}
+@media (max-width:600px){ .fwrow{grid-template-columns:1fr;gap:6px} }
+.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--field-line);border-radius:14px;width:min(500px,calc(100vw - 24px));padding:22px}
 dialog::backdrop{background:rgba(0,0,0,.55)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;width:min(640px,calc(100vw - 24px));
-  background:var(--surface);border:2px solid var(--bad);border-radius:var(--radius);padding:10px 14px;
-  box-shadow:0 4px 20px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start}
+dialog h2{font-size:20px}
+dialog ul{margin:0;padding-left:20px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;width:min(620px,calc(100vw - 24px));background:var(--surface);
+  border:2px solid var(--bad);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
 #toast.ok{border-color:var(--good)}
-#toast span{flex:1 1 auto;overflow-wrap:anywhere}
-footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 0 24px}
+#toast span{flex:1 1 auto}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 20px}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-inner">
+<header>
+  <div class="bar">
     <h1>機器管理</h1>
-    <div class="row small" role="status"><span class="dot" id="connDot"></span><span id="connText">サーバに接続中…</span></div>
-    <span class="chip chip-warn" id="warnChip" hidden></span>
-    <span class="chip chip-mode" id="busyChip" hidden>処理中（他の操作はできません）</span>
-    <div class="spacer"></div>
-    <label class="row small" id="sceneBox" hidden>デモの場面 <select id="sceneSel"></select></label>
-    <button class="btn btn-sm" id="btnTheme" type="button"></button>
+    <div class="tabs" role="tablist" aria-label="表示の切替" id="tabs"></div>
+    <button class="btn btn-quiet" id="btnTheme" type="button"></button>
   </div>
-</div>
+</header>
+<div id="strips"></div>
 
 <main>
-  <div class="stack" id="banners"></div>
-  <div id="jobBox"></div>
-  <section class="card" aria-labelledby="hPorts">
-    <div class="card-head"><h2 id="hPorts">USB につないだ機器</h2><span class="muted small" id="portCount"></span></div>
-    <div class="note note-warn small" style="margin-bottom:12px"><strong>台帳に登録していない Mini DIP は電源を切ってください。</strong>
-      以前の試験で使った基板が古い ID のまま動いていると、同じ ID の機器が 2 台になります（登録して書き直す基板を USB につなぐときは除きます）。</div>
-    <p class="muted small" style="margin-bottom:10px">MAC = 基板ごとに決まっている固有の番号。末尾の 4 文字（大きく表示）で基板を見分けます。</p>
-    <div id="ports"><div class="empty">読み込み中…</div></div>
-  </section>
-  <section class="card" aria-labelledby="hLedger">
-    <div class="card-head"><h2 id="hLedger">台帳</h2><span class="muted small">台帳 = この Mac に保存する機器の一覧。書き換えた欄は、その行の「保存」を押すと反映されます。</span></div>
-    <div id="ledger"></div>
-  </section>
-  <section class="card" aria-labelledby="hImages">
-    <div class="card-head"><h2 id="hImages">ファーム</h2><div id="buildBox"></div></div>
-    <p class="muted small" style="margin-bottom:10px">ファーム = 基板に書き込むプログラム。ここに表示した版が「書き込みと設定」で書き込まれます。ビルド = ソースから書き込み用のファイルを作ること。</p>
-    <div id="images"></div>
-  </section>
-  <footer>この画面はこの Mac の中だけで動きます（外部への通信なし）</footer>
+  <section id="status" class="status" aria-label="次にすること"><h2 class="headline">読み込み中…</h2></section>
+  <div id="tab-devices" role="tabpanel" aria-labelledby="t-devices"></div>
+  <div id="tab-place" role="tabpanel" aria-labelledby="t-place" hidden></div>
+  <div id="tab-firmware" role="tabpanel" aria-labelledby="t-firmware" hidden></div>
 </main>
+<footer id="foot" hidden><label class="line small muted">デモの場面 <select id="sceneSel"></select></label></footer>
 
-<div id="toast" role="alert" hidden><span id="toastText"></span><button class="btn btn-sm" type="button" id="toastClose">閉じる</button></div>
+<div id="pop" popover></div>
+<div id="toast" role="alert" hidden><span id="toastText"></span><button class="btn btn-quiet" type="button" id="toastClose">閉じる</button></div>
 <dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
 
 <script>
@@ -247,28 +254,47 @@ const PAIRS = {
   anchor:{role:'anchor', board:'stamps3mini', title:'アンカー', boardName:'Stamp-S3 Mini DIP', variant:'anchor-stamps3mini'},
   tag:   {role:'tag',    board:'stampfly',    title:'タグ',     boardName:'StampFly',          variant:'tag-stampfly'}
 };
-const BOARD_NAMES = {stamps3mini:'Stamp-S3 Mini DIP', stampfly:'StampFly'};
-const STEP_STATE = {pending:'○ 未実行', running:'▶ 実行中', done:'✓ 完了', failed:'✕ 失敗', skipped:'－ 省略'};
-const JOB_KIND = {setup:'書き込みと設定', verify:'照合', sync_table:'アンカー表をタグに書く', restore:'飛行用ファームに戻す', build:'ファームのビルド'};
-const JOB_STATE = {running:'実行中', waiting_user:'利用者の操作待ち', done:'完了', failed:'失敗', cancelled:'中止しました'};
+const STEP_NAMES = {check:'接続の確認', identify:'基板の確認', backup:'今の中身の保存', flash:'書き込み', replug:'USB の差し直し',
+  configure:'設定', reboot:'再起動', verify:'読み戻して確認', build:'ファームの作成'};
+const STEP_HINT = {check:'USB の接続を確かめて、もう一度実行してください', identify:'USB を差し直して、もう一度実行してください',
+  backup:'ケーブルを確かめて、もう一度実行してください', flash:'ケーブルを確かめて、もう一度実行してください',
+  replug:'差し直せる状態にして、もう一度実行してください', configure:'USB を差し直して、もう一度実行してください',
+  reboot:'USB を差し直して、もう一度実行してください', verify:'下の理由を確かめて、もう一度実行してください',
+  build:'詳しい記録を確かめて、もう一度実行してください'};
+const STEP_MARK = {pending:'○', running:'▶', done:'✓', failed:'✕', skipped:'－'};
+const HELP = {
+  mac:'MAC アドレスは、基板ごとに決まっている固有の番号です。末尾の 4 文字で基板を見分けます。',
+  id:'UWB の通信で機器を区別する番号です。タグは 0x0001 に固定、アンカーは 0x0002〜0xFFFE で重複できません。',
+  check:'基板を再起動してから設定を読み出し、ここの内容と比べます。基板の内容は変えません。',
+  delay:'アンテナ遅延の補正値です。距離に換算した値 [m] で、測った距離に加えます。',
+  pos:'アンカーを置いた位置です。x・y は平面、z は高さ [m]。測っていない軸は空欄にします（0 は「0 m の位置」という意味になります）。',
+  fw:'ファームは基板に書き込むプログラムです。「作り直す」はソースから書き込み用のファイルを作ります。'
+};
 
 /* ---- 状態 / UI state ---- */
 let S = null;                 // GET /api/state
 let J = null;                 // 直近の Job / latest job
-let online = false;
-let dismissedJob = null;
+let online = false, loaded = false;
 let sending = false;          // POST の応答待ち / a POST is in flight
 let epoch = 0;                // POST のたびに増やす / bumped per POST to discard older reads
+let selected = null;          // 詳細を開いている機器の MAC / device whose panel is open
+let showDelay = false;
+let statusKind = '';          // 状況の欄の内容 / what the status area shows
+let dismissed = null;         // 閉じた Job の id / id of the dismissed job
+try{ if(!DEMO) dismissed = sessionStorage.getItem('uwbMgrDismissed'); }catch(e){}
 const regDraft = {};          // mac -> {pair,label,addr,confirm}
-const rowDraft = {};          // mac -> {field: 入力中の値 / unsaved value}
+const rowDraft = {};          // mac -> {field: 未保存の値 / unsaved value}（詳細と配置で共通 / shared by panel and placement）
 const probes = {};            // mac -> probe の結果 or {error}
-const wifiSsid = {};          // mac -> SSID (パスワードは保持しない / the password is never kept)
+const skipped = {};           // 「あとで」にした未登録の基板 / unregistered boards set aside
+const wifiSsid = {};          // mac -> SSID（パスワードは保持しない / the password is never kept）
+const lastFlash = {};         // mac -> 直前の setup の flash（もう一度のため / for retry）
 
 /* ---- DOM の組み立てと差分反映 / element builder and in-place patching ----
    入力中の欄・開いた折り畳み・フォーカスを保つため、作り直さず差分だけを反映する
    patch the live DOM instead of rebuilding it, so typing, focus and open <details> survive polling */
+const SVG_TAGS = new Set(['svg','g','line','circle','rect','text','path']);
 function h(tag, props, ...kids){
-  const e = document.createElement(tag);
+  const e = SVG_TAGS.has(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   const p = props || {};
   for(const k in p){
     const v = p[k];
@@ -321,96 +347,260 @@ const jobActive = () => !!J && (J.state === 'running' || J.state === 'waiting_us
 const locked = () => !online || sending || jobActive();
 const devices = () => (S && S.devices) || [];
 const devByMac = mac => devices().find(d => d.mac === mac);
-const imageFor = variant => ((S && S.images) || []).find(i => i.variant === variant);
+const imageFor = role => ((S && S.images) || []).find(i => i.variant === PAIRS[role].variant);
+const imageOk = role => { const i = imageFor(role); return !!i && i.ok !== false; };
 const macTail = mac => String(mac).slice(-5);
 const hex4 = n => '0x' + n.toString(16).toUpperCase().padStart(4, '0');
 const parseAddr = s => /^0x[0-9a-f]{1,4}$/i.test(String(s).trim()) ? parseInt(s, 16) : null;
-const nameOf = d => d.label || '（名前なし）';
+const nameOf = d => d.label || d.addr;
 const fmtAt = s => s ? String(s).replace('T', ' ').slice(0, 16) : '—';
+/* 英数字で終わる名前の後ろだけ空ける / add a space only after a name ending in ASCII */
+const sp = n => n && /[A-Za-z0-9)]$/.test(n) ? n + ' ' : n;
+/* アンカーを ID 順、最後にタグ / anchors in ID order, then the tag */
+const ordered = list => list.slice().sort((a, b) => (a.role === 'tag') - (b.role === 'tag') || (parseAddr(a.addr) || 0) - (parseAddr(b.addr) || 0));
+const isReady = d => !!(d.firmware && d.verified && d.verified.ok);
+const noPos = a => [a.x, a.y, a.z].some(v => v === null || v === undefined);
+/* StampFly に本システムのファームが無いとき、書き込みの前に必ず確認する / always confirm before writing a StampFly without our firmware */
+const firstWrite = d => d.board === 'stampfly' && !d.firmware;
 
-function macView(mac){
-  const s = String(mac);
-  return h('div', {class:'mac', title:'MAC アドレス（基板ごとに決まっている固有の番号）'}, 'MAC ', s.slice(0, -5), h('b', null, s.slice(-5)));
+/* 1 台の状態は 1 つ（上ほど優先）/ one status per device, highest priority first */
+function devStatus(d, job){
+  const st = (tone, mark, word, why) => ({tone, mark, word, why});
+  if(job && (job.state === 'running' || job.state === 'waiting_user') && job.mac === d.mac) return st('run', '◐', '処理中', 'この機器の作業中です');
+  const v = d.verified;
+  if(v && v.ok === false && !(v.detail && v.detail.error === '中止しました'))
+    return st('bad', '✕', '失敗', (v.detail && v.detail.error) || '前の作業が終わりませんでした');
+  if(!d.firmware) return st('none', '○', '未書き込み', 'このシステムのファームは入っていません');
+  if(!(v && v.ok)) return st('warn', '△', '未確認', '設定をまだ確認できていません');
+  if(d.role === 'tag' && d.table_stale) return st('warn', '△', '位置が未反映', 'タグの中のアンカーの位置が、この画面の内容と違います');
+  if(d.update_available) return st('none', '↑', '更新あり', '新しいファームがあります。今のままでも使えます');
+  return st('good', '●', '準備完了', '書き込みと確認が済んでいます');
 }
+const statusView = s => h('span', {class:'st s-' + s.tone}, h('b', {'aria-hidden':'true'}, s.mark), s.word);
+
+/* タグに位置を書き込めない理由（重要な順）/ why positions cannot be written to the tag, most important first */
+function syncBlocker(s, drafts, busy){
+  const devs = s.devices, tag = devs.find(d => d.role === 'tag');
+  const anchors = ordered(devs.filter(d => d.role === 'anchor' && d.enabled !== false));
+  if(Object.keys(drafts).length) return '先に変更を保存してください';
+  if(!anchors.length) return '使うアンカーがありません';
+  const miss = anchors.filter(noPos);
+  if(miss.length) return nameOf(miss[0]) + (miss.length > 1 ? ' ほか ' + (miss.length - 1) + ' 台' : '') + ' の位置が未入力です';
+  if(anchors.length > 8) return '使うアンカーは 8 台までです';
+  if(!tag) return 'タグがまだ登録されていません';
+  if(!tag.firmware) return 'タグにまだ書き込んでいません';
+  if(!tag.connected) return 'タグを USB につないでください';
+  if(busy) return '処理中です';
+  return null;
+}
+
+/* ---- 次にすること: 状態から 1 つに決める純粋な関数 ----
+   what to do next: a pure function of (state, job, ui) */
+function nextAction(s, job, ui){
+  const devs = ordered(s.devices || []);
+  const byMac = m => devs.find(d => d.mac === m);
+  const anchors = devs.filter(d => d.role === 'anchor'), tag = devs.find(d => d.role === 'tag');
+  const used = anchors.filter(d => d.enabled !== false);
+  const needs = d => d.enabled !== false && !isReady(d);
+  const jd = job && job.mac ? byMac(job.mac) : null;
+  const who = jd ? nameOf(jd) : job && job.mac ? macTail(job.mac) : '';
+  const old = job && job.id === ui.dismissed;
+  const steps = (job && job.steps) || [];
+  const R = (tone, headline, sub, button, more) => Object.assign({tone, headline, sub, button:button || null}, more || {});
+  const B = (label, act, disabled) => ({label, act, disabled:!!disabled});
+
+  if(job && job.state === 'waiting_user')
+    return R('wait', 'USB を抜いて、差し直してください',
+      who + (jd ? '・' + jd.addr : '') + '・MAC 末尾 ' + macTail(job.mac || '') + '（電池を付けていれば外す）', null, {kind:'waiting'});
+  if(job && job.state === 'running'){
+    const title = {setup:sp(who) + 'に書き込んでいます', verify:sp(who) + 'を確認しています', sync_table:'タグに位置を書き込んでいます',
+      restore:'飛行用ファームに戻しています', build:'ファームを作っています'}[job.kind] || '処理しています';
+    return R('run', title, null, null, {kind:'running'});
+  }
+  if(job && !old && (job.state === 'failed' || job.state === 'cancelled') && (!job.mac || jd)){
+    const bad = steps.find(x => x.state === 'failed');
+    const late = bad && ['configure','reboot','verify'].includes(bad.key);
+    const title = job.state === 'cancelled' ? (who ? sp(who) + 'の' : '') + '作業を中止しました' :
+      {setup:late ? sp(who) + 'の設定を確認できませんでした' : sp(who) + 'に書き込めませんでした', verify:sp(who) + 'を確認できませんでした',
+       sync_table:'タグに位置を書き込めませんでした', restore:'飛行用ファームに戻せませんでした', build:'ファームを作れませんでした'}[job.kind] || '処理に失敗しました';
+    const away = jd && !jd.connected;
+    return R(job.state === 'failed' ? 'bad' : 'plain', title,
+      away ? sp(who) + 'を USB につないで、もう一度実行してください' :
+      job.state === 'cancelled' ? '準備ができたら、もう一度実行してください' :
+      (bad ? '「' + (STEP_NAMES[bad.key] || bad.title) + '」で止まりました。' + (STEP_HINT[bad.key] || '') : 'もう一度実行してください'),
+      B('もう一度', {type:'retry'}, away), {kind:'failed', error:job.state === 'failed' ? job.error : null});
+  }
+  const unreg = (s.ports || []).filter(p => !byMac(p.mac) && !ui.skipped[p.mac]);
+  if(unreg.length > 1)
+    return R('plain', '基板を 1 台だけつないでください',
+      '未登録の基板が ' + unreg.length + ' 台あります（末尾 ' + unreg.map(p => macTail(p.mac)).join('、') + '）。1 台を残して抜くか、下で 1 台を選んでください', null, {kind:'many', macs:unreg.map(p => p.mac)});
+  if(unreg.length === 1)
+    return R('plain', '新しい基板を登録します', 'MAC の末尾 ' + macTail(unreg[0].mac) + '。手元の基板と同じ絵を選んでください', null,
+      {kind:'register', mac:unreg[0].mac});
+  if(job && !old && job.state === 'done' && job.kind === 'restore' && jd)
+    return R('good', '飛行用ファームに戻しました', jd.connected ? 'StampFly の USB を抜いてください' : null,
+      B('閉じる', {type:'dismiss'}), {kind:'restored'});
+
+  const next = devs.find(d => d.connected && needs(d));
+  if(next){
+    if(ui.drafts[next.mac]) return R('plain', sp(nameOf(next)) + 'に未保存の変更があります', '保存するか、元に戻してください',
+      B('開く', {type:'open', mac:next.mac}), {kind:'unsaved'});
+    if(!ui.imageOk(next.role)) return R('plain', '書き込むファームがありません', '「ファーム」で作り直してください',
+      B('ファームを開く', {type:'tab', tab:'firmware'}), {kind:'nofw'});
+    return R('plain', sp(nameOf(next)) + 'に書き込みます',
+      next.addr + '・MAC 末尾 ' + macTail(next.mac) + (firstWrite(next) ? '。プロペラを外してください' : ''),
+      B('書き込む', {type:'setup', mac:next.mac}), {kind:'write'});
+  }
+  if(job && !old && job.state === 'done' && job.kind === 'setup' && jd && jd.role === 'anchor' && isReady(jd)){
+    const more = !(tag && isReady(tag) && anchors.every(d => d.enabled === false || isReady(d)));
+    return R('good', sp(nameOf(jd)) + 'の準備ができました',
+      jd.addr + ' のラベルを貼って' + (more ? '、次の基板をつないでください' : 'ください'),
+      B('ラベルを貼った', {type:'dismiss'}), {kind:'anchorDone'});
+  }
+  const pending = devs.filter(needs);
+  if(pending.length) return R('plain', 'あと ' + pending.length + ' 台です', sp(nameOf(pending[0])) + 'を USB につないでください', null, {kind:'remain'});
+  if(!devs.length) return R('plain', '基板を 1 台、USB でつないでください', 'アンカーから始めて、StampFly は最後です', null, {kind:'empty'});
+  if(!tag) return anchors.length >= 4 ?
+    R('plain', '次は StampFly です', 'USB につないでください（アンカーを増やすときは先にアンカー）', null, {kind:'tagNext'}) :
+    R('plain', '次の基板をつないでください', 'アンカーが先、StampFly は最後です', null, {kind:'tagNext'});
+  if(!used.length) return R('plain', 'アンカーを登録してください', 'アンカーの基板を 1 台、USB でつないでください', null, {kind:'noAnchor'});
+  if(used.some(noPos)){
+    const n = used.filter(noPos).length;
+    return R('plain', 'アンカーの位置を入力してください', n + ' 台の位置がまだです', B('位置を入力する', {type:'tab', tab:'place'}), {kind:'position'});
+  }
+  if(Object.keys(ui.drafts).length) return R('plain', '変更を保存してください', '保存していない値があります',
+    B('位置を開く', {type:'tab', tab:'place'}), {kind:'unsaved'});
+  if(tag.table_stale){
+    if(used.length > 8) return R('plain', '使うアンカーは 8 台までです', '使わないアンカーの「使用する」を切ってください', null, {kind:'tooMany'});
+    return tag.connected ?
+      R('plain', 'タグに位置を書き込みます', 'アンカー ' + used.length + ' 台の位置を StampFly に入れます',
+        B('タグに位置を書き込む', {type:'sync', mac:tag.mac}), {kind:'stale'}) :
+      R('plain', 'タグを USB につないでください', 'アンカーの位置をまだタグに書き込んでいません', null, {kind:'staleAway'});
+  }
+  return R('good', '測位の準備ができました', 'タグの Wi-Fi（uwb-tag）につなぐと、http://192.168.4.1/ で測位画面が見られます',
+    B('測位画面を開く', {type:'link', href:'http://192.168.4.1/'}),
+    {kind:'ready', note:'登録していない Mini DIP は電源を切ってください（ID が重なることがあります）'});
+}
+
+/* ---- ？ の説明 / help popovers ---- */
+const help = key => h('button', {type:'button', class:'help', 'aria-label':'説明を表示', 'data-help':key}, '？');
+let popAnchor = null;
+function placePop(){
+  const pop = $('pop');
+  if(!popAnchor || !popAnchor.isConnected || !pop.matches(':popover-open')) return;
+  const r = popAnchor.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+  pop.style.left = Math.max(12, Math.min(r.left - 20, innerWidth - w - 12)) + 'px';
+  pop.style.top = (r.bottom + ht + 12 > innerHeight ? Math.max(12, r.top - ht - 8) : r.bottom + 8) + 'px';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.help');
+  if(!b) return;
+  e.preventDefault();
+  popAnchor = b;
+  $('pop').textContent = HELP[b.dataset.help];
+  $('pop').showPopover();
+  placePop();
+});
+addEventListener('scroll', placePop, true);   // スクロールしてもボタンの近くに置く / stay next to its button
+
+/* ---- 入力と保存 / drafts, validation, saving ---- */
+const NUM = ['x','y','z','delay_m'];
+const serverValue = (d, f) => d[f] === null || d[f] === undefined ? '' : String(d[f]);
+const draftValue = (d, f) => rowDraft[d.mac] && rowDraft[d.mac][f] !== undefined ? rowDraft[d.mac][f] : serverValue(d, f);
+
 /* ID の誤り。無ければ null / returns the reason an ID is unusable, or null */
 function addrError(text, role, mac){
   const n = parseAddr(text);
   if(n === null) return '0x0003 のように 0x で始まる 16 進数で入れてください';
   if(role === 'anchor' && (n < 2 || n > 0xFFFE)) return 'アンカーの ID は 0x0002〜0xFFFE です（0x0001 はタグ用）';
   const other = devices().find(d => d.mac !== mac && parseAddr(d.addr) === n);
-  if(other) return '重複：' + nameOf(other) + '（MAC 末尾 ' + macTail(other.mac) + '）が同じ ID です';
+  if(other) return '重複：' + nameOf(other) + '（末尾 ' + macTail(other.mac) + '）と同じ ID です';
   const pending = Object.keys(rowDraft).find(m => m !== mac && rowDraft[m].addr !== undefined && parseAddr(rowDraft[m].addr) === n);
-  if(pending) return '重複：MAC 末尾 ' + macTail(pending) + ' の入力中の ID と同じです';
+  if(pending) return '重複：末尾 ' + macTail(pending) + ' の入力中の ID と同じです';
   return null;
 }
-function stateChip(d){
-  if(d.update_available) return h('span', {class:'chip chip-mode'}, '↑ 更新あり');
-  if(d.verified && d.verified.ok) return h('span', {class:'chip chip-good'}, '✓ 照合済み');
-  return h('span', {class:'chip chip-warn'}, '！ 未照合');
-}
-/* StampFly に一度も書いていないと台帳から分かる場合 / the ledger shows no write and no backup yet */
-const firstWrite = d => d.board === 'stampfly' && !d.backup && !d.firmware;
-const anchorDone = d => !!d && d.role === 'anchor' && !!(d.verified && d.verified.ok) && !d.update_available;
-
-/* 照合できたアンカーの次の作業 / what to do once an anchor has been verified */
-function labelStep(d){
-  // タグ登録済みか全アンカー完了なら、次の基板の案内は出さない / no "next board" line once the fleet is done
-  const more = !devices().some(x => x.role === 'tag' && x.firmware) && !(devices().some(x => x.role === 'tag') && devices().filter(x => x.role === 'anchor').every(anchorDone));
-  return h('div', {class:'labelstep', key:'label'},
-    h('div', null, '1. この基板に ', h('strong', null, d.addr), ' と書いたラベルを貼る'),
-    more ? h('div', null, '2. USB を抜いて、次の基板をつなぐ') : null);
-}
-
-/* アンカー表をタグに書けない理由 / what blocks writing the anchor table */
-function tableBlockers(tag){
-  const out = [];
-  const anchors = devices().filter(d => d.role === 'anchor' && d.enabled !== false);
-  for(const a of anchors){
-    if([a.x, a.y, a.z].some(v => v === null || v === undefined))
-      out.push('座標が未入力：' + nameOf(a) + '（' + a.addr + '）。台帳の x / y / z を入れて保存してください');
+function fieldError(d, f, v){
+  if(f === 'addr') return d.role === 'tag' ? null : addrError(v, d.role, d.mac);
+  if(f === 'label') return v.trim() ? null : '名前を入れてください';
+  if(NUM.includes(f)){
+    if(String(v).trim() === '') return f === 'delay_m' ? '数値を入れてください' : null;  // 空欄は未測量 / blank = not surveyed
+    return Number.isFinite(Number(v)) ? null : '数値を入れてください';
   }
-  if(!anchors.length) out.push('使用するアンカーが台帳にありません');
-  if(anchors.length > 8) out.push('使用するアンカーは 8 台までです。台帳で「使用」を外してください');
-  if(!tag.firmware) out.push('タグにこのシステムのファームをまだ書き込んでいません（先に「書き込みと設定」）');
-  if(!tag.connected) out.push('タグ（StampFly）が USB につながっていません');
-  if(Object.keys(rowDraft).length) out.push('台帳に保存していない変更があります（保存か取消をしてください）');
-  return out;
+  return null;
 }
-function tableBox(tag, key){
-  const block = tableBlockers(tag);
-  const stale = !!tag.table_stale;
-  return h('div', {class:'note' + (stale || block.length ? ' note-warn' : ''), key},
-    h('div', {class:'row'},
-      h('strong', null, 'タグに入っているアンカー表（各アンカーの ID と座標）：'),
-      stale ? h('span', {class:'chip chip-warn'}, '！ 古い（台帳と違う）') : h('span', {class:'chip chip-good'}, '✓ 台帳と同じ')),
-    block.length ? h('div', null, '今は書き込めません。理由：', h('ul', null, block.map(t => h('li', null, t)))) : null,
-    h('div', {class:'row', style:'margin-top:6px'},
-      h('button', {type:'button', class:'btn' + (stale && !block.length ? ' btn-primary' : ''), disabled:locked() || block.length > 0,
-        onclick:() => startJob('sync_table', {mac:tag.mac})}, 'アンカー表をタグに書く')));
+const draftBad = mac => { const d = devByMac(mac); return !d || Object.keys(rowDraft[mac] || {}).some(f => fieldError(d, f, rowDraft[mac][f])); };
+function edit(mac, f, v){
+  const d = devByMac(mac);
+  const dr = rowDraft[mac] || (rowDraft[mac] = {});
+  if(v === serverValue(d, f)) delete dr[f]; else dr[f] = v;
+  if(!Object.keys(dr).length) delete rowDraft[mac];
+  render();
+}
+function revert(macs){
+  for(const m of macs) delete rowDraft[m];
+  if(document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+  render();
+}
+/* 1 台ずつ順に保存し、失敗したら止める / save device by device, stop at the first error */
+async function save(macs){
+  if(locked() || macs.some(draftBad)) return;
+  let done = 0;
+  for(const mac of macs){
+    const d = devByMac(mac), dr = rowDraft[mac];
+    if(!d || !dr) continue;
+    const body = {mac};
+    for(const f of Object.keys(dr)){
+      if(f === 'addr') body.addr = hex4(parseAddr(dr[f]));
+      else if(f === 'label') body.label = dr[f].trim();
+      else body[f] = String(dr[f]).trim() === '' ? null : Number(dr[f]);
+    }
+    const sent = Object.assign({}, dr);
+    if(!await post('/api/device/update', body, nameOf(d) + ' を保存できませんでした：')) break;
+    // 送信後に打ち直した欄は残す / keep fields edited again after sending
+    const now = rowDraft[mac] || {};
+    for(const f in sent) if(now[f] === sent[f]) delete now[f];
+    if(!Object.keys(now).length) delete rowDraft[mac];
+    done++;
+    await refresh();
+  }
+  if(done === macs.length){
+    if(document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+    toast('保存しました', true);
+    render();
+  }
+}
+/* 入力欄 1 つ / one editable field bound to the shared draft */
+function input(d, f, label, extra){
+  const v = draftValue(d, f), changed = rowDraft[d.mac] && rowDraft[d.mac][f] !== undefined;
+  const bad = changed || f === 'addr' ? fieldError(d, f, v) : null;
+  return h('input', Object.assign({type:'text', value:v, autocomplete:'off', spellcheck:'false', 'data-field':f, 'data-mac':d.mac,
+    class:(bad ? 'invalid' : changed ? 'dirty' : '') + (f === 'label' ? '' : ' mono'),
+    'aria-label':nameOf(d) + ' の ' + label, 'aria-invalid':bad ? 'true' : null,
+    inputmode:NUM.includes(f) ? 'decimal' : null,
+    oninput:e => edit(d.mac, f, e.target.value),
+    onkeydown:e => {
+      if(e.isComposing) return;
+      if(e.key === 'Enter'){ e.preventDefault(); save([d.mac]); }
+      else if(e.key === 'Escape' && rowDraft[d.mac]){ e.preventDefault(); e.stopPropagation(); revert([d.mac]); }
+    }}, extra || {}));
+}
+const errorsOf = (d, fields) => fields.filter(f => rowDraft[d.mac] && rowDraft[d.mac][f] !== undefined)
+  .map(f => fieldError(d, f, rowDraft[d.mac][f])).filter(Boolean);
+
+/* ---- 基板の絵 / line drawings of the two boards ---- */
+function drawing(kind){
+  const p = d => h('path', {d});
+  const r = (x, y, width, height, rx) => h('rect', {x, y, width, height, rx});
+  const c = (cx, cy, rad) => h('circle', {cx, cy, r:rad});
+  if(kind === 'anchor') return h('svg', {viewBox:'0 0 120 84', 'aria-hidden':'true'},
+    r(30, 12, 60, 60, 5), r(16, 31, 22, 22, 9), r(46, 28, 24, 24, 3),            // 基板・USB-C・チップ / board, USB-C, chip
+    r(80, 20, 14, 44, 2), [0,1,2,3,4,5,6,7,8,9,10,11].map(i => p('M84 ' + (24 + i * 3.3) + 'h6')));  // 12 ピン / 12-pin
+  return h('svg', {viewBox:'0 0 120 84', 'aria-hidden':'true'},                  // 上から見た機体 / quadcopter from above
+    p('M52 34 38 22M68 34 82 22M52 50 38 62M68 50 82 62'), r(50, 30, 20, 24, 6), c(60, 42, 4), p('M56 27l4-5 4 5'),
+    [[34,19],[86,19],[34,65],[86,65]].map(([x, y]) => [c(x, y, 15), c(x, y, 2.5), p('M' + (x - 9) + ' ' + (y + 5) + 'l18-10')]));
 }
 
-/* ---- USB 機器カード / one card per port ---- */
-function portCard(p){
-  const d = p.registered ? devByMac(p.mac) : null;
-  return d ? regCard(p, d) : unregCard(p);
-}
-function probeView(mac){
-  const r = probes[mac];
-  if(!r) return null;
-  if(r.busy) return h('div', {class:'note', key:'probe'}, '読み取り中…');
-  if(r.error) return h('div', {class:'note note-bad', key:'probe'}, '読み取りに失敗：' + r.error);
-  if(!r.responding) return h('div', {class:'note note-warn', key:'probe'},
-    '応答がありません。まだこのシステムのファームが入っていない基板では、これが普通です。基板は目で見て確認してください。');
-  const pb = probeBoard(mac);
-  return h('div', {class:'note' + (pb === 'other' ? ' note-bad' : ''), key:'probe'},
-    h('div', null, '応答あり：基板 ', h('strong', null, r.board || '不明'), ' ／ ファーム ' + (r.app || '不明') +
-      (r.fw ? ' ' + r.fw : '') + ' ／ ID ' + (r.addr || '不明')),
-    pb === 'other' ? h('div', {class:'errText'}, '対象外の基板です。登録できません。') : null,
-    pb === 'stamps3mini' && (r.app === 'uwb_tag' || r.app === 'uwb_anchor') ?
-      h('div', null, '以前に書いた ' + r.app + ' が入っています。アンカーとして登録できます。「書き込みと設定」で上書きされます。') : null,
-    r.raw ? h('details', null, h('summary', null, '読み取った内容そのまま'), h('pre', null, r.raw)) : null);
-}
-/* info が答えた基板名を台帳の名前にそろえる / normalise the board name reported by `info` */
+/* ---- 登録 / registration form ---- */
 function probeBoard(mac){
   const r = probes[mac];
   if(!r || !r.responding || !r.board) return null;
@@ -419,320 +609,403 @@ function probeBoard(mac){
   if(s === 'stampfly') return 'stampfly';
   return 'other';
 }
-function unregCard(p){
-  const mac = p.mac;
+function probeView(mac){
+  const r = probes[mac];
+  if(!r) return null;
+  if(r.busy) return h('p', {class:'small muted', key:'probe', role:'status'}, '読み取り中…');
+  if(r.error) return h('p', {class:'err', key:'probe', role:'alert'}, '読み取れませんでした：' + r.error);
+  if(!r.responding) return h('p', {class:'small muted', key:'probe', role:'status'}, '応答なし（まだ書き込んでいない基板では普通です）');
+  const pb = probeBoard(mac);
+  return h('div', {key:'probe', role:'status'},
+    h('p', {class:'small'}, '基板 ' + (r.board || '不明') + '・ファーム ' + (r.app || '不明') + (r.fw ? ' ' + r.fw : '') + '・ID ' + (r.addr || '不明')),
+    pb === 'other' ? h('p', {class:'err'}, '対象外の基板です。登録できません') : null,
+    pb === 'stamps3mini' && r.app ? h('p', {class:'small muted'}, 'アンカーとして登録できます。書き込むと今の中身は上書きされます') : null,
+    r.raw ? h('details', {key:'raw'}, h('summary', null, '読み取った内容'), h('pre', null, r.raw)) : null);
+}
+function regForm(mac){
   const dr = regDraft[mac] || (regDraft[mac] = {pair:null, label:null, addr:null, confirm:false});
   const pair = dr.pair ? PAIRS[dr.pair] : null;
   const tagExists = devices().some(d => d.role === 'tag');
-  const anchorCount = devices().filter(d => d.role === 'anchor').length;
-  const label = dr.label !== null ? dr.label : pair ? (pair.role === 'tag' ? 'タグ' : 'A' + (anchorCount + 1)) : '';
+  const label = dr.label !== null ? dr.label : pair ? (pair.role === 'tag' ? 'タグ' : 'A' + (devices().filter(d => d.role === 'anchor').length + 1)) : '';
   const addr = dr.pair === 'tag' ? '0x0001' : dr.addr !== null ? dr.addr : (S.next_addr || '');
   const aerr = pair ? addrError(addr, pair.role, mac) : null;
   const pb = probeBoard(mac);
-  const why = [];
-  if(!pair) why.push('基板の型を選ぶ');
-  else if(!label.trim()) why.push('名前を入れる');
-  if(aerr) why.push('ID を直す');
-  if(pb === 'other') why.push('（対象外の基板は登録できません）');
-  else if(pb && pair && pb !== pair.board) why.push('読み取り結果（' + BOARD_NAMES[pb] + '）に合う型を選ぶ');
-  if(!dr.confirm) why.push('基板を目で確認してチェックを入れる');
-
-  const option = k => {
+  const why = !pair ? '絵を選んでください' : !label.trim() ? '名前を入れてください' : aerr ? 'ID を直してください' :
+    pb === 'other' ? '対象外の基板は登録できません' : pb && pb !== pair.board ? '読み取り結果と違う絵が選ばれています' :
+    !dr.confirm ? '確認のチェックを入れてください' : null;
+  const card = k => {
     const o = PAIRS[k], off = k === 'tag' && tagExists;
-    return h('label', {class:'pair' + (dr.pair === k ? ' sel' : '') + (off ? ' off' : '')},
+    return h('label', {class:'pick' + (dr.pair === k ? ' sel' : '') + (off ? ' off' : ''), key:k},
       h('input', {type:'radio', name:'pair-' + mac, value:k, checked:dr.pair === k, disabled:off,
         onchange:() => { dr.pair = k; dr.confirm = false; render(); }}),
-      h('span', null, h('strong', null, o.title), h('br'), o.boardName,
-        off ? h('span', {class:'small'}, h('br'), '登録済みのタグがあります（タグは 1 台）') : null));
+      drawing(k), h('strong', null, o.title), h('span', {class:'small muted'}, off ? '登録済み（タグは 1 台）' : o.boardName));
   };
-  return h('article', {class:'dev unreg', key:'u-' + mac, 'data-mac':mac},
-    h('div', {class:'row'}, h('span', {class:'chip chip-warn'}, '＋ 未登録')),
-    macView(mac),
-    h('p', {class:'next'}, '次にすること：基板を目で確認して登録する'),
-    h('p', {class:'small muted'}, '以前の試験でタグやアンカーのファームを書いた Mini DIP も、アンカーとして登録できます。「書き込みと設定」で上書きされます。'),
-    h('div', {class:'note note-bad small'}, h('strong', null, 'Stamp-C5 は登録しないでください。'),
-      ' USB では見分けがつきません。C5 と分かった場合はケーブルを抜いてください。'),
-    h('div', {class:'row'},
-      h('button', {type:'button', class:'btn btn-sm', disabled:locked() || !!(probes[mac] && probes[mac].busy), onclick:() => probe(mac)}, '基板の情報を読み取る'),
-      h('span', {class:'small muted'}, '設定は書き換えません。飛行用ファームの入った StampFly では使わないでください')),
-    probeView(mac),
-    h('form', {class:'stack', key:'form', onsubmit:ev => { ev.preventDefault(); register(mac, label, addr); }},
-      h('fieldset', {class:'pairs'}, h('legend', null, '基板の型（役割と基板の組み合わせ）'), option('anchor'), option('tag')),
-      h('div', {class:'two'},
-        h('label', {class:'field'}, h('span', null, '名前'),
-          h('input', {type:'text', value:label, maxlength:32, autocomplete:'off', oninput:e => { dr.label = e.target.value; render(); }})),
-        h('label', {class:'field'}, h('span', null, dr.pair === 'tag' ? 'ID（タグは固定）' : 'ID'),
-          h('input', {type:'text', class:'mono' + (aerr ? ' invalid' : ''), value:addr, disabled:dr.pair === 'tag', autocomplete:'off', spellcheck:'false',
-            'aria-invalid':aerr ? 'true' : null, oninput:e => { dr.addr = e.target.value; render(); }}))),
-      aerr ? h('p', {class:'errText small'}, '✕ ' + aerr) : null,
-      h('label', {class:'check'},
-        h('input', {type:'checkbox', checked:dr.confirm, onchange:e => { dr.confirm = e.target.checked; render(); }}),
-        h('span', null, '手元の基板（MAC 末尾 ' + macTail(mac) + '）を目で見て、' +
-          (pair ? pair.boardName + ' であること' : '基板の型') + 'を確認しました')),
-      h('div', {class:'row'},
-        h('button', {type:'submit', class:'btn btn-primary', disabled:locked() || why.length > 0}, '台帳に登録'),
-        why.length ? h('span', {class:'small muted'}, '残り：' + why.join('、')) : null)));
+  return h('form', {class:'reg', key:'reg-' + mac, onsubmit:ev => { ev.preventDefault(); register(mac, label, addr); }},
+    h('fieldset', {class:'picks', 'aria-label':'基板の絵'}, card('anchor'), card('tag')),
+    h('div', {class:'two'},
+      h('label', {class:'field'}, h('span', {class:'lab'}, '名前'),
+        h('input', {type:'text', value:label, maxlength:32, autocomplete:'off', oninput:e => { dr.label = e.target.value; render(); }})),
+      h('label', {class:'field'}, h('span', {class:'lab'}, 'ID'),
+        h('input', {type:'text', class:'mono' + (aerr ? ' invalid' : ''), value:addr, disabled:dr.pair === 'tag', autocomplete:'off', spellcheck:'false',
+          'aria-invalid':aerr ? 'true' : null, oninput:e => { dr.addr = e.target.value; render(); }}))),
+    aerr ? h('p', {class:'err', key:'aerr'}, '✕ ' + aerr) : null,
+    h('label', {class:'check', key:'chk'},
+      h('input', {type:'checkbox', checked:dr.confirm, onchange:e => { dr.confirm = e.target.checked; render(); }}),
+      h('span', null, '手元の基板と絵が同じことを確かめた（末尾 ', h('span', {class:'bigtail'}, macTail(mac)), '）')),
+    h('div', {class:'line', key:'go'},
+      h('button', {type:'submit', class:'btn btn-primary', disabled:locked() || !!why}, '登録する'),
+      why ? h('span', {class:'small muted'}, why) : null),
+    h('p', {class:'warn', key:'c5'}, 'Stamp-C5 は対象外です。登録しないでください'),
+    h('div', {class:'line', key:'extra'},
+      h('button', {type:'button', class:'btn btn-quiet small', disabled:locked() || !!(probes[mac] && probes[mac].busy), onclick:() => probe(mac)}, '基板の情報を読み取る'),
+      h('span', {class:'small muted'}, '飛行用ファームの StampFly では使わない'),
+      h('button', {type:'button', class:'btn btn-quiet small', onclick:() => { skipped[mac] = true; render(); }}, 'この基板はあとで')),
+    probeView(mac));
 }
 
-function regCard(p, d){
-  const mac = d.mac;
-  const pair = PAIRS[d.role] || {};
-  const img = imageFor(pair.variant);
-  const imgOk = !!img && img.ok !== false;
-  const verified = !!(d.verified && d.verified.ok);
-  let primary = null, next;
-  if(!d.firmware || d.update_available){ primary = 'flash'; next = d.update_available ? '新しいファームを書き込む' : 'ファームを書き込んで設定する'; }
-  else if(!verified){ primary = 'config'; next = '「設定だけ」で設定と照合をする'; }
-  else if(d.role === 'tag' && d.table_stale){ primary = 'table'; next = 'アンカー表をタグに書く'; }
-  else next = anchorDone(d) ? 'この基板の設定は終わりました' : 'この機器の作業は終わっています';
-  if(primary === 'flash' && !imgOk) next = '先に、下の「ファーム」でビルドする';
-
-  const btn = (kind, text, disabled, onclick) =>
-    h('button', {type:'button', class:'btn' + (primary === kind ? ' btn-primary' : ''), disabled:locked() || disabled, onclick}, text);
-  const ssid = wifiSsid[mac] !== undefined ? wifiSsid[mac] : (d.wifi_ssid || 'uwb-tag');
-  const pwId = 'pw-' + mac.replace(/:/g, '');
-  const detail = d.verified && d.verified.ok === false && d.verified.detail;
-
-  return h('article', {class:'dev', key:'r-' + mac, 'data-mac':mac},
-    h('div', {class:'row'}, h('span', {class:'chip'}, (pair.title || d.role) + ' ・ ' + (BOARD_NAMES[d.board] || d.board)), stateChip(d)),
-    h('div', {class:'idline'},
-      h('div', {class:'bigid', 'aria-label':'ID ' + d.addr}, d.addr),
-      h('div', {class:'devname'}, nameOf(d))),
-    macView(mac),
-    h('p', {class:'next'}, (primary ? '次にすること：' : '✓ ') + next),
-    anchorDone(d) ? labelStep(d) : null,
-    detail && detail.error ? h('div', {class:'note note-bad small'}, '前回の照合の失敗：' + detail.error) : null,
-    firstWrite(d) ? h('div', {class:'note note-warn small'},
-      h('strong', null, 'はじめて書き込む前に'), h('ul', null,
-        h('li', null, '今入っている飛行用ファームは置き換わります'),
-        h('li', null, '書き込みの前に、自動で丸ごと保存します（あとで戻せます）'),
-        h('li', null, h('strong', null, 'プロペラを外してください')))) : null,
-    !imgOk ? h('div', {class:'note note-warn small'}, '書き込めるファームがありません' + (img && img.error ? '：' + img.error : '') + '。下の「ビルドし直す」を押してください。') : null,
-    d.role === 'anchor' ? h('details', {key:'wifi'},
-      h('summary', null, 'Wi-Fi の設定を変える（任意）'),
-      h('div', {class:'two', style:'margin-top:6px'},
-        h('label', {class:'field'}, h('span', null, 'SSID（Wi-Fi の名前）'),
-          h('input', {type:'text', value:ssid, autocomplete:'off', spellcheck:'false', oninput:e => { wifiSsid[mac] = e.target.value; }})),
-        h('label', {class:'field'}, h('span', null, 'パスワード'),
-          h('input', {type:'password', id:pwId, autocomplete:'new-password'}))),
-      h('p', {class:'small muted'}, 'パスワードが空なら Wi-Fi の設定は変えません。入れた場合は「書き込みと設定」か「設定だけ」で反映します。パスワードはこの画面にも台帳にも残しません。')) : null,
-    h('div', {class:'row'},
-      btn('flash', '書き込みと設定', !imgOk, () => setup(mac, true)),
-      btn('config', '設定だけ', false, () => setup(mac, false)),
-      btn('verify', '照合', false, () => startJob('verify', {mac})),
-      d.board === 'stampfly' && d.backup ? h('button', {type:'button', class:'btn btn-danger', disabled:locked(), onclick:() => confirmRestore(d)}, '飛行用ファームに戻す') : null),
-    h('p', {class:'small muted'}, '照合 = 基板の設定を読み出して台帳と比べる（設定は変えません。確認のため再起動します）'),
-    d.role === 'tag' ? tableBox(d, 'table') : null);
+/* ---- 状況の欄 / status area ---- */
+function runAction(a){
+  if(a.type === 'setup') setup(a.mac, true);
+  else if(a.type === 'sync') startJob('sync_table', {mac:a.mac});
+  else if(a.type === 'tab') setTab(a.tab, true);
+  else if(a.type === 'open') openDevice(a.mac);
+  else if(a.type === 'dismiss') dismiss();
+  else if(a.type === 'retry') retry();
 }
-
-/* ---- はじめての手順 (台帳が空のとき) / short guide shown while the ledger is empty ---- */
-function guide(){
-  return h('div', {class:'note', key:'guide', style:'margin-bottom:12px'},
-    h('strong', null, 'はじめての手順（基板は 1 台ずつ）'),
-    h('ol', null,
-      h('li', null, '基板を 1 台だけ USB でこの Mac につなぐ'),
-      h('li', null, '基板を目で確認して「台帳に登録」'),
-      h('li', null, '「書き込みと設定」（途中で USB の抜き差しを案内します。終わると自動で照合します）'),
-      h('li', null, '基板に ID を書いたラベルを貼る'),
-      h('li', null, '次の基板をつなぐ')),
-    h('div', null, '順番は、アンカー（Stamp-S3 Mini DIP）を先に、StampFly を最後にします。'));
-}
-
-/* ---- 処理パネル / job panel ---- */
-function jobPanel(){
-  const j = J;
-  if(!j || !j.id || j.id === dismissedJob) return null;
-  const d = j.mac ? devByMac(j.mac) : null;
-  const steps = j.steps || [];
-  const failed = steps.find(s => s.state === 'failed');
-  const done = steps.filter(s => s.state === 'done' || s.state === 'skipped').length;
-  const prog = j.progress === null || j.progress === undefined ? null : Math.max(0, Math.min(100, j.progress));
-  const title = JOB_KIND[j.kind] || j.kind;
-  return h('section', {class:'card job stack ' + j.state, key:'job', 'aria-label':'処理の進み具合'},
-    h('div', {class:'card-head', style:'margin:0'},
-      h('h2', null, title + '：' + (JOB_STATE[j.state] || j.state)),
-      !jobActive() ? h('button', {type:'button', class:'btn btn-sm', onclick:() => { dismissedJob = j.id; render(); }}, '閉じる') : null),
-    j.mac ? h('div', {class:'row'}, d ? h('span', {class:'bigid'}, d.addr) : null, d ? h('span', {class:'devname'}, nameOf(d)) : null, macView(j.mac)) : null,
-    j.state === 'waiting_user' ? h('div', {class:'prompt', role:'alert', key:'prompt'},
-      h('div', {class:'head'}, '⚠ 手を動かしてください'),
-      h('div', {class:'msg'}, j.prompt || 'USB ケーブルを抜いて、もう一度差してください'),
-      h('p', {class:'small'}, '対象は MAC 末尾 ' + macTail(j.mac || '') + ' の基板です。差し直すと自動で先へ進みます。'),
-      h('button', {type:'button', class:'btn', style:'margin-top:8px', disabled:!online || sending, onclick:() => startJob('cancel', {})}, '中止する')) : null,
-    j.state === 'failed' ? h('div', {class:'note note-bad', role:'alert', key:'err'},
-      h('strong', null, '✕ ' + (failed ? '「' + failed.title + '」の段で失敗しました' : '失敗しました')),
-      h('div', null, j.error || (failed && failed.detail) || '理由は下の記録を見てください'),
-      h('div', {class:'small'}, '処理は終わっていません。原因を直してから、もう一度実行してください。')) : null,
-    j.state === 'done' ? h('div', {class:'note note-good', key:'ok'}, '✓ 完了しました。') : null,
-    j.state === 'done' && (j.kind === 'setup' || j.kind === 'verify') && anchorDone(d) ? labelStep(d) : null,
-    jobActive() ? h('div', {key:'prog'},
-      h('div', {class:'small muted'}, prog === null ? '全 ' + steps.length + ' 段のうち ' + done + ' 段が終了' : '今の段の進み ' + Math.round(prog) + ' %'),
-      h('progress', {max:100, value:prog === null ? (steps.length ? Math.round(done * 100 / steps.length) : 0) : prog, 'aria-label':'進み具合'})) : null,
-    h('ol', {class:'steps', key:'steps'}, steps.map(s => h('li', {class:s.state, key:s.key},
-      h('span', {class:'st'}, STEP_STATE[s.state] || s.state),
-      h('span', null, s.title, s.detail ? h('span', {class:'detail'}, s.detail) : null)))),
-    h('details', {key:'log-' + j.id}, h('summary', null, '詳しい記録（' + (j.log || []).length + ' 行）'), h('pre', null, (j.log || []).join('\n'))));
-}
-
-/* ---- 台帳の表 / ledger ---- */
-const FIELDS = ['addr','label','x','y','z','delay_m','enabled'];
-const serverValue = (d, f) => f === 'enabled' ? d.enabled !== false : (d[f] === null || d[f] === undefined ? '' : String(d[f]));
-const NUM = ['x','y','z','delay_m'];
-
-function fieldError(d, f, v){
-  if(f === 'addr') return d.role === 'tag' ? null : addrError(v, d.role, d.mac);
-  if(f === 'label') return v.trim() ? null : '名前を入れてください';
-  if(NUM.includes(f)){
-    if(String(v).trim() === '') return f === 'delay_m' ? '数値を入れてください' : null;  // 座標の空欄は未測量 / blank = not surveyed
-    return Number.isFinite(Number(v)) ? null : '数値を入れてください';
-  }
-  return null;
-}
-function edit(mac, f, v){
-  const d = devByMac(mac);
-  const dr = rowDraft[mac] || (rowDraft[mac] = {});
-  if(v === serverValue(d, f)) delete dr[f]; else dr[f] = v;
-  if(!Object.keys(dr).length) delete rowDraft[mac];
+function dismiss(){
+  dismissed = J && J.id;
+  try{ if(!DEMO) sessionStorage.setItem('uwbMgrDismissed', dismissed); }catch(e){}
   render();
 }
-function revert(mac){ delete rowDraft[mac]; if(document.activeElement) document.activeElement.blur(); render(); }
+function retry(){
+  const j = J;
+  if(!j) return;
+  if(j.kind === 'setup') setup(j.mac, lastFlash[j.mac] !== false);
+  else if(j.kind === 'restore'){ const d = devByMac(j.mac); if(d) confirmRestore(d); }
+  else if(j.kind === 'build') build();
+  else startJob(j.kind, {mac:j.mac});
+}
+const build = () => startJob('build', {variants:Object.values(PAIRS).map(p => p.variant)});
 
-async function saveRow(mac){
-  const d = devByMac(mac), dr = rowDraft[mac];
-  if(!d || !dr || locked() || Object.keys(dr).some(f => fieldError(d, f, dr[f]))) return;
-  const body = {mac};
-  for(const f of Object.keys(dr)){
-    if(f === 'addr') body.addr = hex4(parseAddr(dr[f]));
-    else if(f === 'label') body.label = dr[f].trim();
-    else if(f === 'enabled') body.enabled = dr[f];
-    else body[f] = String(dr[f]).trim() === '' ? null : Number(dr[f]);
+function jobDetails(j, title){
+  return h('details', {key:'log-' + j.id}, h('summary', null, title || '詳しい記録'),
+    h('ul', {class:'steps'}, (j.steps || []).map(s => h('li', {key:s.key},
+      (STEP_MARK[s.state] || '') + ' ' + (STEP_NAMES[s.key] || s.title) + (s.detail ? '：' + s.detail : '')))),
+    h('pre', null, (j.log || []).join('\n')));
+}
+function statusView2(a){
+  const kids = [h('h2', {class:'headline', key:'h', 'aria-live':'polite'}, a.headline)];
+  if(a.sub) kids.push(h('p', {class:'sub', key:'s'}, a.sub));
+  if(a.error) kids.push(h('p', {class:'err', key:'e', role:'alert'}, a.error));
+  if(a.kind === 'running'){
+    const steps = (J.steps || []).filter(s => s.state !== 'skipped');
+    const done = steps.filter(s => s.state === 'done').length;
+    const cur = steps.find(s => s.state === 'running');
+    const part = J.progress !== null && J.progress !== undefined ? Math.max(0, Math.min(100, J.progress)) : null;
+    const pct = steps.length ? (done * 100 + (part || 0)) / steps.length : part || 0;
+    kids.push(h('div', {class:'bar-track', key:'bar', role:'progressbar', 'aria-label':'進み具合', 'aria-valuemin':0, 'aria-valuemax':100, 'aria-valuenow':Math.round(pct)},
+      h('div', {class:'bar-fill', style:'width:' + pct + '%'})));
+    kids.push(h('div', {class:'line', key:'dots'},
+      h('span', {class:'dots', 'aria-hidden':'true'}, steps.map(s => h('i', {class:s.state, key:s.key}))),
+      h('span', {class:'small'}, cur ? (STEP_NAMES[cur.key] || cur.title) + (part !== null ? ' ' + Math.round(part) + ' %' : '') : '')));
   }
-  const sent = Object.assign({}, dr);
-  if(await post('/api/device/update', body)){
-    // 送信後に打ち直した欄は残す / keep fields edited again after sending
-    const now = rowDraft[mac] || {};
-    for(const f in sent) if(now[f] === sent[f]) delete now[f];
-    if(!Object.keys(now).length) delete rowDraft[mac];
-    if(document.activeElement) document.activeElement.blur();
-    toast('台帳に保存しました', true);
-    await refresh();
+  if(a.kind === 'waiting')
+    kids.push(h('div', {class:'act', key:'cancel'}, h('button', {type:'button', class:'btn', disabled:!online || sending, onclick:() => startJob('cancel', {})}, '中止する')));
+  if(a.kind === 'register') kids.push(regForm(a.mac));
+  if(a.kind === 'many')
+    kids.push(h('div', {class:'line act', key:'many'}, a.macs.map(m => h('button', {type:'button', class:'btn', key:m,
+      onclick:() => { for(const o of a.macs) if(o !== m) skipped[o] = true; render(); }}, '末尾 ' + macTail(m) + ' を登録する'))));
+  if(a.button){
+    const b = a.button;
+    kids.push(h('div', {class:'line act', key:'act'},
+      b.act.type === 'link' ? h('a', {class:'btn btn-primary', href:b.act.href, target:'_blank', rel:'noopener', key:'p'}, b.label)
+        : h('button', {type:'button', class:'btn btn-primary', key:'p',
+            disabled:b.disabled || (locked() && !['tab','open','dismiss'].includes(b.act.type)), onclick:() => runAction(b.act)}, b.label),
+      a.kind === 'failed' ? h('button', {type:'button', class:'btn btn-quiet', key:'x', onclick:dismiss}, '閉じる') : null));
   }
+  if(['running','waiting','failed'].includes(a.kind)) kids.push(jobDetails(J));
+  if(a.note) kids.push(h('p', {class:'small muted', key:'n'}, a.note));
+  return kids;
 }
 
-function ledgerRow(d){
-  const mac = d.mac, dr = rowDraft[mac] || {};
-  const val = f => dr[f] !== undefined ? dr[f] : serverValue(d, f);
+/* ---- 機器の一覧と詳細 / device list and detail panel ---- */
+const wide = matchMedia('(min-width:1000px)');
+function deviceRow(d){
+  return h('button', {type:'button', class:'drow', key:'row-' + d.mac, 'data-mac':d.mac, 'aria-expanded':selected === d.mac ? 'true' : 'false',
+      onclick:() => selected === d.mac ? closeDevice() : openDevice(d.mac)},
+    h('span', {class:'id'}, d.addr),
+    h('span', {class:'nm'}, d.label || '—',
+      d.role === 'tag' && d.label !== 'タグ' ? h('small', null, 'タグ') : null,
+      d.enabled === false ? h('small', null, '使わない') : null,
+      rowDraft[d.mac] ? h('small', {class:'warn'}, '未保存') : null),
+    h('span', {class:'stcell'}, statusView(devStatus(d, J)),
+      d.connected ? h('span', {class:'usb', title:'USB 接続中', 'aria-label':'USB 接続中'}, 'USB') : null));
+}
+function openDevice(mac){
+  selected = mac;
+  if(tab !== 'devices') setTab('devices'); else render();
+  const p = document.querySelector('.panel');
+  if(p){ p.focus({preventScroll:true}); p.scrollIntoView({block:'nearest'}); }
+}
+function closeDevice(){
+  const mac = selected;
+  selected = null;
+  if(document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+  render();
+  const row = document.querySelector('.drow[data-mac="' + mac + '"]');
+  if(row) row.focus();
+}
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || e.defaultPrevented || !selected || tab !== 'devices') return;
+  if($('dlg').open || $('pop').matches(':popover-open')) return;
+  closeDevice();
+});
+
+function panel(d){
+  const st = devStatus(d, J);
   const isTag = d.role === 'tag';
-  const errors = {};
-  for(const f of FIELDS) if(dr[f] !== undefined || f === 'addr'){ const e = fieldError(d, f, val(f)); if(e) errors[f] = e; }
-  const input = (f, label, extra) => [
-    h('input', Object.assign({type:'text', value:val(f), autocomplete:'off', spellcheck:'false', 'data-field':f,
-      class:(errors[f] ? 'invalid' : dr[f] !== undefined ? 'dirty' : '') + (f === 'label' ? '' : ' mono'),
-      'aria-label':nameOf(d) + ' の ' + label, 'aria-invalid':errors[f] ? 'true' : null,
-      oninput:e => edit(mac, f, e.target.value),
-      onkeydown:e => { if(e.isComposing) return; if(e.key === 'Enter'){ e.preventDefault(); saveRow(mac); } else if(e.key === 'Escape') revert(mac); }}, extra)),
-    errors[f] ? h('span', {class:'msg errText'}, '✕ ' + errors[f]) : null];
-  const td = (cls, label, ...c) => h('td', {class:cls, 'data-label':label}, c);
-  const num = (f, label, cls) => td(isTag ? cls + ' na' : cls, label, isTag ? h('span', {class:'muted'}, '—') :
-    input(f, label, f === 'delay_m' ? {inputmode:'decimal'} : {inputmode:'decimal', placeholder:'未入力'}));
+  const dirty = !!rowDraft[d.mac];
+  const imgOk = imageOk(d.role);
   const fw = d.firmware;
-  const dirty = Object.keys(dr).length > 0;
-  return h('tr', {key:mac, 'data-mac':mac, class:errors.addr ? 'dup' : null},
-    td('c-id', 'ID', isTag ? [h('strong', {class:'mono'}, d.addr), h('span', {class:'msg muted'}, 'タグは固定')]
-      : [input('addr', 'ID'), dr.addr !== undefined && !errors.addr ? h('span', {class:'msg warnText'}, '保存すると未照合になります。「設定だけ」で基板へ反映してください') : null]),
-    td('c-name', '名前', input('label', '名前', {maxlength:32})),
-    td('c-board', '基板 / MAC', (isTag ? 'タグ' : 'アンカー') + '・' + (BOARD_NAMES[d.board] || d.board),
-      h('span', {class:'msg mono muted'}, String(mac).slice(0, -5), h('strong', {style:'color:var(--ink)'}, macTail(mac)))),
-    num('x', 'x [m]', 'c-num'), num('y', 'y [m]', 'c-num'), num('z', 'z [m]', 'c-num'),
-    num('delay_m', 'アンテナ遅延 [m]', 'c-delay'),
-    td(isTag ? 'c-use na' : 'c-use', '使用', isTag ? h('span', {class:'muted'}, '—') : h('label', {class:'row', style:'gap:4px;flex-wrap:nowrap'},
-      h('input', {type:'checkbox', checked:val('enabled'), 'aria-label':nameOf(d) + ' を使用する', onchange:e => edit(mac, 'enabled', e.target.checked)}),
-      h('span', {class:'small'}, val('enabled') ? 'する' : 'しない'))),
-    td('c-fw', 'ファーム版 / 最後の照合',
-      h('span', {class:'mono'}, fw && fw.version ? fw.version : '未書き込み'),
-      h('span', {class:'msg muted'}, d.verified && d.verified.at ? fmtAt(d.verified.at) : '照合の記録なし'),
-      h('span', {class:'msg'}, stateChip(d)),
-      isTag ? h('span', {class:'msg ' + (d.table_stale ? 'warnText' : 'muted')}, d.table_stale ? '！ アンカー表が古い' : '✓ アンカー表は最新') : null),
-    td('c-conn', '接続', d.connected ? h('span', {class:'chip chip-good'}, '● 接続中') : h('span', {class:'chip'}, '○ なし')),
-    td('c-act', '操作',
-      dirty ? h('button', {type:'button', class:'btn btn-sm btn-primary', key:'save', disabled:locked() || Object.keys(errors).some(f => dr[f] !== undefined),
-        onclick:() => saveRow(mac)}, '保存') : null,
-      dirty ? h('button', {type:'button', class:'btn btn-sm', key:'revert', onclick:() => revert(mac)}, '取消') : null,
-      h('button', {type:'button', class:'btn btn-sm btn-danger', key:'remove', disabled:locked(), onclick:() => confirmRemove(d)}, '削除')));
+  const away = !d.connected ? 'USB につなぐと使えます' : !online ? 'サーバに接続できません' : jobActive() ? '処理中です' : null;
+  const op = (label, cls, why, explain, fn) => h('div', {class:'op', key:label},
+    h('button', {type:'button', class:'btn' + cls, disabled:sending || !!(away || why), onclick:fn}, label),
+    h('span', null, why && !away ? why : explain));
+  const ssid = wifiSsid[d.mac] !== undefined ? wifiSsid[d.mac] : (d.wifi_ssid || 'uwb-tag');
+  const errs = errorsOf(d, ['label','addr','x','y','z','delay_m']);
+  const macText = String(d.mac);
+  const blocker = isTag ? syncBlocker(S, rowDraft, jobActive()) : null;
+
+  return h('section', {class:'panel', key:'panel-' + d.mac, 'data-mac':d.mac, tabindex:-1, 'aria-label':nameOf(d) + ' の詳細'},
+    h('header', null,
+      h('h2', null, h('span', null, d.addr), h('em', null, d.label || '')),
+      h('button', {type:'button', class:'btn btn-quiet', 'aria-label':'詳細を閉じる', onclick:closeDevice}, '×')),
+    h('div', null, statusView(st), h('p', {class:st.tone === 'bad' ? 'err' : 'small muted'}, st.why)),
+    h('dl', null,
+      h('dt', null, 'MAC', help('mac')), h('dd', null, h('span', {class:'mono'}, macText.slice(0, -5), h('b', null, macText.slice(-5)))),
+      h('dt', null, '基板'), h('dd', null, PAIRS[d.role].title + '・' + PAIRS[d.role].boardName),
+      h('dt', null, 'ファーム'), h('dd', {class:'mono'}, fw && fw.version ? fw.version : '—'),
+      h('dt', null, '最後の確認'), h('dd', null, d.verified && d.verified.at ? fmtAt(d.verified.at) : '—')),
+    h('div', {class:'rule'},
+      h('div', {class:'grid2'},
+        h('label', {class:'field'}, h('span', {class:'lab'}, '名前'), input(d, 'label', '名前', {maxlength:32})),
+        h('label', {class:'field'}, h('span', {class:'lab'}, 'ID', help('id')),
+          isTag ? h('input', {type:'text', class:'mono', value:d.addr, disabled:true, 'aria-label':'ID（タグは固定）'}) : input(d, 'addr', 'ID'))),
+      isTag ? null : [
+        h('div', {class:'field', key:'pos'}, h('span', {class:'lab'}, '位置 [m]', help('pos')),
+          h('div', {class:'grid3'}, ['x','y','z'].map(f => h('label', {class:'field'}, h('span', {class:'lab'}, f),
+            input(d, f, f + ' [m]', {placeholder:'未入力'}))))),
+        h('details', {key:'delay'}, h('summary', null, 'アンテナ遅延'),
+          h('div', {class:'line'}, h('div', {style:'width:140px'}, input(d, 'delay_m', 'アンテナ遅延 [m]')), h('span', {class:'small muted'}, 'm'), help('delay')))],
+      errs.map(t => h('p', {class:'err'}, '✕ ' + t)),
+      dirty && rowDraft[d.mac].addr !== undefined && !errs.length ? h('p', {class:'warn'}, 'ID を保存したら「設定だけやり直す」で基板に反映します') : null,
+      dirty ? h('div', {class:'line', key:'save'},
+        h('button', {type:'button', class:'btn btn-strong', disabled:locked() || draftBad(d.mac), onclick:() => save([d.mac])}, '保存'),
+        h('button', {type:'button', class:'btn', onclick:() => revert([d.mac])}, '元に戻す')) : null),
+    h('div', {class:'rule'},
+      away ? h('p', {class:'warn', key:'away'}, away) : null,
+      op('書き込む', '', imgOk ? null : '先に「ファーム」で作り直してください', 'ファームを書き込み、設定して確認', () => setup(d.mac, true)),
+      op('設定だけやり直す', '', fw ? null : '先に書き込んでください', isTag ? 'ファームはそのまま、位置を入れ直して確認' : 'ファームはそのまま、ID を入れ直して確認', () => setup(d.mac, false)),
+      h('div', {class:'op', key:'verify'},
+        h('button', {type:'button', class:'btn', disabled:sending || !!away || !fw, onclick:() => startJob('verify', {mac:d.mac})}, '確認する'),
+        h('span', null, fw || away ? '再起動して読み出すだけ' : '先に書き込んでください', help('check'))),
+      isTag ? h('div', {class:'op', key:'sync'},
+        h('button', {type:'button', class:'btn', disabled:sending || !!blocker || !online, onclick:() => startJob('sync_table', {mac:d.mac})}, 'タグに位置を書き込む'),
+        h('span', null, blocker || (d.table_stale ? '位置がまだタグに入っていません' : 'タグの位置は最新です'))) : null),
+    J && J.mac === d.mac && !jobActive() ? jobDetails(J, '直前の作業の記録') : null,
+    isTag ? null : h('details', {key:'wifi-' + d.mac}, h('summary', null, 'Wi-Fi を変える'),
+      h('div', {class:'grid3', style:'grid-template-columns:1fr 1fr'},
+        h('label', {class:'field'}, h('span', {class:'lab'}, 'Wi-Fi の名前（SSID）'),
+          h('input', {type:'text', value:ssid, autocomplete:'off', spellcheck:'false', oninput:e => { wifiSsid[d.mac] = e.target.value; }})),
+        h('label', {class:'field'}, h('span', {class:'lab'}, 'パスワード'),
+          h('input', {type:'password', id:'pw-' + d.mac.replace(/:/g, ''), autocomplete:'new-password'}))),
+      h('p', {class:'small muted'}, 'パスワードを入れて書き込むと反映します。保存はしません')),
+    h('details', {key:'more-' + d.mac}, h('summary', null, 'その他'),
+      h('div', {class:'line'},
+        isTag ? null : h('label', {class:'check', key:'use'},
+          h('input', {type:'checkbox', role:'switch', checked:d.enabled !== false, disabled:locked(),
+            onchange:async e => { const on = e.target.checked; await post('/api/device/update', {mac:d.mac, enabled:on}); await refresh(); }}),
+          '使用する（測位に使う）'),
+        d.board === 'stampfly' && d.backup ? h('button', {type:'button', class:'btn', key:'restore', disabled:sending || !!away, onclick:() => confirmRestore(d)}, '飛行用ファームに戻す') : null,
+        h('button', {type:'button', class:'btn btn-danger', key:'remove', disabled:locked(), onclick:() => confirmRemove(d)}, '登録を消す'))));
 }
 
-function ledger(){
-  const list = devices().slice().sort((a, b) => (parseAddr(a.addr) || 0) - (parseAddr(b.addr) || 0));
-  if(!list.length) return [h('div', {class:'empty', key:'empty'},
-    'まだ登録がありません。基板を USB で 1 台つなぎ、上の「USB につないだ機器」で「台帳に登録」を押してください。')];
-  const tag = list.find(d => d.role === 'tag');
-  const heads = ['ID','名前','基板 / MAC','x [m]','y [m]','z [m]','遅延 [m]','使用','ファーム版 / 照合','接続','操作'];
+function devicesTab(){
+  const list = ordered(devices());
+  if(selected && !devByMac(selected)) selected = null;
+  const sel = selected ? devByMac(selected) : null;
+  const rows = list.map(deviceRow);
+  if(sel && !wide.matches) rows.splice(list.indexOf(sel) + 1, 0, panel(sel));
+  const aside = (S.ports || []).filter(p => !devByMac(p.mac) && skipped[p.mac]);
   return [
-    h('table', {key:'table'},
-      h('thead', null, h('tr', null, heads.map(t => h('th', {scope:'col'}, t)))),
-      h('tbody', null, list.map(ledgerRow))),
-    h('p', {class:'small muted', key:'help', style:'margin:8px 0'},
-      '座標をまだ測っていないアンカーは、空欄のままにしてください（0 を入れると「その軸の値が 0 の位置にある」という意味になります）。遅延 = アンテナ遅延の補正値（距離に換算した m）。'),
-    tag ? tableBox(tag, 'tbl') : h('div', {class:'note', key:'notag'}, 'タグが未登録です。アンカーを終えたら、StampFly を USB でつないで登録してください。そのあとアンカー表を書けるようになります。')];
+    h('div', {class:'split' + (sel ? ' open' : ''), key:'split'},
+      h('div', {key:'col'},
+        list.length ? h('div', {class:'list', key:'list'}, rows) : h('div', {class:'list', key:'list'}, h('p', {class:'empty'}, 'まだ登録した機器はありません')),
+        aside.length ? h('div', {class:'line', key:'aside', style:'margin-top:10px'},
+          h('span', {class:'small muted'}, '未登録の基板（末尾 ' + aside.map(p => macTail(p.mac)).join('、') + '）'),
+          h('button', {type:'button', class:'btn btn-quiet small', onclick:() => { for(const p of aside) delete skipped[p.mac]; render(); }}, '登録する')) : null),
+      sel && wide.matches ? panel(sel) : null)];
 }
 
-/* ---- ファーム / firmware images ---- */
-function imagesView(){
-  const list = ((S && S.images) || []).slice();
-  for(const k in PAIRS) if(!list.some(i => i.variant === PAIRS[k].variant)) list.push({variant:PAIRS[k].variant, ok:false, error:'まだ作られていません。「ビルドし直す」を押してください。'});
-  return h('div', {class:'images', key:'images'}, list.map(i => {
-    const pair = Object.values(PAIRS).find(p => p.variant === i.variant);
-    return h('div', {class:'img', key:i.variant},
-      h('div', {class:'row'},
-        h('h3', null, pair ? pair.title + '用（' + pair.boardName + '）' : i.variant),
-        i.ok === false ? h('span', {class:'chip chip-bad'}, '✕ 使えません') : h('span', {class:'chip chip-good'}, '✓ 書き込めます'),
-        i.dirty ? h('span', {class:'chip chip-warn'}, '！ 未コミットの変更あり') : null),
-      h('dl', null,
-        h('dt', null, '版'), h('dd', {class:'mono'}, i.version || '—'),
-        h('dt', null, '作成日時'), h('dd', null, fmtAt(i.built_at)),
-        h('dt', null, 'ソースの版番号'), h('dd', {class:'mono'}, i.git || '—')),
-      i.dirty ? h('p', {class:'small warnText'}, '履歴に記録（コミット）していない変更を含むソースから作ったものです。') : null,
-      i.error ? h('p', {class:'small errText'}, i.error) : null);
-  }));
+/* ---- 配置 / placement: 上から見た図と表 ---- */
+const numberOr = v => String(v).trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
+const short = (s, n) => [...s].length > n ? [...s].slice(0, n - 1).join('') + '…' : s;
+
+function plot(pts){
+  const box = $('tab-place').clientWidth || 520;
+  const W = Math.round(Math.max(280, Math.min(520, matchMedia('(max-width:899px)').matches ? box : (box - 28) / 2))), M = 44;
+  const xs = pts.map(p => p.x).concat(pts.length ? [] : [0, 3]), ys = pts.map(p => p.y).concat(pts.length ? [] : [0, 3]);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 2) * 1.3;
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const x0 = cx - span / 2, y0 = cy - span / 2, k = (W - 2 * M) / span;
+  const X = v => M + (v - x0) * k, Y = v => W - M - (v - y0) * k;
+  let step = 1;
+  for(const s of [1,2,5,10,20,50,100,200,500,1000]){ step = s; if(span / s <= 10) break; }
+  const ticks = lo => { const out = []; for(let v = Math.ceil(lo / step) * step; v <= lo + span; v += step) out.push(v); return out.slice(0, 20); };
+  return h('svg', {class:'plot', key:'plot', viewBox:'0 0 ' + W + ' ' + W, role:'img', style:'max-width:' + W + 'px', 'aria-label':'アンカーの配置を上から見た図'},
+    ticks(x0).map(v => [h('line', {class:'grid', x1:X(v), x2:X(v), y1:M, y2:W - M}), h('text', {class:'tick', x:X(v), y:W - M + 18, 'text-anchor':'middle'}, String(v))]),
+    ticks(y0).map(v => [h('line', {class:'grid', y1:Y(v), y2:Y(v), x1:M, x2:W - M}), h('text', {class:'tick', x:M - 8, y:Y(v) + 4, 'text-anchor':'end'}, String(v))]),
+    h('text', {class:'tick', x:W - 8, y:W - 8, 'text-anchor':'end'}, 'x [m] →'),
+    h('text', {class:'tick', x:10, y:20}, '↑ y [m]'),
+    pts.map((p, i) => {
+      const px = X(p.x), py = Y(p.y), left = px > W * 0.68;
+      const below = pts.slice(0, i).filter(q => Math.abs(X(q.x) - px) < 60 && Math.abs(Y(q.y) - py) < 34).length * 34;  // 重なる文字は下へ / stack overlapping labels
+      return h('g', {key:p.mac, 'data-pt':p.mac},
+        p.dirty ? h('circle', {class:'ring', cx:px, cy:py, r:13}) : null,
+        h('circle', {class:'dot' + (p.on ? '' : ' off'), cx:px, cy:py, r:7}),
+        h('text', {x:px + (left ? -16 : 16), y:py - 1 + below, 'text-anchor':left ? 'end' : 'start'}, short(p.name, 12)),
+        h('text', {class:'zt', x:px + (left ? -16 : 16), y:py + 15 + below, 'text-anchor':left ? 'end' : 'start'},
+          (p.z === null ? 'z 未入力' : 'z ' + p.z + ' m') + (p.on ? '' : '・使わない')));
+    }));
+}
+/* 配置の良くない点 / weak geometry: nearly equal heights or nearly collinear */
+function geometryWarnings(pts){
+  const p = pts.filter(q => q.on && q.z !== null);
+  const out = [];
+  if(p.length < 3) return out;
+  const zs = p.map(q => q.z);
+  if(Math.max(...zs) - Math.min(...zs) < 0.3) out.push('高さがほぼ同じです。高さが同じだと上下の位置が決まりにくくなります');
+  const mx = p.reduce((a, q) => a + q.x, 0) / p.length, my = p.reduce((a, q) => a + q.y, 0) / p.length;
+  let a = 0, b = 0, c = 0;
+  for(const q of p){ a += (q.x - mx) ** 2; c += (q.y - my) ** 2; b += (q.x - mx) * (q.y - my); }
+  const mid = (a + c) / 2, d = Math.hypot((a - c) / 2, b), big = mid + d, small = Math.max(0, mid - d);
+  if(big > 0 && Math.sqrt(small / big) < 0.15) out.push('ほぼ一直線に並んでいます。線に直角な向きの位置が決まりにくくなります');
+  return out;
+}
+function placeTab(){
+  const anchors = ordered(devices().filter(d => d.role === 'anchor'));
+  if(!anchors.length) return [h('p', {class:'empty', key:'none'}, 'アンカーを登録すると、ここで位置を入力できます')];
+  const tag = devices().find(d => d.role === 'tag');
+  const pts = anchors.map(d => ({mac:d.mac, name:nameOf(d), on:d.enabled !== false, dirty:!!rowDraft[d.mac],
+    x:numberOr(draftValue(d, 'x')), y:numberOr(draftValue(d, 'y')), z:numberOr(draftValue(d, 'z'))}));
+  const drawn = pts.filter(p => p.x !== null && p.y !== null);
+  const missing = pts.filter(p => p.x === null || p.y === null || p.z === null);
+  const dirty = Object.keys(rowDraft).filter(devByMac);
+  const fields = showDelay ? ['x','y','z','delay_m'] : ['x','y','z'];
+  const errs = anchors.flatMap(d => errorsOf(d, ['x','y','z','delay_m','label','addr']).map(t => nameOf(d) + '：' + t));
+  const blocker = syncBlocker(S, rowDraft, jobActive());
+  return [h('div', {class:'place', key:'place'},
+    h('div', {key:'fig', class:'field'}, plot(drawn),
+      missing.length ? h('p', {class:'small muted', key:'miss'}, '位置が未入力：' + missing.map(p => p.name).join('、')) : null,
+      geometryWarnings(pts).map(t => h('p', {class:'warn', key:t}, '△ ' + t))),
+    h('div', {key:'edit'},
+      h('div', {class:'sectionHead'}, h('span', {class:'line'}, h('h3', null, 'アンカーの位置 [m]'), help('pos')),
+        h('label', {class:'check small'}, h('input', {type:'checkbox', role:'switch', checked:showDelay, onchange:e => { showDelay = e.target.checked; render(); }}), '詳しい設定')),
+      h('table', null,
+        h('thead', null, h('tr', null, h('th', {scope:'col'}, '名前 / ID'), fields.map(f => h('th', {scope:'col', key:f}, f === 'delay_m' ? '遅延' : f)))),
+        h('tbody', null, anchors.map(d => h('tr', {key:d.mac, 'data-mac':d.mac},
+          h('td', null, h('span', {class:'who'}, nameOf(d)), h('span', {class:'who mono small muted'}, d.addr), d.enabled === false ? h('span', {class:'who small muted'}, '不使用') : null),
+          fields.map(f => h('td', {key:f}, input(d, f, f === 'delay_m' ? 'アンテナ遅延 [m]' : f + ' [m]', f === 'delay_m' ? {} : {placeholder:'—'}))))))),
+      showDelay ? h('p', {class:'small muted', key:'dl'}, '遅延 = アンテナ遅延', help('delay')) : null,
+      errs.map(t => h('p', {class:'err'}, '✕ ' + t)),
+      dirty.length ? h('div', {class:'line', key:'save', style:'margin-top:12px'},
+        h('button', {type:'button', class:'btn btn-strong', disabled:locked() || dirty.some(draftBad), onclick:() => save(dirty.slice())}, '保存'),
+        h('button', {type:'button', class:'btn', onclick:() => revert(dirty.slice())}, '元に戻す'),
+        h('span', {class:'warn'}, '未保存 ' + dirty.length + ' 台')) : null,
+      // 上の欄に同じボタンが出ているときは隠す / hidden while the status area shows the same button
+      statusKind === 'stale' && !blocker ? null : h('div', {class:'line', key:'sync', style:'margin-top:16px'},
+        h('button', {type:'button', class:'btn' + (blocker ? '' : ' btn-strong'), disabled:!!blocker || locked(),
+          onclick:() => startJob('sync_table', {mac:tag.mac})}, 'タグに位置を書き込む'),
+        h('span', {class:'small muted'}, blocker || (tag && tag.table_stale ? 'まだ書き込んでいません' : '最新です')))))];
+}
+
+/* ---- ファーム / firmware ---- */
+function firmwareTab(){
+  const list = (S && S.images) || [];
+  return [
+    h('div', {class:'sectionHead', key:'head'}, h('span', {class:'line'}, h('h3', null, '書き込むファーム'), help('fw')),
+      h('button', {type:'button', class:'btn', disabled:locked(), onclick:build}, '作り直す')),
+    Object.values(PAIRS).map(p => {
+      const i = list.find(x => x.variant === p.variant);
+      const ok = !!i && i.ok !== false;
+      return h('div', {class:'fwrow', key:p.variant},
+        h('div', null, h('h3', null, p.title + '用'), h('p', {class:'small muted'}, p.boardName)),
+        h('div', null,
+          h('p', {class:'fwver'}, ok ? i.version || '—' : '—'),
+          h('p', {class:'small muted'}, ok ? '作成 ' + fmtAt(i.built_at) : 'まだ使えるファイルがありません'),
+          i && i.error ? h('p', {class:'err'}, i.error) : null,
+          i ? h('details', {key:'d'}, h('summary', null, '詳細'),
+            h('dl', null, h('dt', null, 'Git の版番号'), h('dd', {class:'mono'}, i.git || '—'),
+              h('dt', null, '未コミットの変更'), h('dd', null, i.dirty ? 'あり（記録していない変更を含む）' : 'なし'))) : null),
+        statusView(ok ? {tone:'good', mark:'●', word:'書き込めます'} : {tone:'bad', mark:'✕', word:'使えません'}));
+    }),
+    J && J.kind === 'build' && !jobActive() ? jobDetails(J, '直前の作業の記録') : null];
+}
+
+/* ---- タブ / tabs ---- */
+const TABS = [['devices','機器'], ['place','配置'], ['firmware','ファーム']];
+const tabFromHash = () => TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'devices';
+let tab = tabFromHash();
+function setTab(name, focus){
+  tab = name;
+  history.replaceState(null, '', '#' + name);
+  render();
+  if(focus) $('t-' + name).focus();
+}
+addEventListener('hashchange', () => { tab = tabFromHash(); render(); });
+function tabButtons(){
+  const need = {
+    place:!!S && (devices().some(d => d.role === 'anchor' && d.enabled !== false && noPos(d)) ||
+                  devices().some(d => d.role === 'tag' && d.firmware && d.table_stale)),
+    firmware:!!S && Object.keys(PAIRS).some(r => !imageOk(r))
+  };
+  return TABS.map(([k, text], i) => h('button', {type:'button', class:'tab', key:k, id:'t-' + k, role:'tab', 'aria-controls':'tab-' + k,
+      'aria-selected':tab === k ? 'true' : 'false', tabindex:tab === k ? 0 : -1, onclick:() => setTab(k),
+      onkeydown:e => {
+        const n = {ArrowRight:i + 1, ArrowLeft:i - 1, Home:0, End:TABS.length - 1}[e.key];
+        if(n === undefined) return;
+        e.preventDefault();
+        setTab(TABS[(n + TABS.length) % TABS.length][0], true);
+      }}, text, need[k] ? h('span', {class:'mark', role:'img', 'aria-label':'確認が必要'}) : null));
 }
 
 /* ---- 全体の描画 / render ---- */
 function render(){
   const focus = document.activeElement;
-  $('connDot').style.background = online ? 'var(--good)' : 'var(--bad)';
-  $('connText').textContent = online ? (DEMO ? 'デモ表示（サーバなし）' : 'サーバに接続済み') : '✕ サーバに接続できません';
-  $('busyChip').hidden = !jobActive();
-  const warns = (S && S.warnings) || [];
-  $('warnChip').hidden = !warns.length;
-  $('warnChip').textContent = '！ 注意 ' + warns.length + ' 件';
-  mount($('banners'),
-    !online ? h('div', {class:'note note-bad', key:'off', role:'alert'},
-      h('strong', null, 'サーバに接続できません。'), ' ターミナルでリポジトリのフォルダから ',
-      h('code', null, 'python3 tools/manager/manager.py'), ' を実行してください。',
-      S ? '表示は最後に受け取った内容です。' : '') : null,
-    S && S.fake ? h('div', {class:'banner-fake', key:'fake', role:'status'}, '練習モード: 実物の機器には書き込みません') : null,
-    warns.length ? h('div', {class:'note note-warn', key:'warn'}, h('strong', null, '！ 注意'), h('ul', null, warns.map(w => h('li', null, w)))) : null);
-  mount($('jobBox'), jobPanel());
-  if(!S){
-    if(!online) mount($('ports'), h('div', {class:'empty'}, 'サーバに接続すると、ここに機器が表示されます。'));
-    return;
+  mount($('tabs'), tabButtons());
+  for(const [k] of TABS) $('tab-' + k).hidden = tab !== k;
+  mount($('strips'),
+    S && S.fake ? h('div', {class:'strip', key:'fake'}, '練習モード（実物には書き込みません）') : null,
+    ((S && S.warnings) || []).map(w => h('div', {class:'strip warnStrip', role:'status'}, '△ ' + w)));
+
+  let a;
+  if(!online && loaded) a = {kind:'offline', tone:'bad', headline:'サーバに接続できません', sub:'ターミナルで python3 tools/manager/manager.py を実行してください'};
+  else if(!S) a = {kind:'loading', tone:'plain', headline:'読み込み中…'};
+  else a = nextAction(S, J, {drafts:rowDraft, dismissed, skipped, imageOk});
+  $('status').className = 'status tone-' + a.tone + (a.kind === 'waiting' ? ' waiting' : '');
+  mount($('status'), statusView2(a));
+
+  statusKind = a.kind;
+  if(S){
+    mount($('tab-devices'), devicesTab());
+    if(tab === 'place') mount($('tab-place'), placeTab());
+    if(tab === 'firmware') mount($('tab-firmware'), firmwareTab());
   }
-  const ports = S.ports || [];
-  const unreg = ports.filter(p => !p.registered || !devByMac(p.mac)).length;
-  $('portCount').textContent = ports.length + ' 台';
-  mount($('ports'),
-    devices().length ? null : guide(),
-    unreg > 1 ? h('div', {class:'note note-warn', key:'many', style:'margin-bottom:12px'},
-      h('strong', null, '未登録の基板が ' + unreg + ' 台つながっています。'), ' 取り違えを防ぐため、1 台ずつつないで登録してください（残りは抜いてください）。') : null,
-    ports.length ? h('div', {class:'ports', key:'grid'}, ports.map(portCard)) :
-      h('div', {class:'empty', key:'none'}, h('strong', null, 'USB につながっている基板がありません。'), h('br'),
-        '作業する基板を 1 台、データ通信できる USB ケーブルでこの Mac につないでください。数秒でここに表示されます。表示されないときは、ケーブルが充電専用でないかを確認してください。'));
-  mount($('ledger'), ledger());
-  mount($('images'), imagesView());
-  mount($('buildBox'), h('button', {type:'button', class:'btn', disabled:locked(),
-    onclick:() => startJob('build', {variants:Object.values(PAIRS).map(p => p.variant)})}, 'ビルドし直す'));
   // 並べ替えでフォーカスが外れた場合は戻す / restore focus lost by a reorder
   if(focus && focus !== document.body && focus.isConnected && document.activeElement !== focus) focus.focus({preventScroll:true});
 }
+wide.addEventListener('change', () => render());
+addEventListener('resize', () => render());
 
 /* ---- 通信 / server access ---- */
 async function api(method, path, body){
@@ -751,20 +1024,19 @@ function toast(text, ok){
   $('toast').className = ok ? 'ok' : '';
   $('toast').hidden = false;
   clearTimeout(toast.t);
-  if(ok) toast.t = setTimeout(() => { $('toast').hidden = true; }, 3000);
+  if(ok) toast.t = setTimeout(() => { $('toast').hidden = true; }, 2500);
 }
 $('toastClose').onclick = () => { $('toast').hidden = true; };
 
-async function post(path, body){
+async function post(path, body, prefix){
   if(sending) return false;
   sending = true; epoch++; render();
   try{ await api('POST', path, body); $('toast').hidden = true; return true; }
-  catch(e){ toast(e.message, false); return false; }
+  catch(e){ toast((prefix || '') + e.message, false); return false; }
   finally{ sending = false; epoch++; render(); }
 }
 async function startJob(kind, body){
   if(await post('/api/job/' + kind, body)){
-    if(kind !== 'cancel') dismissedJob = null;
     await pollJob();
     await refresh();
     schedule(1000);
@@ -774,15 +1046,15 @@ async function startJob(kind, body){
 function setup(mac, flash){
   const d = devByMac(mac);
   if(!d) return;
-  if(rowDraft[mac]){ toast('この機器には、台帳に保存していない変更があります。先に保存か取消をしてください', false); return; }
+  if(rowDraft[mac]){ toast('この機器には未保存の変更があります。先に保存するか、元に戻してください', false); return; }
   const pw = document.getElementById('pw-' + mac.replace(/:/g, ''));
   const body = {mac, flash};
   if(pw && pw.value){
     const ssid = wifiSsid[mac] !== undefined ? wifiSsid[mac] : (d.wifi_ssid || 'uwb-tag');
-    if(!ssid){ toast('Wi-Fi の SSID（名前）が空です', false); return; }
+    if(!ssid){ toast('Wi-Fi の名前（SSID）が空です', false); return; }
     body.wifi = {ssid, password:pw.value};
   }
-  const go = () => { if(pw) pw.value = ''; startJob('setup', body); };
+  const go = () => { lastFlash[mac] = flash; if(pw) pw.value = ''; startJob('setup', body); };
   if(flash && firstWrite(d)) confirmFirstWrite(d, go); else go();
 }
 async function probe(mac){
@@ -805,37 +1077,36 @@ async function register(mac, label, addr){
 }
 
 /* ---- 確認の画面 / in-page confirmation dialog ---- */
-function ask({title, body, okText, danger, checkText, onOk}){
+function ask({title, body, okText, checkText, onOk}){
   const dlg = $('dlg');
-  const ok = h('button', {type:'button', class:'btn ' + (danger ? 'btn-danger' : 'btn-primary'), disabled:!!checkText,
+  const ok = h('button', {type:'button', class:'btn btn-strong', disabled:!!checkText,
     onclick:() => { dlg.close(); if(jobActive() || !online) toast('今は実行できません（処理中か、サーバに接続できません）', false); else onOk(); }}, okText);
   const cancel = h('button', {type:'button', class:'btn', autofocus:true, onclick:() => dlg.close()}, 'やめる');
-  dlg.replaceChildren(h('div', {class:'stack'},
+  dlg.replaceChildren(h('div', {class:'field', style:'gap:14px'},
     h('h2', {id:'dlgTitle'}, title), body,
     checkText ? h('label', {class:'check'}, h('input', {type:'checkbox', onchange:e => { ok.disabled = !e.target.checked; }}), h('strong', null, checkText)) : null,
-    h('div', {class:'row', style:'justify-content:flex-end'}, cancel, ok)));
+    h('div', {class:'line', style:'justify-content:flex-end'}, cancel, ok)));
   dlg.showModal();
 }
-const who = d => h('div', {class:'row'}, h('span', {class:'bigid'}, d.addr), h('span', {class:'devname'}, nameOf(d)), macView(d.mac));
+const whoLine = d => h('p', null, h('strong', {class:'mono'}, d.addr), ' ' + nameOf(d) + '・MAC 末尾 ', h('strong', {class:'mono'}, macTail(d.mac)));
 function confirmFirstWrite(d, onOk){
-  ask({title:'StampFly に初めて書き込みます', okText:'保存してから書き込む', checkText:'プロペラをすべて外しました', onOk,
-    body:h('div', {class:'stack'}, who(d), h('div', {class:'note note-warn'}, h('ul', null,
-      h('li', null, '今入っている飛行用ファームは、このシステムのファームに置き換わります（置き換えた状態では飛べません）'),
-      h('li', null, '書き込みの前に、今の中身（8 MB 全体）を自動で保存します。保存に失敗した場合は書き込みません'),
-      h('li', null, '保存した内容は「飛行用ファームに戻す」で、この基板にだけ戻せます'))))});
+  ask({title:'StampFly に書き込みます', okText:'書き込む', checkText:'プロペラをすべて外しました', onOk,
+    body:h('div', null, whoLine(d), h('ul', null,
+      h('li', null, '飛行用ファームは置き換わります（置き換えると飛べません）'),
+      h('li', null, '先に今の中身を自動で保存します。保存できなければ書き込みません'),
+      h('li', null, 'あとで「飛行用ファームに戻す」で戻せます')))});
 }
 function confirmRestore(d){
   const b = d.backup || {};
-  ask({title:'飛行用ファームに戻しますか', okText:'戻す', danger:true, checkText:'プロペラをすべて外しました',
+  ask({title:'飛行用ファームに戻しますか', okText:'戻す', checkText:'プロペラをすべて外しました',
     onOk:() => startJob('restore', {mac:d.mac}),
-    body:h('div', {class:'stack'}, who(d),
-      h('p', null, '保存しておいた中身（' + fmtAt(b.at) + ' 保存）を書き戻します。タグとしての設定は消え、測位には使えなくなります。'))});
+    body:h('div', null, whoLine(d), h('p', null, fmtAt(b.at) + ' に保存した中身を書き戻します。タグの設定は消えます。'))});
 }
 function confirmRemove(d){
-  ask({title:'台帳から削除しますか', okText:'削除する', danger:true,
-    onOk:async () => { if(await post('/api/device/remove', {mac:d.mac})){ delete rowDraft[d.mac]; delete regDraft[d.mac]; await refresh(); } },
-    body:h('div', {class:'stack'}, who(d),
-      h('p', null, '台帳の記録だけを消します。基板の中身は変わりません。使わない基板は電源を切ってください。' + (d.backup ? '保存した飛行用ファームのファイルは残ります。' : '')))});
+  ask({title:'登録を消しますか', okText:'消す',
+    onOk:async () => { if(await post('/api/device/remove', {mac:d.mac})){ delete rowDraft[d.mac]; delete regDraft[d.mac]; selected = null; skipped[d.mac] = true; await refresh(); } },
+    body:h('div', null, whoLine(d), h('p', null, 'この画面の記録だけを消します。基板の中身は変わりません。使わない基板は電源を切ってください。' +
+      (d.backup ? '保存した飛行用ファームのファイルは残ります。' : '')))});
 }
 
 /* ---- 定期的な読み込み / polling ---- */
@@ -845,13 +1116,12 @@ async function refresh(){
   try{
     const s = await api('GET', '/api/state');
     if(at !== epoch) return;
-    online = true; S = s; takeJob(s.job);
+    online = true; loaded = true; S = s; takeJob(s.job);
     // 台帳から消えた機器の入力中の値は捨てる / drop drafts of removed devices
     for(const m in rowDraft) if(!devByMac(m)) delete rowDraft[m];
     // 抜かれた基板の確認チェックは持ち越さない / an unplugged board must be confirmed again
-    for(const m in regDraft) if(!(s.ports || []).some(p => p.mac === m)){ delete regDraft[m]; delete probes[m]; }
-    for(const m in probes) if(!(s.ports || []).some(p => p.mac === m)) delete probes[m];
-  }catch(e){ online = false; }
+    for(const o of [regDraft, probes, skipped]) for(const m in o) if(!(s.ports || []).some(p => p.mac === m)) delete o[m];
+  }catch(e){ online = false; loaded = true; }
   render();
 }
 async function pollJob(){
@@ -877,15 +1147,17 @@ async function tick(){
 
 /* ---- 配色切替 (タグのダッシュボードと同じ保存名) / theme toggle, same storage key as the tag dashboard ---- */
 const THEMES = ['system','light','dark'];
-const THEME_TEXT = {system:'◐ 自動', light:'☀ 明', dark:'☾ 暗'};
+const THEME_ICON = {system:'◐', light:'☀', dark:'☾'};
+const THEME_NAME = {system:'自動', light:'明', dark:'暗'};
 let theme = Q.get('theme');
 if(!theme){ try{ theme = localStorage.getItem('uwbDashTheme'); }catch(e){} }
 if(!THEMES.includes(theme)) theme = 'system';
 function applyTheme(){
   if(theme === 'system') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', theme);
-  $('btnTheme').textContent = THEME_TEXT[theme];
-  $('btnTheme').setAttribute('aria-label', '配色の切替（現在 ' + THEME_TEXT[theme].slice(2) + '）');
+  $('btnTheme').textContent = THEME_ICON[theme];
+  $('btnTheme').title = '配色の切替（現在 ' + THEME_NAME[theme] + '）';
+  $('btnTheme').setAttribute('aria-label', $('btnTheme').title);
 }
 $('btnTheme').onclick = () => {
   theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
@@ -895,55 +1167,60 @@ $('btnTheme').onclick = () => {
 applyTheme();
 
 /* =====================================================================
- * デモ: ?demo=1[&scene=…][&dialog=firstwrite|restore|remove]
+ * デモ: ?demo=1[&scene=…][&select=0x0003][&dialog=firstwrite|restore|remove][#place]
  * サーバなしで画面を確かめるための偽の API / in-page mock of the HTTP API
  * ===================================================================== */
-const SCENES = {start:'台帳が空（1 台目）', empty:'何もつないでいない', overview:'作業の途中', multi:'未登録が複数・練習モード',
-  table:'アンカー表が古い', waiting:'抜き差し待ち', done:'アンカー 1 台が完了', failed:'失敗した処理'};
+const SCENES = {ready:'準備完了', empty:'何もつないでいない', register:'新しい基板（1 台目）', multi:'未登録が 2 台', write:'書き込み前',
+  running:'書き込み中', waiting:'差し直し待ち', failed:'失敗', cancelled:'中止', done:'アンカー完了', remain:'残りがある',
+  one:'アンカー 1 台だけ', tagnext:'次は StampFly', position:'位置が未入力', flat:'高さがそろった配置', stale:'タグに未反映', staleaway:'タグ未接続',
+  long:'長い名前', nofw:'ファームなし'};
 let demo = null;
 function demoInit(scene){
   const M = n => '7C:E8:B1:E3:' + n;
   const img = (variant, role, board, version, dirty) => ({variant, role, board, version, git:'d050535', dirty, built_at:'2027-01-01T09:12:00', ok:true, error:null, files:[]});
-  const dev = (mac, role, label, addr, more) => Object.assign({mac, role, board:PAIRS[role].board, label, addr, x:null, y:null, z:null, delay_m:0, enabled:true,
-    wifi_ssid:'uwb-tag', connected:false, port:null, update_available:false, firmware:null, verified:null, backup:null}, more);
   const fw = v => ({version:v, variant:'', sha256:'', flashed_at:'2026-12-30T10:00:00'});
-  const okv = {ok:true, at:'2026-12-30T10:05:00', detail:{}};
+  const okv = () => ({ok:true, at:'2026-12-30T10:05:00', detail:{}});
+  const dev = (tail, role, label, addr, pos, more) => Object.assign({mac:M(tail), role, board:PAIRS[role].board, label, addr,
+    x:pos ? pos[0] : null, y:pos ? pos[1] : null, z:pos ? pos[2] : null, delay_m:0, enabled:true, wifi_ssid:'uwb-tag', connected:false, port:null,
+    update_available:false, firmware:fw('v0.3.0'), verified:okv(), backup:null}, more || {});
   // 機器構成: アンカー 4 台 + StampFly 1 台 / the fleet: four anchors and one StampFly
-  let devs = [
-    dev(M('C3:10'), 'anchor', 'A1', '0x0002', {firmware:fw('v0.3.0'), verified:okv, connected:true}),
-    dev(M('A0:5C'), 'anchor', 'A2（入口側の柱）', '0x0003', {x:2.4, y:0, z:1.2, delay_m:-0.012, firmware:fw('v0.2.4'), verified:okv, update_available:true, connected:true}),
-    dev(M('9B:21'), 'anchor', 'A3', '0x0004', {firmware:fw('v0.3.0'), verified:{ok:false, at:null, detail:{error:'ID が台帳と違います'}}}),
-    dev(M('41:D6'), 'anchor', 'A4', '0x0005', {connected:true}),
-    dev(M('52:F8'), 'tag', 'タグ', '0x0001', {connected:true, table_stale:true})
-  ];
+  const devs = [
+    dev('C3:10', 'anchor', 'A1', '0x0002', [0, 0, 2.4]), dev('A0:5C', 'anchor', 'A2', '0x0003', [4, 0, 0.5], {delay_m:-0.012}),
+    dev('9B:21', 'anchor', 'A3', '0x0004', [4, 3, 2.4]), dev('41:D6', 'anchor', 'A4', '0x0005', [0, 3, 0.5]),
+    dev('52:F8', 'tag', 'タグ', '0x0001', null, {connected:true, table_stale:false, backup:{at:'2026-12-29T18:00:00', size:8388608}})];
+  const [a1, a2, a3, a4, tag] = devs;
   const s = {ports:[], devices:devs, images:[img('anchor-stamps3mini', 'anchor', 'stamps3mini', 'v0.3.0', false), img('tag-stampfly', 'tag', 'stampfly', 'v0.3.0-2-gabc', true)],
     next_addr:'0x0006', job:null, warnings:[], fake:false};
+  const bare = {firmware:null, verified:null};
+  const steps = states => ['check','identify','backup','flash','replug','configure','reboot','verify']
+    .map((key, i) => ({key, title:STEP_NAMES[key], state:states[i] || 'pending', detail:''}));
+  const job = (d, state, states, more) => Object.assign({id:'demo-' + scene, kind:'setup', mac:d.mac, state, progress:null, prompt:null, error:null,
+    steps:steps(states), log:['check: ok', 'identify: ESP32-S3']}, more || {});
   let unreg = [];
-  const steps = (states, details) => [['check','接続とファームの確認'],['identify','基板の確認'],['backup','飛行用ファームの保存'],['flash','書き込み'],
-    ['replug','USB の抜き差し'],['configure','設定'],['reboot','再起動'],['verify','読み戻して照合']]
-    .map(([key, title], i) => ({key, title, state:states[i] || 'pending', detail:(details || {})[key] || ''}));
-
-  if(scene === 'start' || scene === 'empty'){
-    s.devices = []; s.next_addr = '0x0002';
-    if(scene === 'start') unreg = [M('C3:10')]; else s.images = [];
-  }
-  if(scene === 'multi'){ s.devices = devs.slice(0, 2); s.next_addr = '0x0004'; unreg = [M('9B:21'), M('41:D6')]; s.fake = true; s.warnings = ['ファームに未コミットの変更が含まれています（tag-stampfly）']; }
-  if(scene === 'table'){
-    for(const d of devs){ d.connected = true; d.update_available = false; d.firmware = fw('v0.3.0'); d.verified = okv; }
-    Object.assign(devs[0], {x:0, y:0, z:1.2}); Object.assign(devs[2], {x:2.4, y:3.0, z:0.4}); Object.assign(devs[3], {x:0, y:3.0, z:1.8});
-    Object.assign(devs[4], {table_stale:true, backup:{path:'', sha256:'', size:8388608, at:'2026-12-29T18:00:00'}});
-  }
-  if(scene === 'done'){ devs[0].connected = true; for(const d of devs.slice(1)) d.connected = false; s.devices = [devs[0]]; s.next_addr = '0x0003'; }
+  if(scene === 'empty'){ s.devices = []; s.next_addr = '0x0002'; }
+  if(scene === 'register'){ s.devices = []; s.next_addr = '0x0002'; unreg = [M('C3:10')]; }
+  if(scene === 'multi'){ s.devices = [a1, a2]; s.next_addr = '0x0004'; unreg = [M('9B:21'), M('41:D6')]; s.fake = true; tag.connected = false; }
+  if(scene === 'write'){ Object.assign(a2, bare, {connected:true}); tag.connected = false; }
+  if(scene === 'running'){ Object.assign(a2, bare, {connected:true}); tag.connected = false; s.job = job(a2, 'running', ['done','done','skipped','running'], {progress:62}); }
+  if(scene === 'waiting'){ Object.assign(a2, bare, {connected:true}); tag.connected = false; s.job = job(a2, 'waiting_user', ['done','done','skipped','done','running']); }
+  if(scene === 'failed'){ Object.assign(tag, bare, {backup:null, verified:{ok:false, at:null, detail:{error:'保存データの大きさが 8 MB ではありません'}}});
+    s.job = job(tag, 'failed', ['done','done','failed'], {error:'今の内容の保存: 保存データの大きさが 8 MB ではありません'}); }
+  if(scene === 'cancelled'){ Object.assign(a2, {verified:{ok:false, at:null, detail:{error:'中止しました'}}, connected:true}); tag.connected = false;
+    s.job = job(a2, 'cancelled', ['done','done','skipped','done','failed']); }
+  if(scene === 'done'){ a1.connected = true; Object.assign(a2, bare); Object.assign(a3, bare); Object.assign(a4, bare); s.devices = [a1, a2, a3, a4]; tag.connected = false;
+    s.job = job(a1, 'done', ['done','done','skipped','done','done','done','done','done']); }
+  if(scene === 'remain'){ Object.assign(a3, bare); Object.assign(a4, bare); tag.connected = false; }
+  if(scene === 'one'){ s.devices = [a1]; s.next_addr = '0x0003'; tag.connected = false; }
+  if(scene === 'tagnext'){ s.devices = [a1, a2, a3, a4]; s.next_addr = '0x0006'; tag.connected = false; }
+  if(scene === 'position'){ Object.assign(a3, {x:null, y:null, z:null}); Object.assign(a4, {z:null}); tag.table_stale = true; }
+  if(scene === 'flat'){ a1.z = a2.z = a3.z = a4.z = 1.2; tag.table_stale = true; a4.enabled = false; }
+  if(scene === 'stale'){ tag.table_stale = true; a2.update_available = true; }
+  if(scene === 'staleaway'){ tag.table_stale = true; tag.connected = false; }
+  if(scene === 'long'){ a1.label = '北側の窓の上に貼った一番目のアンカー（仮置き）'; a2.label = 'Anchor-East-Pillar-Upper-No2'; a2.connected = true;
+    Object.assign(a2, bare); tag.connected = false; }
+  if(scene === 'nofw'){ s.images = [{variant:'anchor-stamps3mini', role:'anchor', board:'stamps3mini', ok:false, error:'manifest.json がありません'}]; Object.assign(a2, bare, {connected:true}); tag.connected = false; }
   s.ports = s.devices.filter(d => d.connected).map((d, i) => ({mac:d.mac, port:'/dev/cu.usbmodem' + (101 + i), registered:true}))
     .concat(unreg.map(mac => ({mac, port:'/dev/cu.usbmodem201', registered:false})));
-  if(scene === 'waiting') s.job = {id:'j1', kind:'setup', mac:devs[1].mac, state:'waiting_user', progress:null, error:null,
-    steps:steps(['done','done','skipped','done','running']), prompt:'USB ケーブルを抜いて、もう一度差してください（電池を付けている場合は電池も外してください）',
-    log:['check: port /dev/cu.usbmodem102', 'flash: Hash of data verified.', 'replug: waiting']};
-  if(scene === 'done') s.job = {id:'j3', kind:'setup', mac:devs[0].mac, state:'done', progress:null, prompt:null, error:null,
-    steps:steps(['done','done','skipped','done','done','done','done','done']), log:['verify: ok']};
-  if(scene === 'failed') s.job = {id:'j2', kind:'setup', mac:devs[4].mac, state:'failed', progress:null, prompt:null,
-    error:'保存した中身のサイズが 8 MB と一致しません。ケーブルを確認して、もう一度実行してください。何も書き込んでいません。',
-    steps:steps(['done','done','failed'], {backup:'読み出し 5242880 / 8388608 バイト'}), log:['identify: ESP32-S3 (QFN56)', 'backup: read_flash failed', 'A fatal error occurred: <timeout>']};
   demo = {s, steps};
 }
 function demoRun(job){
@@ -956,7 +1233,7 @@ function demoRun(job){
     if(!cur){
       clearInterval(t); job.state = 'done'; job.progress = null;
       const d = s.devices.find(x => x.mac === job.mac);
-      if(d && (job.kind === 'setup' || job.kind === 'verify')){ d.verified = {ok:true, at:new Date().toISOString(), detail:{}}; }
+      if(d && (job.kind === 'setup' || job.kind === 'verify')) d.verified = {ok:true, at:new Date().toISOString(), detail:{}};
       if(d && job.kind === 'setup' && st.some(x => x.key === 'flash' && x.state === 'done')){
         d.firmware = {version:'v0.3.0'}; d.update_available = false;
         if(d.board === 'stampfly' && !d.backup) d.backup = {at:new Date().toISOString(), size:8388608};
@@ -968,8 +1245,7 @@ function demoRun(job){
     cur.state = 'running';
     job.progress = cur.key === 'flash' ? Math.min(100, n * 25) : null;
     job.state = cur.key === 'replug' ? 'waiting_user' : 'running';
-    job.prompt = cur.key === 'replug' ? 'USB ケーブルを抜いて、もう一度差してください' : null;
-    if(++n > (cur.key === 'replug' || cur.key === 'flash' ? 4 : 1)){ cur.state = 'done'; job.log.push(cur.key + ': ok'); job.state = 'running'; job.prompt = null; i++; n = 0; }
+    if(++n > (cur.key === 'replug' || cur.key === 'flash' ? 4 : 1)){ cur.state = 'done'; job.log.push(cur.key + ': ok'); job.state = 'running'; i++; n = 0; }
   }, 1000);
 }
 async function demoApi(method, path, body){
@@ -978,7 +1254,7 @@ async function demoApi(method, path, body){
   const d = body && s.devices.find(x => x.mac === body.mac);
   const active = s.job && (s.job.state === 'running' || s.job.state === 'waiting_user');
   if(path === '/api/device/probe') return {responding:true, board:'Stamp-S3 Mini DIP', app:'uwb_tag', addr:'0x0001', fw:'v0.2.4', raw:'uwb-tag> info\n  board        : Stamp-S3 Mini DIP'};
-  if(path === '/api/job/cancel'){ if(s.job){ s.job.state = 'cancelled'; s.job.prompt = null; } return {}; }
+  if(path === '/api/job/cancel'){ if(s.job) s.job.state = 'cancelled'; return {}; }
   if(active) throw new Error('別の処理を実行中です');
   if(path === '/api/device/register'){
     s.devices.push({mac:body.mac, role:body.role, board:body.board, label:body.label, addr:body.addr, x:null, y:null, z:null, delay_m:0, enabled:true, connected:true});
@@ -993,14 +1269,10 @@ async function demoApi(method, path, body){
     for(const p of s.ports) if(p.mac === body.mac) p.registered = false;
   }else if(path.startsWith('/api/job/')){
     const kind = path.slice(9);
-    let steps;
-    if(kind === 'setup'){
-      steps = demo.steps([]);
+    const keys = {setup:null, verify:['check','reboot','verify'], sync_table:['check','configure','reboot','verify'], restore:['check','identify','flash','replug'], build:['build']}[kind];
+    const steps = keys ? keys.map(k => ({key:k, title:STEP_NAMES[k], state:'pending', detail:''})) : demo.steps([]);
+    if(kind === 'setup')
       for(const x of steps) if((!body.flash && ['identify','backup','flash','replug'].includes(x.key)) || (x.key === 'backup' && d.board !== 'stampfly')) x.state = 'skipped';
-    }else{
-      const titles = {verify:['読み戻して照合'], sync_table:['アンカー表を書く','読み戻して照合'], restore:['保存内容の確認','書き戻し'], build:['アンカー用をビルド','タグ用をビルド']}[kind];
-      steps = titles.map((title, i) => ({key:kind + i, title, state:'pending', detail:''}));
-    }
     demoRun({id:'demo-' + Date.now(), kind, mac:body.mac || null, state:'running', progress:null, prompt:null, error:null, steps, log:[]});
   }
   return {};
@@ -1009,22 +1281,22 @@ async function demoApi(method, path, body){
 /* ---- 起動 / start ---- */
 (async function(){
   if(DEMO){
-    const scene = SCENES[Q.get('scene')] ? Q.get('scene') : 'overview';
+    const scene = SCENES[Q.get('scene')] ? Q.get('scene') : 'ready';
     demoInit(scene);
     const sel = $('sceneSel');
     for(const k in SCENES) sel.append(h('option', {value:k}, SCENES[k]));
     sel.value = scene;
-    sel.onchange = () => { Q.set('scene', sel.value); Q.delete('dialog'); location.search = Q.toString(); };
-    $('sceneBox').hidden = false;
+    sel.onchange = () => { Q.set('scene', sel.value); Q.delete('dialog'); Q.delete('select'); location.search = Q.toString(); };
+    $('foot').hidden = false;
   }
   await tick();
-  if(DEMO && Q.get('dialog') && S){
+  if(DEMO && S){
+    const picked = devices().find(d => d.addr === Q.get('select'));
+    if(picked){ selected = picked.mac; render(); }
     const tag = devices().find(d => d.role === 'tag');
-    if(tag){
-      if(Q.get('dialog') === 'firstwrite') confirmFirstWrite(tag, () => startJob('setup', {mac:tag.mac, flash:true}));
-      if(Q.get('dialog') === 'restore') confirmRestore(tag);
-      if(Q.get('dialog') === 'remove') confirmRemove(tag);
-    }
+    if(tag && Q.get('dialog') === 'firstwrite') confirmFirstWrite(tag, () => startJob('setup', {mac:tag.mac, flash:true}));
+    if(tag && Q.get('dialog') === 'restore') confirmRestore(tag);
+    if(tag && Q.get('dialog') === 'remove') confirmRemove(tag);
   }
 })();
 </script>
