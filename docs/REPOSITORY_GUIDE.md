@@ -210,8 +210,9 @@ m5stamp_uwb_localizer/
 │       └── survey/            自動測量の計算のホスト検証（`make test`、561件）
 │
 ├── hardware/
+│   ├── README.md              ★ 作る・注文する（ケースの印刷と変換基板の注文の入口）
 │   ├── anchor_case/           アンカーケース（Stamp-S3 Mini DIP + S017-F 用）。STL・STEP・3MF
-│   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式、JLCPCB 発注用データ、3D モデル
+│   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式、発注用データと手順（ORDERING.md）、3D モデル
 │
 ├── tools/
 │   ├── README.md            ベンチとスクリプトの置き場（テストは tests/ 側）

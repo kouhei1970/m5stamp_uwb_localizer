@@ -29,6 +29,7 @@ StampFly は、M5StampS3A を載せた小型のドローンです。**StampFly �
 | **M5StampS3A で始める**（部品選びから測位まで） | [はじめての手順](docs/GETTING_STARTED.md) |
 | ESP-IDF を入れずに書き込む（M5StampS3A 用だけ） | [ビルド済みファームウェア](docs/PREBUILT_BINARIES.md) |
 | **StampFly に載せる** | [変換基板](hardware/stampfly_uwb_adapter/README.md) → [載せる手順](docs/WIRING.md#adapter-mount) |
+| **ケースを 3D プリントする・変換基板を注文する** | [作る・注文する](hardware/README.md) |
 | アンカーの置き方を知る | [アンカーの配置](docs/ANCHOR_PLACEMENT.md) |
 | スマートフォンや PC の画面で見る | [Wi-Fi ダッシュボード](docs/NET_DASHBOARD.md) |
 | UWB の原理から学ぶ | [UWB 入門](docs/UWB_PRIMER.md) |
@@ -47,6 +48,8 @@ StampFly は、M5StampS3A を載せた小型のドローンです。**StampFly �
 - **StampFly に測位用のファームウェアを書き込むと、飛行用のファームウェアは上書きされます。** その間は飛べません。元に戻せるよう、先に保存してください。
 
 ## 3D モデルと基板データ
+
+**印刷と注文の手順は[作る・注文する](hardware/README.md)にまとめてあります。**
 
 ### アンカーケース
 
