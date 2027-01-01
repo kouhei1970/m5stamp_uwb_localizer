@@ -54,6 +54,10 @@
  *     (starved_traj = 該当した軌跡数。旧が失敗し続けるのに新が成功する
  *     ことは EKF/starved の ok 欄の不一致件数で確認できる)。
  *
+ * 別の解からの復帰の見張り (uwb_ekf の watch_tau) は切って比べる。参照実装に
+ * 無い機能で、働けば結果が変わるのが目的だから。ここで確かめるのは predict /
+ * update の計算が変わっていないこと。見張りそのものは test_uwb.c で試す。
+ *
  * 環境変数 REGRESS_DUMP=<試行番号> でその試行の入力を印字する (原因調査用)。
  */
 #include "uwb_loc.h"
@@ -1031,6 +1035,7 @@ static void run_ekf_trials(int trajectories, int steps)
 
         cop = uwb_anchors_coplanar(&ncfg, 0, 0);
         uwb_ekf_init(&nek, &ncfg, (uwb_motion)tr.motion, (uwb_real)tr.sigma_a);
+        nek.watch_tau = (uwb_real)0;   /* 参照実装に無い機能。ファイル冒頭コメント参照 */
         (void)ref_ekf_init(0, &rcfg, ra, scn.n_anchors, tr.motion, tr.sigma_a);
 
         /* enabled アンカーが dim+1 台しかない配置か (ファイル冒頭コメント

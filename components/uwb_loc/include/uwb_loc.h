@@ -253,6 +253,15 @@ typedef struct {
     /* 鏡像解の「どちら側か」の記憶 */
     int      side_known;
     int      side;
+
+    /* 別の解 (上下がほぼ逆の位置など) に入り込んだままになっていないかの
+     * 見張り。uwb_ekf.c の watch_round() を参照。
+     * 一巡ぶんの測距は pending / pending_t を使い回す。 */
+    uwb_real watch_tau;   /**< 見張りの時定数 [s]。既定 0.3。0 以下で見張らない */
+    uwb_real watch_cost;  /* 貯めている一巡の、EKF の予測に対する費用 */
+    uwb_real watch_gap;   /* 費用の差 (EKF - Lv2) を 1 次遅れでならした値 */
+    uwb_real watch_t;     /* 前回判定した時刻 */
+    unsigned reseeds;     /**< この見張りで組み直した回数 (診断用) */
 } uwb_ekf;
 
 /** EKF を初期化する。cfg は保持し続けること。 */

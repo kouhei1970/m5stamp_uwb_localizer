@@ -231,7 +231,7 @@ m5stamp_uwb_localizer/
 ├── tests/
 │   ├── Makefile             host/*/Makefile を自動検出して一括実行（`make test strict float`）
 │   └── host/
-│       ├── loc/              測位ソルバのホスト検証（`make test`、77件 + 新旧比較の退行テスト591,199件）
+│       ├── loc/              測位ソルバのホスト検証（`make test`、247件 + 新旧比較の退行テスト591,199件）
 │       ├── math/              線形代数（uwb_math）のホスト検証（`make test`、10,781件）
 │       ├── pipeline/          測位パイプラインのホスト検証（実機不要、`make test`、200件）
 │       ├── responder_fsm/     アンカー応答の状態遷移（uwb::decide()）のホスト検証（`make test`、41件）

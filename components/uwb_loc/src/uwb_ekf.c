@@ -13,6 +13,13 @@
 
 static uwb_real absr(uwb_real v) { return v < 0 ? -v : v; }
 
+/* 「別の解に入り込んだまま」の見張り (watch_*) の定数。意味は watch_round()。 */
+#define WATCH_POS_CAP  ((uwb_real)3)    /* 正の残差 1 本の費用の頭打ち */
+#define WATCH_LIMIT    ((uwb_real)4)    /* 平滑後の費用の差がこれを超えたら組み直す */
+#define WATCH_CLAMP    ((uwb_real)8)    /* 1 巡ぶんの入力の頭打ち (= 2 * LIMIT) */
+#define WATCH_MIN_DIST ((uwb_real)0.3)  /* 2 つの解がこれより近ければ同じ解とみなす [m] */
+#define WATCH_MAX_SPAN ((uwb_real)0.25) /* 一巡がこれより長ければ、動きで崩れるので使わない [s] */
+
 void uwb_ekf_init(uwb_ekf *e, const uwb_config *cfg, uwb_motion motion, uwb_real sigma_a)
 {
     e->cfg = cfg;
@@ -21,6 +28,7 @@ void uwb_ekf_init(uwb_ekf *e, const uwb_config *cfg, uwb_motion motion, uwb_real
     e->gate = (uwb_real)3;
     e->max_dt = (uwb_real)2;
     e->max_rejects = 5;
+    e->watch_tau = (uwb_real)0.3;
     e->nd = cfg->dim;
     e->norder = (motion == UWB_MOTION_CV) ? 2 : 3;
     e->nx = e->nd * e->norder;
@@ -43,6 +51,10 @@ void uwb_ekf_reset(uwb_ekf *e)
     e->has_boot_wait_t0 = 0;
     e->side_known = 0;
     e->side = 0;
+    e->watch_cost = (uwb_real)0;
+    e->watch_gap = (uwb_real)0;
+    e->watch_t = (uwb_real)0;
+    e->reseeds = 0;
 }
 
 /* 状態遷移とプロセスノイズ。
@@ -166,6 +178,63 @@ static int n_enabled_anchors(const uwb_config *cfg)
     return n;
 }
 
+/* スナップショット解から状態と共分散を作り直す (速度・加速度は未知に戻す)。
+ * 立ち上げ (bootstrap) と組み直し (watch_round) で共通。 */
+static void seed_state(uwb_ekf *e, const uwb_fix *snap)
+{
+    int i, j;
+
+    for (i = 0; i < UWB_MAX_STATE; ++i) e->x[i] = (uwb_real)0;
+    for (i = 0; i < UWB_MAX_STATE * UWB_MAX_STATE; ++i) e->P[i] = (uwb_real)0;
+    for (i = 0; i < e->nx; ++i) e->P[i * e->nx + i] = (uwb_real)1;
+    for (i = 0; i < e->nd; ++i) e->x[i] = snap->p[i];
+
+    /* 位置はスナップショットの共分散をそのまま引き継ぐ。1e-4 を足すのは
+     * 共分散がつぶれているとき (無雑音など) に更新が効かなくなるのを防ぐため。 */
+    {
+        int finite = 1;
+        for (i = 0; i < e->nd; ++i)
+            for (j = 0; j < e->nd; ++j)
+                if (snap->cov[i * 3 + j] != snap->cov[i * 3 + j]) finite = 0;
+        if (finite) {
+            for (i = 0; i < e->nd; ++i)
+                for (j = 0; j < e->nd; ++j)
+                    e->P[i * e->nx + j] = snap->cov[i * 3 + j] +
+                                          (i == j ? (uwb_real)1e-4 : (uwb_real)0);
+        } else {
+            for (i = 0; i < e->nd; ++i) e->P[i * e->nx + i] = (uwb_real)4;
+        }
+    }
+    /* 速度 (と加速度) は未知。大きめの分散から始める: 10^(2-k) */
+    {
+        int k, order;
+        for (order = 1; order < e->norder; ++order) {
+            uwb_real v = (uwb_real)1;
+            int e2 = 2 - order;
+            for (k = 0; k < e2; ++k) v *= (uwb_real)10;
+            if (e2 < 0) v = (uwb_real)1;
+            for (i = 0; i < e->nd; ++i) {
+                int r = order * e->nd + i;
+                for (j = 0; j < e->nx; ++j) e->P[r * e->nx + j] = (uwb_real)0;
+                for (j = 0; j < e->nx; ++j) e->P[j * e->nx + r] = (uwb_real)0;
+                e->P[r * e->nx + r] = v;
+            }
+        }
+    }
+
+    e->initialized = 1;
+    e->n_pending = 0;
+    e->has_boot_wait_t0 = 0;
+    e->ambiguous = snap->ambiguous;
+    if (!snap->ambiguous) {
+        int s = uwb_mirror_side(e->cfg, snap->p);
+        if (s != 0) { e->side_known = 1; e->side = s; }
+    }
+    e->watch_cost = (uwb_real)0;
+    e->watch_gap = (uwb_real)0;
+    e->watch_t = e->t;
+}
+
 /* スナップショット測位で立ち上げる。
  * **立ち上げだけは 1 本では足りない** — 測距 1 本は球面 1 枚でしかない。
  * 走り出したあとは 1 本ずつでも更新できるので、非同期に届く経路のために
@@ -229,53 +298,105 @@ static int bootstrap(uwb_ekf *e, uwb_real t, const uwb_meas *meas, int n)
 
     if (!uwb_solve_lv2(e->cfg, seed, m, &snap) || !snap.ok) return 0;
 
-    for (i = 0; i < UWB_MAX_STATE; ++i) e->x[i] = (uwb_real)0;
-    for (i = 0; i < UWB_MAX_STATE * UWB_MAX_STATE; ++i) e->P[i] = (uwb_real)0;
-    for (i = 0; i < e->nx; ++i) e->P[i * e->nx + i] = (uwb_real)1;
-    for (i = 0; i < e->nd; ++i) e->x[i] = snap.p[i];
+    seed_state(e, &snap);
+    return 1;
+}
 
-    /* 位置はスナップショットの共分散をそのまま引き継ぐ。1e-4 を足すのは
-     * 共分散がつぶれているとき (無雑音など) に更新が効かなくなるのを防ぐため。 */
-    {
-        int finite = 1;
-        for (i = 0; i < e->nd; ++i)
-            for (j = 0; j < e->nd; ++j)
-                if (snap.cov[i * 3 + j] != snap.cov[i * 3 + j]) finite = 0;
-        if (finite) {
-            for (i = 0; i < e->nd; ++i)
-                for (j = 0; j < e->nd; ++j)
-                    e->P[i * e->nx + j] = snap.cov[i * 3 + j] +
-                                          (i == j ? (uwb_real)1e-4 : (uwb_real)0);
-        } else {
-            for (i = 0; i < e->nd; ++i) e->P[i * e->nx + i] = (uwb_real)4;
-        }
-    }
-    /* 速度 (と加速度) は未知。大きめの分散から始める: 10^(2-k) */
-    {
-        int k, order;
-        for (order = 1; order < e->norder; ++order) {
-            uwb_real v = (uwb_real)1;
-            int e2 = 2 - order;
-            for (k = 0; k < e2; ++k) v *= (uwb_real)10;
-            if (e2 < 0) v = (uwb_real)1;
-            for (i = 0; i < e->nd; ++i) {
-                int r = order * e->nd + i;
-                for (j = 0; j < e->nx; ++j) e->P[r * e->nx + j] = (uwb_real)0;
-                for (j = 0; j < e->nx; ++j) e->P[j * e->nx + r] = (uwb_real)0;
-                e->P[r * e->nx + r] = v;
+/* ---------------------------------------------- 別の解からの復帰の見張り
+ *
+ * 3 次元の測距には、本当の位置のほかに「上下がほぼ逆」の位置にも残差の
+ * 谷ができる (アンカーの高さの差が小さいほど、2 つの谷は区別しにくい)。
+ * EKF は今の推定のまわりしか見ないので、一度そちらの谷に入ると
+ *   - 合わない 1 台をゲートで棄却し続け、残りの 3 台で辻つまが合う
+ *   - または、ゲートにかからない大きさの残差を抱えたまま釣り合う
+ * のどちらかで居座る。「全部棄却が続いたら組み直す」(max_rejects) は、
+ * 合うアンカーが 1 台でもあれば働かない。
+ *
+ * そこで、アンカーが一巡するたびに、その一巡の測距を
+ *   J_ekf  … 届いた時点の EKF の予測との残差
+ *   J_snap … 同じ測距だけから解き直した Lv2 の解での残差
+ * で比べ、Lv2 の方が明らかに良い状態が続いたら Lv2 の解から組み直す。
+ *
+ *   費用は正規化残差 r = (観測 - 予測)/sigma の二乗和。ただし正の側
+ *   (測距が長い) は WATCH_POS_CAP で頭打ちにする。遮蔽は距離を長くする
+ *   だけで短くはしないので、「1 台だけ長い」は EKF が正しくても起きる。
+ *   頭打ち 3 < しきい値 4 なので、遮られた 1 台の残差だけでは組み直さない。
+ *   (遮られた 1 台をゲートが取り込み、ほかの残差も増えたときは別。棄却の
+ *   境目 = 3 sigma 前後の遮蔽では、上下を取り違えることがある)
+ *
+ *   差 J_ekf - J_snap は時定数 watch_tau の 1 次遅れでならす。単発の
+ *   外れ値では動かず、差が大きいほど早く (最短で約 0.7 tau) 組み直す。
+ *   tau を長くしすぎないこと。タグを速く持ち上げると、数百 ms のうちに
+ *   1 台がゲートで外れて残り 3 台で辻つまが合ってしまい、そのあとは
+ *   「1 台が遮られている」のと見分けがつかない (1 秒では戻り損ねた)。
+ *
+ * 使わない場合:
+ *   - 3 次元でアンカーが同一平面: 2 つの谷の深さが同じで、比べても決まらない
+ *   - 一巡が WATCH_MAX_SPAN より長い: その間にタグが動くと Lv2 の解が崩れる
+ *
+ * J_ekf がしきい値以下なら差もしきい値を超えないので、Lv2 は呼ばない。
+ * 正常に追えている間に増える計算は、残差の二乗和だけで済む。
+ *
+ * 一巡ぶんの測距は pending に貯める (立ち上げ後は使っていない領域)。 */
+static uwb_real watch_rho(uwb_real res, uwb_real sg)
+{
+    uwb_real r = res / sg, r2 = r * r;
+    return (r > (uwb_real)0 && r2 > WATCH_POS_CAP) ? WATCH_POS_CAP : r2;
+}
+
+/* 貯まった一巡を判定して空にする。組み直したら 1。 */
+static int watch_round(uwb_ekf *e, uwb_real t)
+{
+    uwb_real diff = (uwb_real)0, dt = t - e->watch_t;
+    uwb_fix snap;
+    int i, k, n = e->n_pending, have_snap = 0;
+
+    if (n > e->nd && e->pending_t[n - 1] - e->pending_t[0] <= WATCH_MAX_SPAN) {
+        if (e->watch_cost > WATCH_LIMIT &&
+            !(e->nd == 3 && uwb_anchors_coplanar(e->cfg, 0, 0)) &&
+            uwb_solve_lv2(e->cfg, e->pending, n, &snap) && snap.ok) {
+            uwb_real p[3], dist2 = (uwb_real)0, cost = (uwb_real)0;
+            ekf_position(e, p);
+            for (k = 0; k < 3; ++k) dist2 += (snap.p[k] - p[k]) * (snap.p[k] - p[k]);
+            for (i = 0; i < n; ++i) {
+                uwb_real res, j3[3], sg;
+                uwb_evaluate(e->cfg, snap.p, &e->pending[i], &res, j3, &sg);
+                cost += watch_rho(res, sg);
+            }
+            if (dist2 > WATCH_MIN_DIST * WATCH_MIN_DIST && cost < e->watch_cost) {
+                diff = e->watch_cost - cost;
+                if (diff > WATCH_CLAMP) diff = WATCH_CLAMP;
+                have_snap = 1;
             }
         }
+        e->watch_gap += (diff - e->watch_gap) * (dt / (e->watch_tau + dt));
     }
-
-    e->initialized = 1;
+    e->watch_t = t;
     e->n_pending = 0;
-    e->has_boot_wait_t0 = 0;
-    e->ambiguous = snap.ambiguous;
-    if (!snap.ambiguous) {
-        int s = uwb_mirror_side(e->cfg, snap.p);
-        if (s != 0) { e->side_known = 1; e->side = s; }
-    }
+    e->watch_cost = (uwb_real)0;
+
+    if (!have_snap || !(e->watch_gap > WATCH_LIMIT)) return 0;
+    seed_state(e, &snap);
+    ++e->reseeds;
     return 1;
+}
+
+/* 測距 1 本を一巡の記録に足す。res/sg は更新前の EKF の予測に対するもの。 */
+static void watch_add(uwb_ekf *e, uwb_real t, const uwb_meas *m, uwb_real res, uwb_real sg)
+{
+    if (e->n_pending >= UWB_MAX_MEAS) return;
+    e->pending[e->n_pending] = *m;
+    e->pending_t[e->n_pending] = t;
+    ++e->n_pending;
+    e->watch_cost += watch_rho(res, sg);
+}
+
+static int watch_has(const uwb_ekf *e, int anchor)
+{
+    int i;
+    for (i = 0; i < e->n_pending; ++i)
+        if (e->pending[i].anchor == anchor) return 1;
+    return 0;
 }
 
 static void diagnostics(uwb_ekf *e, const uwb_meas *meas, int n,
@@ -336,8 +457,10 @@ int uwb_ekf_update(uwb_ekf *e, uwb_real t, const uwb_meas *meas, int n, uwb_fix 
 
     if (e->initialized && e->has_t) {
         uwb_real dt = t - e->t;
-        if (dt > e->max_dt) e->initialized = 0;   /* 間が空きすぎ。組み直す */
-        else uwb_ekf_predict(e, dt);
+        if (dt > e->max_dt) {                     /* 間が空きすぎ。組み直す */
+            e->initialized = 0;
+            e->n_pending = 0;                     /* 見張りが貯めた分は使わない */
+        } else uwb_ekf_predict(e, dt);
     }
 
     if (!e->initialized) {
@@ -360,8 +483,12 @@ int uwb_ekf_update(uwb_ekf *e, uwb_real t, const uwb_meas *meas, int n, uwb_fix 
         int a, b;
 
         if (!uwb_meas_usable(e->cfg, &meas[i])) continue;
+        /* 同じアンカーが 2 度目に来たら、そこまでが一巡 */
+        if (e->watch_tau > (uwb_real)0 && watch_has(e, meas[i].anchor))
+            (void)watch_round(e, t);
         ekf_position(e, p);
         uwb_evaluate(e->cfg, p, &meas[i], &res, j3, &sg);
+        if (e->watch_tau > (uwb_real)0) watch_add(e, t, &meas[i], res, sg);
 
         /* h の非ゼロは先頭 nd 個 (= j3) だけ。
          * u = P h。P は対称 (上三角を更新して鏡映する) なので hᵀP = uᵀ。 */
