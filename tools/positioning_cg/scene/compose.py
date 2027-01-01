@@ -1,4 +1,4 @@
-"""描いた絵を重ねて1コマに仕上げる。背景 + 影の変化 + 棒と機体 + 画面 + 案内の線 + 手ぶれ + カメラのざらつき + CGの表示。
+"""描いた絵を重ねて1コマに仕上げる。背景 + 影の変化 + 棒と機体 + 画面 + 案内の線 + カメラのざらつき + CGの表示。
 使い方: python compose.py <描画フォルダ> <画面フォルダ> <sim_log.csv> <stream.jsonl> <出力フォルダ> [開始-終了] [--grain 1]"""
 import sys,os,json,csv,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -44,16 +44,19 @@ LAB=None
 def label():
     tx='CG（シミュレーション）'; F=font(46); w=int(ImageDraw.Draw(Image.new('L',(9,9))).textlength(tx,font=F)); im=Image.new('RGBA',(w+44,78),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle((0,0,w+43,77),16,fill=(12,16,22,178)); d.text((22,4),tx,font=F,fill=(255,255,255,255)); return np.asarray(im,'f4')/255
 LAB=label()
-def shake(t,s):
-    r=np.random.default_rng(31 if s=='A' else 32); o=np.zeros(3)      # 手ぶれ。10秒で一周する正弦波の和
-    for k in(2,3,5,8,13,19,27): o+=r.normal(size=3)*np.array([9,7,.0011])*(2/k)**.85*np.sin(2*np.pi*(k*t/path.T+r.uniform(0,1,3)))
-    return o
+DY={'A':-30,'B':0}      # 切り出す位置の上下。カメラは三脚で固定した想定で、手ぶれは足さない
 yy,xx=np.mgrid[0:OH,0:OW].astype('f4'); VIG=1-.16*(((xx-OW/2)/(OW/2))**2*.6+((yy-OH/2)/(OH/2))**2*.4)[...,None]**1.3
+def soft(x,d=.012): return np.sign(x)*np.maximum(np.abs(x)-d,0)      # 描画のざらつきの大きさの変化は0とみなす
+def ratio(s,f):
+    """影と照り返しの変化（背景に掛ける明るさの比）"""
+    lo=cv2.GaussianBlur(rd16(f'{rd}/{s}_{f:04d}_low.png'),(0,0),1.0); pl=cv2.GaussianBlur(PL[s][1],(0,0),.6); r=tol(lo)/np.maximum(tol(pl),.004)
+    return np.clip(cv2.GaussianBlur((1+soft(r-1)).astype('f4'),(0,0),1.0),.25,1.25)
 a0,a1=map(int,rg.split('-'))
 for f in range(a0,a1+1):
     s='A' if f<CUT else 'B'
     if s not in PL or not os.path.exists(f'{rd}/{s}_{f:04d}.png'): continue
-    P,pl=PL[s]; lo=cv2.GaussianBlur(rd16(f'{rd}/{s}_{f:04d}_low.png'),(0,0),.8); r=tol(lo)/np.maximum(tol(pl),.004); r=np.where(np.abs(r-1)<.018,1,r); r=np.clip(cv2.GaussianBlur(r.astype('f4'),(0,0),1.0),.25,1.25)
+    P,pl=PL[s]; r=ratio(s,f)*.5; nb=[k for k in(f-1,f+1) if (0<=k<CUT)==(s=='A') and os.path.exists(f'{rd}/{s}_{k:04d}_low.png')]
+    r=r+(sum(ratio(s,k) for k in nb)/len(nb)*.5 if nb else r); r=np.where(np.abs(r-1)<.004,1,r).astype('f4')
     im=tos(np.clip(tol(P)*cv2.resize(r,(W,H),interpolation=cv2.INTER_CUBIC),0,1))
     bx=json.load(open(f'{rd}/{s}_{f:04d}.json')); c=rd16(f'{rd}/{s}_{f:04d}.png'); h,w=c.shape[:2]; x0=int(round(bx[0]*W)); y0=H-int(round(bx[2]*H))-h; x0=min(max(x0,0),W-w); y0=min(max(y0,0),H-h)
     fe=np.ones((h,w),'f4'); n=14
@@ -65,7 +68,7 @@ for f in range(a0,a1+1):
         if x0+w<W: fe[:,w-1-i]*=v
     fe=fe[...,None]; im[y0:y0+h,x0:x0+w]=im[y0:y0+h,x0:x0+w]*(1-fe)+c*fe
     im=screen(im,s,f); im=overlay(im,s,f)
-    dx,dy,ro=shake(f/FPS,s); M=cv2.getRotationMatrix2D((W/2,H/2),np.degrees(ro),1.0); M[:,2]+=(-(W-OW)/2+dx,-(H-OH)/2+dy-(30 if s=='A' else 0)); im=cv2.warpAffine(im.astype('f4'),M,(OW,OH),flags=cv2.INTER_LANCZOS4)
+    y0=(H-OH)//2-DY[s]; x0=(W-OW)//2; im=im[y0:y0+OH,x0:x0+OW]
     im=np.clip(im,0,1)*VIG; g=np.random.default_rng(1000+f)
     if GR>0: n=cv2.GaussianBlur(g.normal(size=(OH,OW,3)).astype('f4'),(0,0),.7); n=n*.5+n.mean(2,keepdims=True)*.9; im=im+GR*.0125*n*(1.25-im.mean(2,keepdims=True))
     h,w=LAB.shape[:2]; y,x=OH-h-28,28; al=LAB[...,3:]; im[y:y+h,x:x+w]=im[y:y+h,x:x+w]*(1-al)+LAB[...,2::-1]*al

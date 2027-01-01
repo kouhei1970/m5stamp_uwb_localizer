@@ -13,5 +13,5 @@ CUT=$("$PY" -c "import json;L=json.load(open('$H/scene/layout.json'));print(roun
 for s in A B; do "$PY" "$H/scene/scene.py" --shot $s --mode plate --spp 128 --out "$W/render"; done     # 4. 動かない背景
 "$PY" "$H/scene/scene.py" --shot A --mode move --spp 32 --frames 0-$((CUT-1)) --out "$W/render"       # 5. 動く所（コマごと）
 "$PY" "$H/scene/scene.py" --shot B --mode move --spp 32 --frames "$CUT"-239 --out "$W/render"
-"$PY" "$H/scene/compose.py" "$W/render" "$W/ui" "$W/sim/sim_log.csv" "$W/sim/stream.jsonl" "$W/frames"   # 6. 仕上げ
-"$H/encode.sh" "$W/frames" "$W/out"                                               # 7. 動画とWebP
+for g in 1 0; do GRAIN=$g "$PY" "$H/scene/compose.py" "$W/render" "$W/ui" "$W/sim/sim_log.csv" "$W/sim/stream.jsonl" "$W/frames$g"; done   # 6. 仕上げ（ざらつきあり=MP4用、なし=WebP用）
+"$H/encode.sh" "$W/frames1" "$W/out" "$W/frames0"                                               # 7. 動画とWebP

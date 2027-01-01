@@ -182,7 +182,7 @@ PW,PH,PT=.0775,.1630,.0083; SW,SH=.0725,.0725*932/430;
 CUT=round(path.L['cut_s']*path.L['fps'])
 SHOT={'A':dict(cam=(-.52,-.68,1.28),look=(.94,.47,.27),lens=20,phone=(.128,-.008,-.215),yaw=-14,pitch=-4,f0=0,f1=CUT,focus=1.1,fs=20),
       'B':dict(cam=(-.16,-.34,1.10),look=(.50,.24,.80),lens=34,phone=(.066,.016,-.232),yaw=-13,pitch=-4,f0=CUT,f1=240,focus=.62,fs=32)}[a.shot]
-W_,H_=2112,1188   # 手ぶれの余白こみ。仕上がりは 1920x1080
+W_,H_=2112,1188   # 切り出しの余白こみ。仕上がりは 1920x1080
 cd=bpy.data.cameras.new('cam'); CAM=bpy.data.objects.new('cam',cd); COL.objects.link(CAM); S.camera=CAM; cd.sensor_width=36*W_/1920; cd.lens=SHOT['lens']; cd.clip_start=.02
 CAM.location=SHOT['cam']; CAM.rotation_euler=(Vector(SHOT['look'])-Vector(SHOT['cam'])).to_track_quat('-Z','Y').to_euler(); cd.dof.use_dof=True; cd.dof.focus_distance=SHOT['focus']; cd.dof.aperture_fstop=SHOT['fs']; cd.dof.aperture_blades=0
 bpy.context.view_layer.update(); CM=CAM.matrix_world.copy()

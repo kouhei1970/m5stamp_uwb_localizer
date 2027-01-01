@@ -67,4 +67,4 @@ tools/positioning_cg/build.sh /path/to/3d_assets /tmp/positioning_cg
 | [`sim/run.py`](sim/run.py)・[`sim/positioning_sim.cpp`](sim/positioning_sim.cpp) | 測距のシミュレーションと測位の計算 |
 | [`ui/render_ui.mjs`](ui/render_ui.mjs) | 測位画面を 1 コマずつ撮る |
 | [`scene/textures.py`](scene/textures.py)・[`scene/scene.py`](scene/scene.py) | 模様作りと、部屋の組み立て・描画 |
-| [`scene/compose.py`](scene/compose.py) | 重ね合わせ、手ぶれ、カメラのざらつき、CG の表示 |
+| [`scene/compose.py`](scene/compose.py) | 重ね合わせ（カメラは三脚で固定した想定）、カメラのざらつき、CG の表示 |
