@@ -7,14 +7,16 @@
 **[▶ 2 台つないで、距離を測ってみる](docs/STAMPS3_MINI_DIP.md)**（はんだ付けなし） ・
 [部品なしで、画面だけ触ってみる](docs/NET_DASHBOARD.md#demo)
 
-<img src="assets/overview.png" width="680" alt="イメージ図。部屋に固定した4台のアンカーが、ドローンに載せたタグまでの距離を測り、位置がスマートフォンに出る">
+<a href="tools/positioning_cg/README.md"><img src="assets/positioning_cg/positioning_cg.webp" width="800" alt="CG（シミュレーション）の動画。部屋に置いた4台のアンカーから、棒の先の台に載せた小型ドローンまでの距離を測り、手前のスマートフォンの画面で位置の点と x, y, z の数字が動く。実験の映像ではない"></a>
+
+<sub>**この動画は CG（シミュレーション）です。実験の映像や測定の記録ではありません。** 距離にノイズを入れ、このリポジトリの測位計算で点を動かしました（[条件と作り方](tools/positioning_cg/README.md)）。</sub>
 
 - **実績:** アンカー 4 台で 3 次元の位置を測れました。小型ドローン StampFly に載せた測位も成功しています（2027-01-01）。飛行しながらの測位は、これからです。
 - **しくみ:** 部屋に固定した 4 台（アンカー）からの距離で、動く 1 台（タグ）の位置を計算します。
 - **画面:** 専用アプリは要りません。スマートフォンや PC のブラウザで、位置と軌跡が見えます。
 - **向いている人:** ロボットやドローンの位置を屋内で知りたい人、UWB を手を動かして学びたい人。
 
-<sub>上の絵は 3D データから描いたイメージ図です。個人が作っている非公式の実装で、M5Stack の公式製品ではありません（[公式との違い](docs/REPOSITORY_GUIDE.md#position)）。</sub>
+<sub>個人が作っている非公式の実装で、M5Stack の公式製品ではありません（[公式との違い](docs/REPOSITORY_GUIDE.md#position)）。</sub>
 <br><sub>Indoor 3D positioning with the M5Stamp UWB module and ESP32-S3 (ESP-IDF). Unofficial. Documentation is in Japanese.</sub>
 
 ## 小さく始める

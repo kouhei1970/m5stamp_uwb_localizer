@@ -116,8 +116,8 @@ MIT License, Copyright (c) 2026 Kouhei Ito
 
 ## 図に使った M5Stack の 3D データ — MIT
 
-`assets/overview.png` と `hardware/stampfly_uwb_adapter/images/adapter_3d.png` の
-M5StampS3A のケースは、[m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware) の
+`assets/overview.png`、`hardware/stampfly_uwb_adapter/images/adapter_3d.png`、
+`assets/positioning_cg/` の CG 動画と静止画に描いた M5StampS3A のケースは、[m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware) の
 `Products/S007-V033_Stamp-S3A/Structures/Stamp-S3A.stl`
 （MIT License, Copyright (c) 2021 M5Stack）をもとに描いたものです。
 3D データそのものは同梱していません。
