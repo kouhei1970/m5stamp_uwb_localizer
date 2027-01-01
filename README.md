@@ -49,12 +49,7 @@
 
 ## 書き込みと設定は、管理画面でできます
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/manager/overview_dark.png">
-  <img src="assets/manager/overview_light.png" alt="管理画面。アンカー、タグ（Mini DIP）、タグ（StampFly）の3枚の絵から機器の種類を選び、名前とIDを確かめて「登録する」を押す画面。下に準備完了のアンカー4台が並ぶ">
-</picture>
-
-基板を USB で Mac につなぎ、画面の案内に沿ってボタンを押していきます（上の絵は練習モード）。
+基板を USB で Mac につなぎ、画面の案内に沿ってボタンを押していきます。
 
 - **番号（ID）:** アンカーごとに重ならない番号を割り振ります。
 - **書き込み:** アンカー用・タグ用のファームウェアを書き込み、正しく入ったかまで確かめます。
@@ -62,7 +57,12 @@
 
 **[管理画面の使い方（絵つき）](tools/manager/README.md)** ・ [基板なしで練習する](tools/manager/README.md#practice)
 
-<sub>今は Mac 用で、ターミナルから起動します。ファームウェアを作るには ESP-IDF が要ります。対象はアンカーの Stamp-S3 Mini DIP と、タグの StampFly・Stamp-S3 Mini DIP です（Mini DIP のタグは実機で未確認）。</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/manager/overview_dark.png">
+  <img src="assets/manager/overview_light.png" width="680" alt="管理画面。アンカー、タグ（Mini DIP）、タグ（StampFly）の3枚の絵から機器の種類を選び、名前とIDを確かめて「登録する」を押す画面。下に準備完了のアンカー4台が並ぶ">
+</picture>
+
+<sub>絵は練習モードの画面です。今は Mac 用で、ターミナルから起動します。ファームウェアを作るには ESP-IDF が要ります。対象はアンカーの Stamp-S3 Mini DIP と、タグの StampFly・Stamp-S3 Mini DIP です（Mini DIP のタグは実機で未確認）。</sub>
 
 ## 動くと、こう見えます
 
