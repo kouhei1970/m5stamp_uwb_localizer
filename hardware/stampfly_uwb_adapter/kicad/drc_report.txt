@@ -1,19 +1,19 @@
 ** Drc report for stampuwb_adapter.kicad_pcb **
-** Created on 2026-12-13 01:42:43 **
+** Created on 2026-12-13 02:01:18 **
 
 ** Found 4 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(7.9000 mm, 4.6000 mm): Footprint C1
-[lib_footprint_issues]: The current configuration does not include the library 'Jumper'.
+    @(7.9000 mm, 6.9000 mm): Footprint C2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
     Local override; Severity: warning
-    @(7.9000 mm, 1.6000 mm): Footprint JP1
+    @(7.9000 mm, 4.6000 mm): Footprint C1
 [lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
     Local override; Severity: warning
     @(7.9000 mm, 12.3000 mm): Footprint R1
-[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+[lib_footprint_issues]: The current configuration does not include the library 'Jumper'.
     Local override; Severity: warning
-    @(7.9000 mm, 6.9000 mm): Footprint C2
+    @(7.9000 mm, 1.6000 mm): Footprint JP1
 
 ** Found 0 unconnected pads **
 

@@ -330,7 +330,7 @@ VIN_5V（5V）がモジュールのピン（FPC 1 の VCC か FPC 12 の SCK）�
 |---|---|---|
 | 背面用 0.5mm 12P FPC コネクタ | HDGC `0.5K-HX-12PWB`（LCSC C2919494） | M5StampS3A 背面に後付けする。上下両接点 |
 | UWB モジュール | `S017`（無印） | 背面が平らで基板に載せやすい。`S017-F` もパッドは同じなので使えるが、背面の FPC コネクタが出っ張る |
-| 変換基板 | `hardware/stampfly_uwb_adapter/` rev1.1 | JLCPCB の PCBA で J2・C1・C2・R1 まで実装済みで届く想定 |
+| 変換基板 | `hardware/stampfly_uwb_adapter/` rev1.1 | PCBA で注文し、J2・C1・C2・R1 まで実装済みで届く（[注文の手順](../hardware/stampfly_uwb_adapter/ORDERING.md)） |
 | 0.5mm 12P FFC | 長さ 約 4〜5 cm。J2 側で導体面が上を向くもの | J2 の n 番が J1 の位置 n（回路図番号 13−n）につながる。手順 5 の導通確認で向きを確かめる |
 | スペーサー | 厚さ 約 10 mm の発泡材かバルサ（15 × 12 mm 程度） | S017 のアンテナを M5StampS3A の銅や USB-C の金属から離す。CFRP は使わない |
 

@@ -1,6 +1,7 @@
 # StampUWB (S017) ⇔ StampS3A 背面12P FPC 変換基板 rev1.1（2026-12-13）
 
 StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）をつなぐための変換基板。
+**→ [この基板を注文する](ORDERING.md)**（JLCPCB の設定、ほかの工場に渡すデータ、別に買う部品）  
 **2027-01-01 に StampFly へ載せ、タグとして測位できることを確認した**（[状態](#status)）。
 
 ![変換基板の3Dモデルと、M5StampS3Aに載せた形](images/adapter_3d.png)
@@ -10,7 +11,7 @@ StampFly（StampS3A）の背面12P FPCコネクタ J1 に StampUWB（S017）を�
 |---|---|
 | [stampuwb_adapter_rev1.1.stl](3d/stampuwb_adapter_rev1.1.stl) | GitHub の画面で回して見る |
 | [stampuwb_adapter_rev1.1.step](3d/stampuwb_adapter_rev1.1.step) | CAD に取り込み、機体への載せ方を検討する |
-| [make_3d.py](3d/make_3d.py) | 上の2つを基板データから作るスクリプト |
+| [make_3d.py](3d/make_3d.py) | 上の2つを基板データから作るスクリプト（今の2つは、発注の直前にビアを 1 本動かして 1 本足す前の基板から作ったもの） |
 
 - 基板の外形・厚さ・ビア穴と部品の位置は KiCad の基板データのとおり。部品は外形だけの単純な形。
 - **印刷して使う部品ではない。** スペーサーは約 10 mm の発泡材かバルサを切って使う。
@@ -85,9 +86,9 @@ FFC を逆向きに差すと J2 の 12 番（CS 側）に 5V が来るが、R1�
 初回通電前に、J1 の 3V3/GND と S017 の 2 番/1 番の導通をテスターで確かめること。
 
 ## 発注時の注意
-- J2のフットプリントはLCSCのランドパターン由来（第三者のKiCadファイル）。JLCPCBの部品配置プレビューで向きと位置を必ず確認。CPLの回転は270°。
-- rev1.0 のデータは上の取り付け方だとピンが逆になる。発注には rev1.1 を使う。
-- U1とJP1はBOM/CPLに入れていない（実装しない）。
+手順は [ORDERING.md](ORDERING.md) にまとめた。とくに次の 2 つ。
+- **rev1.0 のデータは使わない。** 上の取り付け方だとピンが逆になる。
+- **J2 の向きを部品配置の画面で必ず確認する**（CPL の回転は 270°）。フットプリントは LCSC のランドパターン由来（第三者の KiCad ファイル）。
 
 <a id="status"></a>
 
@@ -99,12 +100,13 @@ FFC を逆向きに差すと J2 の 12 番（CS 側）に 5V が来るが、R1�
 ## 製作の経緯
 1. **2026-08-22**: 接続を、GROVE 2系統4本の構成から M5StampS3A 背面の 12P FPC に変えた。SPI 4本に加えて RSTn・IRQ・WAKEUP まで取れ、飛行制御が使う GPIO や SPI バスと重ならず、3.3V も直接取れる。
 2. **2026-12-12**: rev1.0 を設計した。JLCPCB のエコノミー PCBA が 0.8〜1.6 mm 厚だけなので、当初の 0.6 mm から 0.8 mm に変えた。
-3. **2026-12-13**: 実物写真で J1 の 1 番の位置を確かめ、載せ方を決めた。J2 のピン順を反転した rev1.1 にして発注した。
-4. **2027-01-01**: StampFly に載せて測位に成功した。
+3. **2026-12-13**: 実物写真で J1 の 1 番の位置を確かめ、載せ方を決めた。J2 のピン順を反転した rev1.1 にして発注した。発注の直前に、裏のシルクに設計者名を足し、GP7 の配線とビアを少し動かした（つながりは同じ）。
+4. **2027-01-01**: StampFly に載せて測位に成功した。このフォルダのガーバーと KiCad の基板データを、実際に発注した版に差し替えた。
 
 ## ファイル
 - jlcpcb/stampuwb_adapter_gerber_jlcpcb.zip … ガーバー＋ドリル
 - jlcpcb/stampuwb_adapter_bom_jlcpcb.csv / stampuwb_adapter_cpl_jlcpcb.csv … PCBA用
+- other_pcba/stampuwb_adapter_bom_generic.csv … JLCPCB 以外の工場に渡す部品表（メーカー名・型番つき）
 - stampuwb_adapter_schematic.pdf、images/ … 回路図と基板の図
 
 ![回路図](images/schematic.png)
