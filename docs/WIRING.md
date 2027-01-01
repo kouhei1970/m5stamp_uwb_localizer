@@ -358,7 +358,9 @@ VIN_5V（5V）がモジュールのピン（FPC 1 の VCC か FPC 12 の SCK）�
    ビルドして書き込み、Device ID が読めることを確かめる
    （判定の見方は [`GETTING_STARTED.md`](GETTING_STARTED.md) の SPI 疎通の受入確認）。
 7. **タグのファームを書き込む。** `firmware/tag` を `CONFIG_UWB_TAG_BOARD_STAMPFLY=y` で
-   ビルドする。飛行制御への組み込みは [`STAMPFLY_INTEGRATION.md`](STAMPFLY_INTEGRATION.md) を参照。
+   ビルドする。Mac なら[管理画面](../tools/manager/README.md)からも書き込める。
+   画面は書き込む前の中身を自動で保存するが、手順 6 の `probe` を書いたあとでは、飛行用ファームはもう残っていない。
+   飛行制御への組み込みは [`STAMPFLY_INTEGRATION.md`](STAMPFLY_INTEGRATION.md) を参照。
 
 **未確認のこと**
 

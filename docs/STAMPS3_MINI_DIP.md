@@ -15,6 +15,9 @@ M5Stack Stamp-S3 Mini DIP と M5Stamp UWB Module with FPC を付属の FPC ケ�
 | 2 台で | [`twr` で距離を測る](#twr) | 成功率 90 % 以上で、距離が出続ける |
 | 5 台で | [アンカーとタグで位置を測る](#positioning) | `"ok":true` の位置が出続ける |
 
+**5 台の段階の書き込み・番号（ID）・アンカーの位置は、[管理画面](../tools/manager/README.md)のボタンでもできます**（Mac 用）。
+その前の `probe` と `twr` は、この文書のコマンドで書き込みます。
+
 > 5 台すべてを Stamp-S3 Mini DIP にした測位は、まだ確かめていません。
 > 確かめてあるのは、タグに StampFly（M5StampS3A）を使った組み合わせです（[9 章](#status)）。
 
@@ -187,6 +190,9 @@ LDO（Low Dropout regulator）は、入力と出力の電圧差が小さくて�
 
 ## 6. ビルドと書き込み
 
+> **アンカー用とタグ用は、[管理画面](../tools/manager/README.md)からも書き込めます**（Mac 用。ESP-IDF は同じく必要）。
+> 番号（ID）の割り振りと、書き込んだあとの確認も画面で行います。`probe`・`twr`・`devtest` は、次のコマンドを使います。
+
 専用のスクリプト `tools/build_stamps3mini.sh` を使います。使い方は
 `tools/build_stamps3mini.sh <app> [idf.py の引数]` で、`<app>` は
 `probe` / `twr` / `devtest` / `tag` / `anchor` です。
@@ -297,6 +303,12 @@ BUILD_DIR=build_stamps3mini_tag EXTRA_DEFAULTS=/tmp/twr_tag.defaults \
 <a id="positioning"></a>
 
 ### 7.3 アンカーとタグで測位
+
+書き込み方は 2 通りあります。どちらか一方だけで進められます。
+
+- **画面で行う（Mac）:** [管理画面の使い方](../tools/manager/README.md)。1 台ずつつなぎ、ボタンで書き込み、番号、位置の登録まで進めます。
+  終わったら、この節の最後の合格基準を確かめます。
+- **コマンドで行う:** 以下の手順です。
 
 アンカー用は全台に同じものを書き込みます。
 
