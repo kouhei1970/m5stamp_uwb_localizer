@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
 <title>UWB 機器管理</title>
 <style>
 /* ---- デザイントークン (タグのダッシュボードと同じ値) / design tokens, same as the tag dashboard ---- */
@@ -520,7 +521,7 @@ function regCard(p, d){
       btn('config', '設定だけ', false, () => setup(mac, false)),
       btn('verify', '照合', false, () => startJob('verify', {mac})),
       d.board === 'stampfly' && d.backup ? h('button', {type:'button', class:'btn btn-danger', disabled:locked(), onclick:() => confirmRestore(d)}, '飛行用ファームに戻す') : null),
-    h('p', {class:'small muted'}, '照合 = 基板の設定を読み出して台帳と比べる（何も変えない）'),
+    h('p', {class:'small muted'}, '照合 = 基板の設定を読み出して台帳と比べる（設定は変えません。確認のため再起動します）'),
     d.role === 'tag' ? tableBox(d, 'table') : null);
 }
 
