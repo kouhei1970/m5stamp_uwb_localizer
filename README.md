@@ -180,7 +180,7 @@ I (xxx) uwb_probe: === PROBE SUMMARY L1=PASS L2=PASS L3=PASS L4=PASS(RSTn ok) L5
 キャステレーションホールへ直付けする代替経路もあります → [`docs/WIRING.md`](docs/WIRING.md) §0.1。
 
 ID の割り振りとファームの書き込みを画面で行う
-[機器管理ツール](tools/manager/README.md)もあります（アンカー = Stamp-S3 Mini DIP、タグ = StampFly 用。実機未確認）。
+[機器管理ツール](tools/manager/README.md)もあります（アンカー = Stamp-S3 Mini DIP、タグ = StampFly 用）。
 
 #### Stamp-S3 Mini DIP と UWB モジュールのつなぎ方
 
