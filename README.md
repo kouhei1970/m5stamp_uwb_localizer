@@ -49,10 +49,10 @@
 
 ## 書き込みと設定は、管理画面でできます
 
-<a href="tools/manager/README.md"><picture>
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/manager/overview_dark.png">
   <img src="assets/manager/overview_light.png" alt="管理画面。アンカー、タグ（Mini DIP）、タグ（StampFly）の3枚の絵から機器の種類を選び、名前とIDを確かめて「登録する」を押す画面。下に準備完了のアンカー4台が並ぶ">
-</picture></a>
+</picture>
 
 基板を USB で Mac につなぎ、画面の案内に沿ってボタンを押していきます（上の絵は練習モード）。
 
