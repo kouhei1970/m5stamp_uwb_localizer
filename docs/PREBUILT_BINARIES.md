@@ -7,11 +7,11 @@ GitHub Actions が全ファームをビルドし、**そのまま書き込める
 
 ## ⚠ 先に読んでください — 動かない可能性がある条件
 
-> **実機確認済みのピン定義は M5StampS3A（`boards/stamps3.h`）のみです**
+> **Releases にあるのは M5StampS3A（`boards/stamps3.h`）用だけです**
 > （SPI 4 本・RST・IRQ〈Interrupt ReQuest、割り込み要求〉まで実機確認済み。
-> WAKEUP と StampFly 用の定義は
-> 未検証の暫定値）。ビルド済みバイナリはその値を**焼き込んだ**ものなので、
+> WAKEUP は未検証の暫定値）。ビルド済みバイナリはその値を**焼き込んだ**ものなので、
 > **あなたの配線が [`GETTING_STARTED.md` §3](GETTING_STARTED.md#wiring) と違えば動きません。**
+> StampFly 用は自分でビルドしてください（手元でビルドしたものでは測位まで確認ずみ、2027-01-01）。
 
 配線を変えたい場合は、`boards/*.h` を直して**自分でビルドしてください**
 （[`GETTING_STARTED.md` §2](GETTING_STARTED.md#setup)）。
@@ -66,7 +66,8 @@ IRQ を受信待ちの起床信号として使う設定
 ## Stamp-S3 Mini DIP 用（Releases には未添付）
 
 CI（GitHub Actions。push などのたびに自動でビルドする仕組み）には、次の 5 つの構成があります。
-**Releases の zip にはまだ含まれません。実機では `probe` だけ合格しており、測距・測位は未確認です。**
+**Releases の zip にはまだ含まれません。** 手元でビルドしたものでは、アンカーとしての測位まで実機で確認しています
+（2027-01-01）。CI が作ったファイルそのものでの動作確認はまだしていません。
 手元で `tools/build_stamps3mini.sh` を使ってビルドする手順は
 [`STAMPS3_MINI_DIP.md`](STAMPS3_MINI_DIP.md) にあります。
 
