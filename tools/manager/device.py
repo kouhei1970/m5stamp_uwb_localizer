@@ -63,12 +63,43 @@ def ports_from(infos):
 
 # ------------------------------------------------------------- esptool
 
+esptool_python = sys.executable     # replaced by RealBackend / 実機用では探した結果に替える
+
+
+def probe_esptool(python):
+    """(real interpreter path, esptool major version), or None if unusable."""
+    code = ("import sys, serial, esptool;"
+            "print('ESPTOOL', esptool.__version__.split('.')[0], sys.executable)")
+    try:
+        r = subprocess.run([python, "-c", code], capture_output=True, text=True, timeout=30,
+                           cwd=HERE)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"^ESPTOOL (\d+) (.+)$", r.stdout, re.M)
+    return (m.group(2), int(m.group(1))) if r.returncode == 0 and m else None
+
+
+def find_esptool_python(candidates=None, probe=probe_esptool):
+    """First Python that has esptool v5. An ESP-IDF terminal puts one with v4 first.
+    esptool 5 系が入った Python を探す。ESP-IDF 用のターミナルでは 4 系のものが先に来る。"""
+    if candidates is None:
+        dirs = os.environ.get("PATH", "").split(os.pathsep) + [os.path.expanduser("~/.pyenv/shims")]
+        candidates = [sys.executable] + [os.path.join(d, "python3") for d in dirs if d]
+    for python in dict.fromkeys(candidates):
+        if os.path.exists(python):
+            found = probe(python)
+            if found and found[1] == 5:
+                return found[0]
+    raise DeviceError("書き込みに使う esptool の 5 系が見つかりません。次を実行してから、起動し直してください:\n"
+                      "  python3 -m pip install pyserial 'esptool>=5,<6'")
+
+
 def esptool_argv(port, op):
     """Only read-flash and write-flash. No --force, no erase.
     読み出しと書き込みだけ。消去と --force は作らない。"""
     if op[0] not in ESPTOOL_OPS or any(str(a).startswith("-") for a in op[1:]):
         raise DeviceError("許可していない esptool の操作です")
-    return [sys.executable, "-m", "esptool", "--chip", "esp32s3", "--port", port,
+    return [esptool_python, "-m", "esptool", "--chip", "esp32s3", "--port", port,
             "--baud", "921600"] + [str(a) for a in op]
 
 
@@ -303,7 +334,9 @@ class RealBackend:
     fake = False
 
     def __init__(self):
+        global esptool_python
         self.clock = Clock()
+        esptool_python = find_esptool_python()
 
     def list_ports(self):
         from serial.tools import list_ports

@@ -6,6 +6,7 @@ import unittest
 
 from helpers import BLANK1, Case, images, jobs
 
+import device
 import package
 import registry
 
@@ -86,6 +87,19 @@ class Collect(Case):
             with self.assertRaises(package.PackageError, msg=kw):
                 package.collect(self.build_dir(**kw), "tag-stampfly", out)
         self.assertFalse(os.path.exists(os.path.join(out, "tag-stampfly")))
+
+
+class EsptoolPython(unittest.TestCase):
+    """An ESP-IDF terminal offers esptool v4 first / IDF 用の端末では 4 系が先に来る"""
+
+    def test_old_and_missing_versions_are_passed_over(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        paths = [os.path.join(here, n) for n in ("helpers.py", "test_rules.py", "test_files.py")]
+        answers = dict(zip(paths, [("/idf/python", 4), None, ("/good/python", 5)]))
+        self.assertEqual(device.find_esptool_python(paths, answers.get), "/good/python")
+        with self.assertRaises(device.DeviceError) as c:
+            device.find_esptool_python(paths[:2], answers.get)
+        self.assertIn("pip install", str(c.exception))
 
 
 if __name__ == "__main__":

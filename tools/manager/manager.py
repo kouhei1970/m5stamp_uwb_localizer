@@ -135,7 +135,10 @@ def main(argv=None):
     ap.add_argument("--fake", action="store_true", help="実機を使わずに試す")
     ap.add_argument("--no-open", action="store_true", help="ブラウザを開かない")
     args = ap.parse_args(argv)
-    manager = make_manager(args.fake)
+    try:
+        manager = make_manager(args.fake)
+    except device.DeviceError as e:
+        sys.exit(str(e))
     # One server per ledger / 同じ台帳を使うサーバは 1 つ
     lock = open(os.path.join(manager.home, "lock"), "w")
     try:
