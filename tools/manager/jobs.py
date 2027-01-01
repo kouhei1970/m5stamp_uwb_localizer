@@ -57,7 +57,7 @@ def table_rows(devices):
     missing = [d for d in anchors if d.get("enabled", True) and d not in complete]
     if missing:
         raise JobError("座標が入っていないアンカーがあります: %s"
-                       % ", ".join(d.get("label") or d["addr"] for d in missing))
+                       % ", ".join(reg.label_of(d) or d["addr"] for d in missing))
     on = [d for d in complete if d.get("enabled", True)]
     off = [d for d in complete if not d.get("enabled", True)]
     if len(on) > TABLE_MAX:
@@ -177,7 +177,7 @@ class Manager:
             if img:
                 app = next(f["sha256"] for f in img["files"] if int(f["offset"], 0) == 0x10000)
                 update = (d.get("firmware") or {}).get("sha256") != app
-            item = dict(d, connected=mac in bymac, port=bymac.get(mac), update_available=update)
+            item = dict(d, label=reg.label_of(d), connected=mac in bymac, port=bymac.get(mac), update_available=update)
             if d["role"] == "tag":
                 item["table_stale"] = current_hash is None or d.get("table_hash") != current_hash
             out.append(item)
@@ -263,6 +263,7 @@ class Manager:
                              "x": None, "y": None, "z": None, "delay_m": 0.0,
                              "enabled": True, "wifi_ssid": None, "firmware": None,
                              "verified": None, "table_hash": None, "backup": None}
+                reg.set_label(devs[mac], label)
                 return devs[mac]
             return {"ok": True, "device": self.registry.change(add)}
 
@@ -279,13 +280,16 @@ class Manager:
             self._registered(mac)
 
             def edit(devs):
-                d = devs[mac]
-                if "label" in body:
-                    d["label"] = self._label(body["label"])
+                d, old_addr = devs[mac], devs[mac]["addr"]
+                # Settle the kind of name before the ID changes / ID を変える前に決める
+                label = self._label(body["label"]) if "label" in body else \
+                    "" if reg.has_auto_label(d) else None
                 if "addr" in body:
                     addr = reg.check_addr(devs, mac, d["role"], body["addr"])
                     if addr != d["addr"]:
                         d["addr"], d["verified"] = addr, None
+                if label is not None:  # an automatic name follows the ID / 自動の名前は ID に合わせる
+                    reg.set_label(d, label, old_addr)
                 for k in ("x", "y", "z"):
                     if k in body:
                         d[k] = reg.check_number(body[k], reg.MAX_COORD_M, k, True)
