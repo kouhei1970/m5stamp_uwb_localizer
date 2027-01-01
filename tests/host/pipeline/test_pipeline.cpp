@@ -75,7 +75,7 @@ void makeSamples(const AnchorEntry* entries, size_t n, const float* tag, Ranging
  * tests/host/survey/test_survey.c の自前 xorshift32 + Box-Muller をそのまま
  * 移植したもの（libc の rand() は実装依存で環境ごとに数値が変わるので使わない。
  * 固定シードでどの環境でも同じ数値が出ることが目的）。シナリオ19（ノイズ+
- * 外れ値混入下でのLv2ゲート検証）で使う。
+ * 外れ値混入下でのLv2ゲート検証）と29で使う。
  */
 struct Rng32 {
     unsigned int s;
@@ -1945,6 +1945,81 @@ static void scenario28_ekf_bootstrap_three_anchor_2d_mode()
           static_cast<double>(r.p[2]));
 }
 
+/* ==================================================================== *
+ * 29. EKF: 低い所で起動してから持ち上げても、高さが負のまま居座らないこと
+ *
+ * 実機（アンカー4台、1.8m四方、1台だけ高さ1.0m、アンテナ遅延は未補正）で、
+ * タグがA1より高いのにzがほとんど負に出た現象の再現。uwb::RangingService の
+ * onRangingSample() と同じく、測距1本ごとに updateEkf(t_us由来の秒, &sample, 1)
+ * を呼ぶ。実機に近いノイズ（1sigma 2cm）と、一律 +0.11m のずれを入れる。
+ * 直し本体は components/uwb_loc/src/uwb_ekf.c の watch_round()。
+ * ==================================================================== */
+static void scenario29_ekf_recovers_from_negative_height()
+{
+    std::printf("--- 29. EKF: 低い所で起動して持ち上げても高さが負のまま居座らない ---\n");
+
+    static const AnchorEntry entries[4] = {
+        {0x0002, {0.0f, 0.0f, 0.0f}, 0.0f, true},
+        {0x0003, {0.0f, 1.8f, 0.0f}, 0.0f, true},
+        {0x0004, {1.8f, 1.8f, 1.0f}, 0.0f, true},
+        {0x0005, {1.8f, 0.0f, 0.0f}, 0.0f, true},
+    };
+    const float biasM = 0.11f;
+
+    AnchorTable table;
+    CHECK(table.set(entries, 4), "set()に失敗");
+    CHECK(table.evaluateMode().mode == PositioningMode::Mode3D, "4台なのに3Dにならなかった");
+
+    Rng32 rng;
+    rngSeed(rng, 29u);
+    const EkfTuning tuning = table.ekfTuning();
+
+    // 上げる高さと、上げるのにかける時間（手で素早く持ち上げる場合も含める）
+    static const float kLift[6][2] = {{0.5f, 3.0f}, {0.8f, 3.0f}, {1.2f, 3.0f},
+                                      {0.5f, 0.5f}, {0.8f, 0.5f}, {1.2f, 0.5f}};
+    for (const auto& lift : kLift) {
+        const float raised = lift[0];
+        const float liftS  = lift[1];
+        PositioningPipeline pipeline(table);
+        pipeline.initEkf(tuning.model == 1 ? UWB_MOTION_CA : UWB_MOTION_CV, tuning.sigmaA, tuning.gate);
+
+        float firstZ = 0.0f;
+        int64_t tUs   = 1000000;
+        int negative  = 0;
+        int counted   = 0;
+        while (tUs < 21000000) {
+            for (size_t a = 0; a < 4; ++a) {
+                tUs += 8750; // 4台で一巡35ms（実機の周期）
+                const float s     = static_cast<float>(tUs - 1000000) / 1e6f;
+                const float ramp  = s < 3.0f ? 0.0f : (s < 3.0f + liftS ? (s - 3.0f) / liftS : 1.0f);
+                const float pos[3] = {0.8f, 1.0f, 0.05f + (raised - 0.05f) * ramp};
+
+                RangingSample sample;
+                sample.anchor_index = a;
+                sample.ok           = true;
+                sample.distance_m   = dist3(pos, entries[a].pos) + biasM +
+                                      0.02f * static_cast<float>(rngNormal(rng));
+                sample.t_us         = tUs;
+                const PositionResult r = pipeline.updateEkf(static_cast<double>(tUs) / 1e6, &sample, 1);
+
+                if (s < 2.9f) {
+                    firstZ = r.p[2];
+                }
+                if (s > 10.0f) {
+                    ++counted;
+                    if (!r.ok || r.p[2] < 0.0f) {
+                        ++negative;
+                    }
+                }
+            }
+        }
+        CHECK(firstZ < 0.0f, "持ち上げる前に負の側へ入っていない（再現の前提が崩れた。z=%.3f）",
+              static_cast<double>(firstZ));
+        CHECK(negative == 0, "%.1f 秒で %.1f m へ上げたのに負のまま（%d / %d 本）",
+              static_cast<double>(liftS), static_cast<double>(raised), negative, counted);
+    }
+}
+
 int main()
 {
     std::printf("=== tests/host/pipeline: uwb_ranging 測位パイプライン 合成データ検証 ===\n");
@@ -1979,6 +2054,7 @@ int main()
     scenario26_ekf_sequential_reduces_moving_tag_error();
     scenario27_ekf_single_sample_cycle();
     scenario28_ekf_bootstrap_three_anchor_2d_mode();
+    scenario29_ekf_recovers_from_negative_height();
 
     std::printf("\n=== %d 件中 %d 件失敗 ===\n", g_run, g_fail);
     return (g_fail == 0) ? 0 : 1;

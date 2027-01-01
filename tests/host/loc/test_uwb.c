@@ -7,6 +7,7 @@
  *   * Beck 法は LLS より偏りが小さい
  *   * NLOS が 1 本混じっても Lv2 は Lv1 ほど崩れない
  *   * EKF は 1 本ずつの更新でも追従する
+ *   * EKF は上下が逆の解に入り込んでも自分で戻る (遮蔽や外れ値では動かない)
  *   * 同一平面配置で鏡像が検出される
  *   * 数値が壊れても NaN を返さず ok=0 で返る
  */
@@ -610,6 +611,180 @@ static void test_ekf_recovers_from_gate_lockout(void)
           dist3(fix.p, there));
 }
 
+/* ---- 上下がほぼ逆の解に入り込んだ EKF の復帰 (uwb_ekf.c の watch_round) ---- */
+
+/* 実機で高さがマイナスのままになった配置。1.8 m 四方、1 台だけ高さ 1.0 m。 */
+static uwb_anchor SQUARE[4] = {
+    {"A1", {0.0, 0.0, 0.0}, 1, 0.0, 0.10, 0.0},
+    {"A2", {0.0, 1.8, 0.0}, 1, 0.0, 0.10, 0.0},
+    {"A3", {1.8, 1.8, 1.0}, 1, 0.0, 0.10, 0.0},
+    {"A4", {1.8, 0.0, 0.0}, 1, 0.0, 0.10, 0.0}
+};
+
+typedef struct {
+    double x, y;          /* 円運動の中心 */
+    double radius, omega; /* 0 なら静止 */
+    double z0, z1;        /* 3 秒に z0 から z1 へ動かし始める */
+    double lift_s;        /* それにかける時間 [s] */
+    double bias;          /* 全アンカー共通の距離のずれ (未校正のアンテナ遅延) */
+    int    nlos;          /* 遮られるアンカー (-1 ならなし) */
+    double nlos_extra;    /* 遮られて伸びる分 [m]。5 〜 15 秒の間 */
+    double spike_prob;    /* 1 本ごとに 0 〜 3 m 長い外れ値が出る確率 */
+} watch_case;
+
+typedef struct {
+    double max_err;       /* 10 秒以降の位置誤差の最大 [m] */
+    double max_err_z;     /* 10 秒以降の高さ誤差の最大 [m] */
+    double min_z, max_z;  /* 10 秒以降の z の範囲 */
+    unsigned reseeds;
+} watch_result;
+
+/* ファームウェアと同じく、8.75 ms ごとに 1 本ずつ渡す (4 台で一巡 35 ms)。
+ * watch が 0 なら見張りを切る。1 なら既定の時定数のまま。 */
+static watch_result run_watch(const uwb_anchor *anchors, int n, const watch_case *c,
+                              int watch, unsigned long seed)
+{
+    uwb_config cfg;
+    uwb_ekf ekf;
+    uwb_fix fix;
+    watch_result r = {0.0, 0.0, 1e9, -1e9, 0};
+    double t = 0.0;
+
+    uwb_config_init(&cfg, anchors, n);
+    uwb_ekf_init(&ekf, &cfg, UWB_MOTION_CV, (uwb_real)0.5);
+    if (!watch) ekf.watch_tau = (uwb_real)0;
+    g_seed = seed;
+
+    while (t < 20.0) {
+        int a;
+        for (a = 0; a < n; ++a) {
+            uwb_real truth[3];
+            uwb_meas m;
+            double ramp, d;
+
+            t += 0.00875;
+            ramp = t < 3.0 ? 0.0 : (t < 3.0 + c->lift_s ? (t - 3.0) / c->lift_s : 1.0);
+            truth[0] = (uwb_real)(c->x + c->radius * cos(c->omega * t));
+            truth[1] = (uwb_real)(c->y + c->radius * sin(c->omega * t));
+            truth[2] = (uwb_real)(c->z0 + (c->z1 - c->z0) * ramp);
+
+            d = dist3(truth, anchors[a].p) + c->bias + 0.02 * nrand();
+            if (a == c->nlos && t > 5.0 && t < 15.0) d += c->nlos_extra;
+            if (urand() < c->spike_prob) d += 3.0 * urand();
+
+            m.anchor = a;
+            m.value = (uwb_real)d;
+            m.sigma = (uwb_real)0;
+            m.quality = (uwb_real)-1;
+            uwb_ekf_update(&ekf, (uwb_real)t, &m, 1, &fix);
+
+            if (t > 10.0 && fix.ok) {
+                double e = dist3(fix.p, truth), z = (double)fix.p[2];
+                double ez = fabs(z - (double)truth[2]);
+                if (e > r.max_err) r.max_err = e;
+                if (ez > r.max_err_z) r.max_err_z = ez;
+                if (z < r.min_z) r.min_z = z;
+                if (z > r.max_z) r.max_z = z;
+            }
+        }
+    }
+    r.reseeds = ekf.reseeds;
+    return r;
+}
+
+static void test_ekf_leaves_upside_down_solution(void)
+{
+    /* 低い所で起動してから持ち上げる。距離が一律 0.11 m 長い (未校正) と、
+     * 起動時に負の側の解に入る。見張りが無ければ持ち上げても 0 付近か負に
+     * 居座り、あれば正の側へ戻る。 */
+    static const double raise[3] = {0.5, 0.8, 1.2};
+    static const double lift[2] = {3.0, 0.5};   /* ゆっくり / 素早く */
+    int i, j, k;
+
+    for (i = 0; i < 3; ++i)
+        for (j = 0; j < 2; ++j) {
+            watch_case c = {0.8, 1.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.11, -1, 0.0, 0.0};
+            c.z1 = raise[i];
+            c.lift_s = lift[j];
+            for (k = 0; k < 5; ++k) {
+                watch_result off = run_watch(SQUARE, 4, &c, 0, 100UL + (unsigned long)k);
+                watch_result on = run_watch(SQUARE, 4, &c, 1, 100UL + (unsigned long)k);
+                CHECK(off.max_z < c.z1 - 0.4, "見張りなしで居座りが再現していない (z1=%.1f lift=%.1f max_z=%.3f)",
+                      c.z1, c.lift_s, off.max_z);
+                CHECK(on.min_z > 0.0, "負の側に居座ったまま (z1=%.1f lift=%.1f min_z=%.3f)",
+                      c.z1, c.lift_s, on.min_z);
+                /* 未校正なので高めに出る分は残る */
+                CHECK(on.max_err_z < 0.45, "高さの誤差が大きい (z1=%.1f lift=%.1f err=%.3f)",
+                      c.z1, c.lift_s, on.max_err_z);
+                CHECK(on.reseeds >= 1 && on.reseeds <= 2, "組み直しの回数がおかしい (%u)", on.reseeds);
+            }
+        }
+}
+
+static void test_ekf_keeps_tag_below_the_anchors(void)
+{
+    /* アンカーより本当に低いタグは、負のまま返すこと。高い所から下げても
+     * 追いつくこと。 */
+    static const double start[2] = {-0.5, 0.5};
+    int i;
+    for (i = 0; i < 2; ++i) {
+        watch_case c = {0.8, 1.0, 0.0, 0.0, 0.0, -0.5, 3.0, 0.11, -1, 0.0, 0.0};
+        watch_result r;
+        c.z0 = start[i];
+        r = run_watch(SQUARE, 4, &c, 1, 7UL);
+        CHECK(r.max_z < 0.0, "低いタグが正の側に出た (z0=%.1f max_z=%.3f)", c.z0, r.max_z);
+        CHECK(r.max_err_z < 0.35, "低いタグの高さの誤差が大きい (z0=%.1f err=%.3f)", c.z0, r.max_err_z);
+    }
+}
+
+static void test_ekf_does_not_reseed_needlessly(void)
+{
+    int a;
+
+    /* 正常に動いているタグ: 校正の有無によらず 1 度も組み直さない */
+    for (a = 0; a < 2; ++a) {
+        watch_case c = {0.9, 0.9, 0.5, 1.5, 0.6, 0.9, 3.0, 0.0, -1, 0.0, 0.0};
+        watch_result r;
+        c.bias = a ? 0.11 : 0.0;
+        r = run_watch(SQUARE, 4, &c, 1, 21UL);
+        CHECK(r.reseeds == 0, "正常なのに組み直した (bias=%.2f, %u 回)", c.bias, r.reseeds);
+    }
+    /* 1 台が 10 秒遮られ続ける (1 m 長い): 棄却で足り、組み直さない */
+    for (a = 0; a < 6; ++a) {
+        watch_case c = {4.0, 3.0, 1.0, 0.5, 1.2, 1.2, 3.0, 0.05, 0, 1.0, 0.0};
+        watch_result r;
+        c.nlos = a;
+        r = run_watch(ANCH, 6, &c, 1, 31UL);
+        CHECK(r.reseeds == 0, "A%d の遮蔽で組み直した (%u 回)", a, r.reseeds);
+        CHECK(r.max_err < 0.4, "A%d の遮蔽で位置が崩れた (%.3f m)", a, r.max_err);
+    }
+    {
+        watch_case c = {0.8, 1.0, 0.0, 0.0, 0.6, 0.6, 3.0, 0.05, 2, 1.0, 0.0};
+        watch_result r = run_watch(SQUARE, 4, &c, 1, 41UL);
+        CHECK(r.reseeds == 0, "4 台のうち高い 1 台の遮蔽で組み直した (%u 回)", r.reseeds);
+        CHECK(r.min_z > 0.0, "4 台のうち高い 1 台の遮蔽で負の側に出た (%.3f)", r.min_z);
+    }
+    /* 20 本に 1 本の外れ値: 単発では動かない */
+    for (a = 0; a < 5; ++a) {
+        watch_case c = {0.9, 0.9, 0.4, 0.7, 0.8, 0.8, 3.0, 0.0, -1, 0.0, 0.05};
+        watch_result r = run_watch(SQUARE, 4, &c, 1, 51UL + (unsigned long)a);
+        CHECK(r.reseeds <= 1, "外れ値で組み直しが続いた (%u 回)", r.reseeds);
+        CHECK(r.max_err < 0.4, "外れ値で位置が崩れた (%.3f m)", r.max_err);
+    }
+}
+
+static void test_ekf_does_not_reseed_on_coplanar_anchors(void)
+{
+    /* 全部同じ高さなら、上下の解の良さは同じ。比べて飛び移らないこと。 */
+    uwb_anchor flat[4];
+    watch_case c = {0.8, 1.0, 0.0, 0.0, 0.05, 0.8, 3.0, 0.11, -1, 0.0, 0.0};
+    watch_result r;
+    memcpy(flat, SQUARE, sizeof(SQUARE));
+    flat[2].p[2] = (uwb_real)0;
+    r = run_watch(flat, 4, &c, 1, 61UL);
+    CHECK(r.reseeds == 0, "同一平面の配置で組み直した (%u 回)", r.reseeds);
+}
+
 static void test_no_nan_on_degenerate_input(void)
 {
     /* 一直線に並べる = 3 次元では解けない配置。NaN を返さず ok=0 で返ること。 */
@@ -707,6 +882,10 @@ int main(void)
     test_ekf_bootstrap_rescues_with_one_anchor_occluded();
     test_ekf_bootstrap_stays_uninitialized_with_only_two_anchors();
     test_ekf_recovers_from_gate_lockout();
+    test_ekf_leaves_upside_down_solution();
+    test_ekf_keeps_tag_below_the_anchors();
+    test_ekf_does_not_reseed_needlessly();
+    test_ekf_does_not_reseed_on_coplanar_anchors();
     test_no_nan_on_degenerate_input();
     test_antenna_delay_and_quality();
 

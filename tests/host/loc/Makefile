@@ -13,7 +13,7 @@
 #
 #   make            既定値 (UWB_MAX_ANCHORS=8 / UWB_MAX_MEAS=8。
 #                   Kconfig の既定と同じ) でビルド
-#   make test       同上でビルドして test_uwb (77件) → test_regress
+#   make test       同上でビルドして test_uwb (247件) → test_regress
 #                   (新旧比較回帰テスト) の順に実行
 #   make regress    test_regress だけをビルドして実行
 #   make test-upstream-defaults
@@ -146,7 +146,7 @@ $(TEST_BIN): $(TEST_SRC) $(LIB) $(REF_LIB)
 $(TEST_REGRESS_BIN): $(TEST_REGRESS_SRC) $(LIB) $(REF_LIB)
 	$(CC) $(CFLAGS) $(WARN) $(DEFS) $(INCLUDES) -std=c99 $(TEST_REGRESS_SRC) $(LIB) $(REF_LIB) $(LDLIBS) -o $@
 
-# test_uwb (77件) → test_regress (新旧比較) の順。tests/Makefile は
+# test_uwb (247件) → test_regress (新旧比較) の順。tests/Makefile は
 # このターゲットの標準出力の末尾行だけを拾うので、最後に走る方
 # (test_regress) の OK/NG 行がそこに出る。
 test: $(TEST_BIN) $(TEST_REGRESS_BIN)

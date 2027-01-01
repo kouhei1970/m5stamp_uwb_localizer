@@ -166,7 +166,7 @@ make test
 **ここが通らないなら環境（コンパイラ）側の問題**です。
 
 > `tests/host/loc/` にも測位ソルバ（`components/uwb_loc/`）単体のテストがあります
-> （77件、`make test` / `make strict` / `make float`）。こちらは本リポジトリ内で
+> （247件、`make test` / `make strict` / `make float`）。こちらは本リポジトリ内で
 > 完結しており、上流リポジトリのクローンは不要です。買った人が実行する必要は
 > ありません。
 
