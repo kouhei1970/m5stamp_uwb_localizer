@@ -5,7 +5,7 @@ name: build
 #  2. **ESP-IDF を入れていない人がそのまま書き込めるバイナリ**を配る
 #     （docs/PREBUILT_BINARIES.md）
 #
-# ⚠ 配布バイナリは boards/*.h のピン定義を焼き込んだものです。
+# 注意: 配布バイナリは boards/*.h のピン定義を焼き込んだものです。
 #   M5StampS3A の SPI4本・RST・IRQ は実機確認済みだが、WAKEUP と StampFly 用の
 #   定義は未検証の暫定値。*stamps3mini* (Stamp-S3 Mini DIP) は probe のみ実機で合格。
 #   配線が docs/PREBUILT_BINARIES.md と違えば動きません。
@@ -446,7 +446,7 @@ jobs:
             esptool.py --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x0 merged-firmware.bin
             ```
 
-            **⚠ M5StampS3A の SPI4本・RST・IRQ のピン定義は実機確認済みですが、
+            **注意: M5StampS3A の SPI4本・RST・IRQ のピン定義は実機確認済みですが、
             WAKEUP は未検証の暫定値です。** 配線が
             `docs/GETTING_STARTED.md` §3 と違う場合は動きません。
             書き込みから設定・ダッシュボード表示までの手順は `docs/PREBUILT_BINARIES.md`

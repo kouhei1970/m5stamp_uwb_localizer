@@ -53,7 +53,7 @@ SDK のドキュメントで確認した結果、**M5Stack の単位系は正し
 残る2つ（`responseTxDelayUus`, `finalTxDelayUus`）だけが
 `× kUusToDwtTime` で DTU に変換され `dwt_setdelayedtrxtime()` 用に使われる。
 - 1 UUS = 512/499.2 µs = 1.02564 µs、1 DTU = 1/(499.2e6×128) s = 15.65 ps
-- UUS → DTU の係数 = 1.02564e-6 / 15.65e-12 = **65536** ✓ **M5Stack は正しい**
+- UUS → DTU の係数 = 1.02564e-6 / 15.65e-12 = **65536**。検算が合い、**M5Stack は正しい**
 
 #### 本当の罠: Qorvo 自身の定数が誤称
 | | 定数値 | 実際の単位 |

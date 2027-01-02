@@ -685,7 +685,7 @@ R を小さく設定すると、ESKF が UWB を信用して**短期精度が悪
 | 8 | `tasks/uwb_task.cpp`（新規）+ `tasks/tasks.hpp` / `tasks.cpp` | 測距ループ。コア0（§5.2） |
 | 9 | `main/config.hpp` | `PRIORITY_UWB` / `STACK_UWB` / GPIO 定義 |
 
-**⚠ `third_party/` は読み取り専用。上記は「統合するならこうなる」という設計であり、
+**注意: `third_party/` は読み取り専用。上記は「統合するならこうなる」という設計であり、
 本検討では一切実装していない。**
 
 ---
@@ -741,7 +741,7 @@ S017-F の FPC の並びと J1 の並びが一致せず直結できないため�
 実機で Phase 1〜2 が通ってから `AnchorIrq` → `BothIrq` と段階的に上げる。
 `docs/EXPERIMENT_PLAN.md`）。
 
-**⚠ IRQ が取れるようになっても、ポーリング経路は必ず残すこと**
+**重要: IRQ が取れるようになっても、ポーリング経路は必ず残すこと**
 （`docs/archive/REIMPL_PLAN.md:157`、`docs/PLAN.md:138`）。**IRQ の極性が実機で未検証**
 のため（`boards/stampfly.h`）。
 
@@ -923,7 +923,7 @@ UWB 統合に進むこと**（§6 の Step 0）。
 | 4.1 | `updateUwbPosition()` を POS_Z のみ有効化。**ToF が有効な間（< 3.5 m）は UWB z を使わない** | 高度が暴れない |
 | 4.2 | ToF レンジ外（> 4 m）へ上昇 | 高度制御が破綻しない |
 
-**⚠ 同一平面アンカー配置では UWB の z は GDOP が悪い**（`AnchorTable::checkPlacement()` の
+**注意: 同一平面アンカー配置では UWB の z は GDOP が悪い**（`AnchorTable::checkPlacement()` の
 `coplanar` / `originWarning`）。**このステップは飛ばして Step 5 へ行ってもよい。**
 実際、ToF の σ=0.01 m に対し UWB z は桁違いに悪いので、4 m 以下では使う理由がない。
 

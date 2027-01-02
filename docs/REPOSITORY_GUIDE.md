@@ -172,12 +172,12 @@ m5stamp_uwb_localizer/
 ├── THIRD_PARTY_LICENSES.md  ライセンス構成の詳細
 │
 ├── docs/
-│   ├── README.md            ★ 文書の案内（ここから探す）
+│   ├── README.md            文書の案内（ここから探す）
 │   ├── REPOSITORY_GUIDE.md  このファイル（機能・部品・構成・仕様の一覧）
-│   ├── GETTING_STARTED.md   ★ 買ってから測位が出るまでの完全手順（Phase 1 の SPI 疎通受入確認を含む）
+│   ├── GETTING_STARTED.md   はじめに読む: 買ってから測位が出るまでの完全手順（Phase 1 の SPI 疎通受入確認を含む）
 │   ├── NET_DASHBOARD.md     Wi-Fi ダッシュボード・無線コンソール（uwb_net）の使い方
-│   ├── EXPERIMENT_PLAN.md   ★ 実機到着後の実験計画とフラグ有効化の順序
-│   ├── UWB_PRIMER.md        ★ UWB 入門（なぜ電波で cm が測れるのか）
+│   ├── EXPERIMENT_PLAN.md   重要: 実機到着後の実験計画とフラグ有効化の順序
+│   ├── UWB_PRIMER.md        はじめに読む: UWB 入門（なぜ電波で cm が測れるのか）
 │   ├── UWB_ALGORITHMS.md    測位アルゴリズムの導出（上流からの移植・改訂版）
 │   ├── GLOSSARY.md          用語集（略語の正式名称と意味。UUS / DTU / 実µs の単位リファレンスも含む）
 │   ├── WIRING.md            配線の手順。4つの接続経路とピン対応・向きの確定
@@ -221,11 +221,11 @@ m5stamp_uwb_localizer/
 │   └── uwb_status_led/      内蔵 WS2812/SK6812 LED によるハートビート表示
 │
 ├── firmware/
-│   ├── probe/               ★ SPI 疎通確認（Device ID を読む）
+│   ├── probe/               主に使う: SPI 疎通確認（Device ID を読む）
 │   ├── devtest/             フレーム送受信の疎通確認（sender / receiver）
-│   ├── twr/                 ★ 1 対 1 の測距評価（ロール・方式を Kconfig で切替）
-│   ├── anchor/              ★ 本番用アンカー（常時レスポンダ。アドレスを Kconfig で設定）
-│   ├── tag/                 ★ 本番用タグ（測距 → 測位 → JSON Lines 出力）
+│   ├── twr/                 主に使う: 1 対 1 の測距評価（ロール・方式を Kconfig で切替）
+│   ├── anchor/              主に使う: 本番用アンカー（常時レスポンダ。アドレスを Kconfig で設定）
+│   ├── tag/                 主に使う: 本番用タグ（測距 → 測位 → JSON Lines 出力）
 │   └── soltest/             ソルバの実機ベンチ（UWB ハード不要）
 │
 ├── tests/
@@ -238,7 +238,7 @@ m5stamp_uwb_localizer/
 │       └── survey/            自動測量の計算のホスト検証（`make test`、561件）
 │
 ├── hardware/
-│   ├── README.md              ★ 作る・注文する（ケースの印刷と変換基板の注文の入口）
+│   ├── README.md              作る・注文する（ケースの印刷と変換基板の注文の入口）
 │   ├── anchor_case/           アンカー・タグ兼用ケース（Stamp-S3 Mini DIP + S017-F 用）。STL・STEP・3MF
 │   └── stampfly_uwb_adapter/  StampFly 搭載タグ用の変換基板（M5StampS3A 背面 12P FPC ⇔ S017）。KiCad 一式、発注用データと手順（ORDERING.md）、3D モデル
 │

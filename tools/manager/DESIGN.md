@@ -49,7 +49,7 @@ Mini DIP の役割を変えるときは「登録を消す」→ 役割を選び�
 | `jobs.py` | 下記の処理の流れ |
 | `index.html` | 画面 1 枚。外部のライブラリ・フォント・CDN は使わない |
 | `tests/` | `python3 -m unittest discover -s tools/manager/tests`（実機なし、1 分以内） |
-| `assets/devices/`（リポジトリ直下） | 機器の絵の PNG（`anchor.png`、`tag_minidip.png`、`tag_stampfly.png`）。無ければ画面は線画を使う |
+| `assets/devices/`（リポジトリ直下） | 機器の絵の PNG（`anchor.png`、`tag_minidip.png`、`tag_stampfly.png`）。無ければ画面は線画を使う。Mini DIP のタグはアンカーと同じケースなので、絵の台座の色だけを変えて見分ける |
 | `images/`（.gitignore） | `images/<variant>/` に 3 つの .bin と `manifest.json` |
 
 variant（イメージの種類）の一覧。役割と基板の組は「守ること」2 の組と一致する。
